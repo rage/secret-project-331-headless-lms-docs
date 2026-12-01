@@ -351,7 +351,7 @@
 <a href=#351 id=351 data-nosnippet>351</a><span class="doccomment">/**
 <a href=#352 id=352 data-nosnippet>352</a>GET `/api/v0/main-frontend/exercises/:exercise_id` - Returns a single exercise.
 <a href=#353 id=353 data-nosnippet>353</a> */
-<a href=#354 id=354 data-nosnippet>354</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#354 id=354 data-nosnippet>354</a></span><span class="attr">#[instrument(skip_all, fields(exercise_id = <span class="question-mark">?</span>exercise_id))]
 <a href=#355 id=355 data-nosnippet>355</a>#[utoipa::path(
 <a href=#356 id=356 data-nosnippet>356</a>    get,
 <a href=#357 id=357 data-nosnippet>357</a>    path = <span class="string">"/{exercise_id}"</span>,
@@ -392,7 +392,7 @@
 <a href=#392 id=392 data-nosnippet>392</a>GET `/api/v0/main-frontend/exercises/:exercise_id/answer-shares` - Lists the live share links of
 <a href=#393 id=393 data-nosnippet>393</a>the exercise's answers, including the pastes students made from the editor, so staff can find them.
 <a href=#394 id=394 data-nosnippet>394</a> */
-<a href=#395 id=395 data-nosnippet>395</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#395 id=395 data-nosnippet>395</a></span><span class="attr">#[instrument(skip_all, fields(exercise_id = <span class="question-mark">?</span>exercise_id))]
 <a href=#396 id=396 data-nosnippet>396</a>#[utoipa::path(
 <a href=#397 id=397 data-nosnippet>397</a>    get,
 <a href=#398 id=398 data-nosnippet>398</a>    path = <span class="string">"/{exercise_id}/answer-shares"</span>,
@@ -428,7 +428,7 @@
 <a href=#428 id=428 data-nosnippet>428</a><span class="doccomment">/**
 <a href=#429 id=429 data-nosnippet>429</a>GET `/api/v0/main-frontend/exercises/:exercise_id/submissions` - Returns an exercise's submissions.
 <a href=#430 id=430 data-nosnippet>430</a> */
-<a href=#431 id=431 data-nosnippet>431</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#431 id=431 data-nosnippet>431</a></span><span class="attr">#[instrument(skip_all, fields(exercise_id = <span class="question-mark">?</span>exercise_id))]
 <a href=#432 id=432 data-nosnippet>432</a>#[utoipa::path(
 <a href=#433 id=433 data-nosnippet>433</a>    get,
 <a href=#434 id=434 data-nosnippet>434</a>    path = <span class="string">"/{exercise_id}/submissions"</span>,
@@ -483,7 +483,7 @@
 <a href=#483 id=483 data-nosnippet>483</a><span class="doccomment">/**
 <a href=#484 id=484 data-nosnippet>484</a>GET `/api/v0/main-frontend/exercises/:exercise_id/submissions/user/:user_id` - Returns an exercise's submissions for a user.
 <a href=#485 id=485 data-nosnippet>485</a> */
-<a href=#486 id=486 data-nosnippet>486</a></span><span class="attr">#[instrument(skip(pool, user))]
+<a href=#486 id=486 data-nosnippet>486</a></span><span class="attr">#[instrument(skip_all, fields(ids = <span class="question-mark">?</span>ids))]
 <a href=#487 id=487 data-nosnippet>487</a>#[utoipa::path(
 <a href=#488 id=488 data-nosnippet>488</a>    get,
 <a href=#489 id=489 data-nosnippet>489</a>    path = <span class="string">"/{exercise_id}/submissions/user/{user_id}"</span>,
@@ -532,7 +532,7 @@
 <a href=#532 id=532 data-nosnippet>532</a><span class="doccomment">/**
 <a href=#533 id=533 data-nosnippet>533</a>GET `/api/v0/main-frontend/exercises/:exercise_id/csv-export-task-options` - Returns available exercise tasks and, for each task's exercise service, the CSV export support flags and whether its answers are files.
 <a href=#534 id=534 data-nosnippet>534</a> */
-<a href=#535 id=535 data-nosnippet>535</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#535 id=535 data-nosnippet>535</a></span><span class="attr">#[instrument(skip_all, fields(exercise_id = <span class="question-mark">?</span>exercise_id))]
 <a href=#536 id=536 data-nosnippet>536</a>#[utoipa::path(
 <a href=#537 id=537 data-nosnippet>537</a>    get,
 <a href=#538 id=538 data-nosnippet>538</a>    path = <span class="string">"/{exercise_id}/csv-export-task-options"</span>,
@@ -617,7 +617,7 @@
 <a href=#617 id=617 data-nosnippet>617</a><span class="doccomment">/**
 <a href=#618 id=618 data-nosnippet>618</a>GET `/api/v0/main-frontend/exercises/:exercise_id/export-definitions-csv` - Exports one exercise task definition as CSV using the task's exercise service.
 <a href=#619 id=619 data-nosnippet>619</a> */
-<a href=#620 id=620 data-nosnippet>620</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#620 id=620 data-nosnippet>620</a></span><span class="attr">#[instrument(skip_all, fields(exercise_id = <span class="question-mark">?</span>exercise_id))]
 <a href=#621 id=621 data-nosnippet>621</a>#[utoipa::path(
 <a href=#622 id=622 data-nosnippet>622</a>    get,
 <a href=#623 id=623 data-nosnippet>623</a>    path = <span class="string">"/{exercise_id}/export-definitions-csv"</span>,
@@ -725,7 +725,7 @@
 <a href=#725 id=725 data-nosnippet>725</a><span class="doccomment">/**
 <a href=#726 id=726 data-nosnippet>726</a>GET `/api/v0/main-frontend/exercises/:exercise_id/export-answers-csv` - Exports all answers for one exercise task as CSV using the task's exercise service.
 <a href=#727 id=727 data-nosnippet>727</a> */
-<a href=#728 id=728 data-nosnippet>728</a></span><span class="attr">#[instrument(skip(pool, file_store, app_conf))]
+<a href=#728 id=728 data-nosnippet>728</a></span><span class="attr">#[instrument(skip_all, fields(exercise_id = <span class="question-mark">?</span>exercise_id))]
 <a href=#729 id=729 data-nosnippet>729</a>#[utoipa::path(
 <a href=#730 id=730 data-nosnippet>730</a>    get,
 <a href=#731 id=731 data-nosnippet>731</a>    path = <span class="string">"/{exercise_id}/export-answers-csv"</span>,
@@ -958,7 +958,7 @@
 <a href=#958 id=958 data-nosnippet>958</a><span class="doccomment">/**
 <a href=#959 id=959 data-nosnippet>959</a>GET `/api/v0/main-frontend/exercises/:exercise_id/download-answer-files` - Streams every file-typed answer to the exercise as a zip archive.
 <a href=#960 id=960 data-nosnippet>960</a> */
-<a href=#961 id=961 data-nosnippet>961</a></span><span class="attr">#[instrument(skip(pool, file_store))]
+<a href=#961 id=961 data-nosnippet>961</a></span><span class="attr">#[instrument(skip_all, fields(exercise_id = <span class="question-mark">?</span>exercise_id))]
 <a href=#962 id=962 data-nosnippet>962</a>#[utoipa::path(
 <a href=#963 id=963 data-nosnippet>963</a>    get,
 <a href=#964 id=964 data-nosnippet>964</a>    path = <span class="string">"/{exercise_id}/download-answer-files"</span>,
@@ -1009,7 +1009,7 @@
 <a href=#1009 id=1009 data-nosnippet>1009</a><span class="doccomment">/**
 <a href=#1010 id=1010 data-nosnippet>1010</a>GET `/api/v0/main-frontend/exercises/:exercise_id/has-answer-files` - Tells whether the exercise has any file-typed answer to download.
 <a href=#1011 id=1011 data-nosnippet>1011</a> */
-<a href=#1012 id=1012 data-nosnippet>1012</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#1012 id=1012 data-nosnippet>1012</a></span><span class="attr">#[instrument(skip_all, fields(exercise_id = <span class="question-mark">?</span>exercise_id))]
 <a href=#1013 id=1013 data-nosnippet>1013</a>#[utoipa::path(
 <a href=#1014 id=1014 data-nosnippet>1014</a>    get,
 <a href=#1015 id=1015 data-nosnippet>1015</a>    path = <span class="string">"/{exercise_id}/has-answer-files"</span>,
@@ -1045,7 +1045,7 @@
 <a href=#1045 id=1045 data-nosnippet>1045</a><span class="doccomment">/**
 <a href=#1046 id=1046 data-nosnippet>1046</a>GET `/api/v0/main-frontend/exercises/:exercise_id/answers-requiring-attention` - Returns an exercise's answers requiring attention.
 <a href=#1047 id=1047 data-nosnippet>1047</a> */
-<a href=#1048 id=1048 data-nosnippet>1048</a></span><span class="attr">#[instrument(skip(pool, file_store, app_conf))]
+<a href=#1048 id=1048 data-nosnippet>1048</a></span><span class="attr">#[instrument(skip_all, fields(exercise_id = <span class="question-mark">?</span>exercise_id))]
 <a href=#1049 id=1049 data-nosnippet>1049</a>#[utoipa::path(
 <a href=#1050 id=1050 data-nosnippet>1050</a>    get,
 <a href=#1051 id=1051 data-nosnippet>1051</a>    path = <span class="string">"/{exercise_id}/answers-requiring-attention"</span>,

@@ -111,7 +111,7 @@
 <a href=#111 id=111 data-nosnippet>111</a>        (status = <span class="number">200</span>, description = <span class="string">"Exam page"</span>, body = Page)
 <a href=#112 id=112 data-nosnippet>112</a>    )
 <a href=#113 id=113 data-nosnippet>113</a>)]
-<a href=#114 id=114 data-nosnippet>114</a>#[instrument(skip(pool))]
+<a href=#114 id=114 data-nosnippet>114</a>#[instrument(skip_all, fields(exam_id = <span class="question-mark">?</span>exam_id))]
 <a href=#115 id=115 data-nosnippet>115</a></span><span class="kw">async fn </span>get_by_exam_id(
 <a href=#116 id=116 data-nosnippet>116</a>    exam_id: web::Path&lt;Uuid&gt;,
 <a href=#117 id=117 data-nosnippet>117</a>    pool: web::Data&lt;PgPool&gt;,
@@ -139,7 +139,7 @@
 <a href=#139 id=139 data-nosnippet>139</a>        (status = <span class="number">200</span>, description = <span class="string">"Chapter front page"</span>, body = <span class="prelude-ty">Option</span>&lt;Page&gt;)
 <a href=#140 id=140 data-nosnippet>140</a>    )
 <a href=#141 id=141 data-nosnippet>141</a>)]
-<a href=#142 id=142 data-nosnippet>142</a>#[instrument(skip(pool))]
+<a href=#142 id=142 data-nosnippet>142</a>#[instrument(skip_all, fields(page_id = <span class="question-mark">?</span>page_id))]
 <a href=#143 id=143 data-nosnippet>143</a></span><span class="kw">async fn </span>get_chapter_front_page(
 <a href=#144 id=144 data-nosnippet>144</a>    page_id: web::Path&lt;Uuid&gt;,
 <a href=#145 id=145 data-nosnippet>145</a>    pool: web::Data&lt;PgPool&gt;,
@@ -186,7 +186,7 @@
 <a href=#186 id=186 data-nosnippet>186</a>        (status = <span class="number">200</span>, description = <span class="string">"Page navigation information"</span>, body = PageNavigationInformation)
 <a href=#187 id=187 data-nosnippet>187</a>    )
 <a href=#188 id=188 data-nosnippet>188</a>)]
-<a href=#189 id=189 data-nosnippet>189</a>#[instrument(skip(pool))]
+<a href=#189 id=189 data-nosnippet>189</a>#[instrument(skip_all, fields(page_id = <span class="question-mark">?</span>page_id))]
 <a href=#190 id=190 data-nosnippet>190</a></span><span class="kw">async fn </span>get_page_navigation(
 <a href=#191 id=191 data-nosnippet>191</a>    page_id: web::Path&lt;Uuid&gt;,
 <a href=#192 id=192 data-nosnippet>192</a>    pool: web::Data&lt;PgPool&gt;,
@@ -218,7 +218,7 @@
 <a href=#218 id=218 data-nosnippet>218</a>        (status = <span class="number">200</span>, description = <span class="string">"Page chapter and course information"</span>, body = PageChapterAndCourseInformation)
 <a href=#219 id=219 data-nosnippet>219</a>    )
 <a href=#220 id=220 data-nosnippet>220</a>)]
-<a href=#221 id=221 data-nosnippet>221</a>#[instrument(skip(pool))]
+<a href=#221 id=221 data-nosnippet>221</a>#[instrument(skip_all, fields(page_id = <span class="question-mark">?</span>page_id))]
 <a href=#222 id=222 data-nosnippet>222</a></span><span class="kw">async fn </span>get_chapter_and_course_information(
 <a href=#223 id=223 data-nosnippet>223</a>    page_id: web::Path&lt;Uuid&gt;,
 <a href=#224 id=224 data-nosnippet>224</a>    pool: web::Data&lt;PgPool&gt;,
@@ -249,7 +249,7 @@
 <a href=#249 id=249 data-nosnippet>249</a>        (status = <span class="number">200</span>, description = <span class="string">"Page URL path"</span>, body = String)
 <a href=#250 id=250 data-nosnippet>250</a>    )
 <a href=#251 id=251 data-nosnippet>251</a>)]
-<a href=#252 id=252 data-nosnippet>252</a>#[instrument(skip(pool))]
+<a href=#252 id=252 data-nosnippet>252</a>#[instrument(skip_all, fields(page_id = <span class="question-mark">?</span>page_id))]
 <a href=#253 id=253 data-nosnippet>253</a></span><span class="kw">async fn </span>get_url_path(
 <a href=#254 id=254 data-nosnippet>254</a>    page_id: web::Path&lt;Uuid&gt;,
 <a href=#255 id=255 data-nosnippet>255</a>    pool: web::Data&lt;PgPool&gt;,
@@ -275,7 +275,7 @@
 <a href=#275 id=275 data-nosnippet>275</a>        (status = <span class="number">200</span>, description = <span class="string">"Whether page is chapter front page"</span>, body = IsChapterFrontPage)
 <a href=#276 id=276 data-nosnippet>276</a>    )
 <a href=#277 id=277 data-nosnippet>277</a>)]
-<a href=#278 id=278 data-nosnippet>278</a>#[instrument(skip(pool))]
+<a href=#278 id=278 data-nosnippet>278</a>#[instrument(skip_all, fields(page_id = <span class="question-mark">?</span>page_id))]
 <a href=#279 id=279 data-nosnippet>279</a></span><span class="kw">async fn </span>is_chapter_front_page(
 <a href=#280 id=280 data-nosnippet>280</a>    page_id: web::Path&lt;Uuid&gt;,
 <a href=#281 id=281 data-nosnippet>281</a>    pool: web::Data&lt;PgPool&gt;,

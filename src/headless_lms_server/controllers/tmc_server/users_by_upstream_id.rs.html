@@ -18,7 +18,7 @@
 <a href=#18 id=18 data-nosnippet>18</a>
 <a href=#19 id=19 data-nosnippet>19</a>Only works if the authorization header is set to a secret value.
 <a href=#20 id=20 data-nosnippet>20</a>*/
-<a href=#21 id=21 data-nosnippet>21</a></span><span class="attr">#[instrument(skip(pool, app_conf))]
+<a href=#21 id=21 data-nosnippet>21</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#22 id=22 data-nosnippet>22</a></span><span class="kw">pub async fn </span>get_user_by_upstream_id(
 <a href=#23 id=23 data-nosnippet>23</a>    upstream_id: web::Path&lt;i32&gt;,
 <a href=#24 id=24 data-nosnippet>24</a>    pool: web::Data&lt;PgPool&gt;,
@@ -71,7 +71,7 @@
 <a href=#71 id=71 data-nosnippet>71</a>
 <a href=#72 id=72 data-nosnippet>72</a>Only works if the authorization header is set to a secret value.
 <a href=#73 id=73 data-nosnippet>73</a>*/
-<a href=#74 id=74 data-nosnippet>74</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#74 id=74 data-nosnippet>74</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#75 id=75 data-nosnippet>75</a></span><span class="kw">pub async fn </span>get_migration_status_by_upstream_id(
 <a href=#76 id=76 data-nosnippet>76</a>    upstream_id: web::Path&lt;i32&gt;,
 <a href=#77 id=77 data-nosnippet>77</a>    pool: web::Data&lt;PgPool&gt;,

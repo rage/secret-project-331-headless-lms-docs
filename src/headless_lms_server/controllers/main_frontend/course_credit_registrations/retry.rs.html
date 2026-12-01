@@ -57,7 +57,7 @@
 <a href=#57 id=57 data-nosnippet>57</a>Authorized on the row's own course, which is why no course id appears in the path: a teacher of one
 <a href=#58 id=58 data-nosnippet>58</a>course must not be able to pair it with a foreign registration id.
 <a href=#59 id=59 data-nosnippet>59</a>*/
-<a href=#60 id=60 data-nosnippet>60</a></span><span class="attr">#[instrument(skip(pool, payload))]
+<a href=#60 id=60 data-nosnippet>60</a></span><span class="attr">#[instrument(skip_all, fields(credit_registration_id = <span class="question-mark">?</span>credit_registration_id))]
 <a href=#61 id=61 data-nosnippet>61</a>#[utoipa::path(
 <a href=#62 id=62 data-nosnippet>62</a>    post,
 <a href=#63 id=63 data-nosnippet>63</a>    path = <span class="string">"/registrations/{credit_registration_id}/retry"</span>,
@@ -127,7 +127,7 @@
 <a href=#127 id=127 data-nosnippet>127</a>refused ones are counted across the whole course, because they would otherwise sit in the batch
 <a href=#128 id=128 data-nosnippet>128</a>forever and a course that accumulated a capful of them could never retry anything again.
 <a href=#129 id=129 data-nosnippet>129</a>*/
-<a href=#130 id=130 data-nosnippet>130</a></span><span class="attr">#[instrument(skip(pool, payload))]
+<a href=#130 id=130 data-nosnippet>130</a></span><span class="attr">#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#131 id=131 data-nosnippet>131</a>#[utoipa::path(
 <a href=#132 id=132 data-nosnippet>132</a>    post,
 <a href=#133 id=133 data-nosnippet>133</a>    path = <span class="string">"/courses/{course_id}/retry-failed"</span>,

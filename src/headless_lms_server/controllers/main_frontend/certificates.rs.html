@@ -95,7 +95,7 @@
 <a href=#95 id=95 data-nosnippet>95</a>        (status = <span class="number">200</span>, description = <span class="string">"Certificate configuration updated"</span>, body = bool)
 <a href=#96 id=96 data-nosnippet>96</a>    )
 <a href=#97 id=97 data-nosnippet>97</a>)]
-<a href=#98 id=98 data-nosnippet>98</a>#[instrument(skip(pool, payload, file_store))]
+<a href=#98 id=98 data-nosnippet>98</a>#[instrument(skip_all)]
 <a href=#99 id=99 data-nosnippet>99</a></span><span class="kw">pub async fn </span>update_certificate_configuration(
 <a href=#100 id=100 data-nosnippet>100</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#101 id=101 data-nosnippet>101</a>    payload: MultipartForm&lt;CertificateConfigurationUpdateForm&gt;,
@@ -381,7 +381,7 @@
 <a href=#381 id=381 data-nosnippet>381</a>        (status = <span class="number">200</span>, description = <span class="string">"Certificate generated"</span>, body = bool)
 <a href=#382 id=382 data-nosnippet>382</a>    )
 <a href=#383 id=383 data-nosnippet>383</a>)]
-<a href=#384 id=384 data-nosnippet>384</a>#[instrument(skip(pool))]
+<a href=#384 id=384 data-nosnippet>384</a>#[instrument(skip_all)]
 <a href=#385 id=385 data-nosnippet>385</a></span><span class="kw">pub async fn </span>generate_generated_certificate(
 <a href=#386 id=386 data-nosnippet>386</a>    request: web::Json&lt;CertificateGenerationRequest&gt;,
 <a href=#387 id=387 data-nosnippet>387</a>    pool: web::Data&lt;PgPool&gt;,
@@ -436,7 +436,7 @@
 <a href=#436 id=436 data-nosnippet>436</a>        )
 <a href=#437 id=437 data-nosnippet>437</a>    )
 <a href=#438 id=438 data-nosnippet>438</a>)]
-<a href=#439 id=439 data-nosnippet>439</a>#[instrument(skip(pool))]
+<a href=#439 id=439 data-nosnippet>439</a>#[instrument(skip_all, fields(certificate_configuration_id = <span class="question-mark">?</span>certificate_configuration_id))]
 <a href=#440 id=440 data-nosnippet>440</a></span><span class="kw">pub async fn </span>get_generated_certificate(
 <a href=#441 id=441 data-nosnippet>441</a>    certificate_configuration_id: web::Path&lt;Uuid&gt;,
 <a href=#442 id=442 data-nosnippet>442</a>    pool: web::Data&lt;PgPool&gt;,
@@ -489,7 +489,7 @@
 <a href=#489 id=489 data-nosnippet>489</a>        (status = <span class="number">200</span>, description = <span class="string">"Certificate image"</span>, content_type = <span class="string">"image/png"</span>, body = serde_json::Value)
 <a href=#490 id=490 data-nosnippet>490</a>    )
 <a href=#491 id=491 data-nosnippet>491</a>)]
-<a href=#492 id=492 data-nosnippet>492</a>#[instrument(skip(pool, file_store))]
+<a href=#492 id=492 data-nosnippet>492</a>#[instrument(skip_all)]
 <a href=#493 id=493 data-nosnippet>493</a></span><span class="kw">pub async fn </span>get_cerficate_by_verification_id(
 <a href=#494 id=494 data-nosnippet>494</a>    certificate_verification_id: web::Path&lt;String&gt;,
 <a href=#495 id=495 data-nosnippet>495</a>    pool: web::Data&lt;PgPool&gt;,
@@ -599,7 +599,7 @@
 <a href=#599 id=599 data-nosnippet>599</a>        (status = <span class="number">200</span>, description = <span class="string">"Certificate details"</span>, body = CertificateDetails)
 <a href=#600 id=600 data-nosnippet>600</a>    )
 <a href=#601 id=601 data-nosnippet>601</a>)]
-<a href=#602 id=602 data-nosnippet>602</a>#[instrument(skip(pool))]
+<a href=#602 id=602 data-nosnippet>602</a>#[instrument(skip_all)]
 <a href=#603 id=603 data-nosnippet>603</a></span><span class="kw">pub async fn </span>get_certificate_details_by_verification_id(
 <a href=#604 id=604 data-nosnippet>604</a>    certificate_verification_id: web::Path&lt;String&gt;,
 <a href=#605 id=605 data-nosnippet>605</a>    pool: web::Data&lt;PgPool&gt;,
@@ -711,7 +711,7 @@
 <a href=#711 id=711 data-nosnippet>711</a>        (status = <span class="number">200</span>, description = <span class="string">"Certificate configuration deleted"</span>, body = bool)
 <a href=#712 id=712 data-nosnippet>712</a>    )
 <a href=#713 id=713 data-nosnippet>713</a>)]
-<a href=#714 id=714 data-nosnippet>714</a>#[instrument(skip(pool))]
+<a href=#714 id=714 data-nosnippet>714</a>#[instrument(skip_all, fields(configuration_id = <span class="question-mark">?</span>configuration_id))]
 <a href=#715 id=715 data-nosnippet>715</a></span><span class="kw">pub async fn </span>delete_certificate_configuration(
 <a href=#716 id=716 data-nosnippet>716</a>    configuration_id: web::Path&lt;Uuid&gt;,
 <a href=#717 id=717 data-nosnippet>717</a>    pool: web::Data&lt;PgPool&gt;,
@@ -763,7 +763,7 @@
 <a href=#763 id=763 data-nosnippet>763</a>        (status = <span class="number">200</span>, description = <span class="string">"Generated certificate updated"</span>, body = GeneratedCertificate)
 <a href=#764 id=764 data-nosnippet>764</a>    )
 <a href=#765 id=765 data-nosnippet>765</a>)]
-<a href=#766 id=766 data-nosnippet>766</a>#[instrument(skip(pool))]
+<a href=#766 id=766 data-nosnippet>766</a>#[instrument(skip_all, fields(certificate_id = <span class="question-mark">?</span>certificate_id))]
 <a href=#767 id=767 data-nosnippet>767</a></span><span class="kw">pub async fn </span>update_generated_certificate(
 <a href=#768 id=768 data-nosnippet>768</a>    certificate_id: web::Path&lt;Uuid&gt;,
 <a href=#769 id=769 data-nosnippet>769</a>    payload: web::Json&lt;CertificateUpdateRequest&gt;,

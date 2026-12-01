@@ -147,7 +147,7 @@
 <a href=#147 id=147 data-nosnippet>147</a>
 <a href=#148 id=148 data-nosnippet>148</a><span class="doccomment">/// Creates completion for the user if eligible and previous one doesn't exist. Returns an Option containing
 <a href=#149 id=149 data-nosnippet>149</a>/// the completion if one exists after calling this function.
-<a href=#150 id=150 data-nosnippet>150</a></span><span class="attr">#[instrument(skip(conn))]
+<a href=#150 id=150 data-nosnippet>150</a></span><span class="attr">#[instrument(skip_all, fields(user_id = <span class="question-mark">?</span>user_id))]
 <a href=#151 id=151 data-nosnippet>151</a></span><span class="kw">async fn </span>create_automatic_course_module_completion_if_eligible(
 <a href=#152 id=152 data-nosnippet>152</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
 <a href=#153 id=153 data-nosnippet>153</a>    course_module: <span class="kw-2">&amp;</span>CourseModule,
@@ -204,7 +204,7 @@
 <a href=#204 id=204 data-nosnippet>204</a>    }
 <a href=#205 id=205 data-nosnippet>205</a>}
 <a href=#206 id=206 data-nosnippet>206</a>
-<a href=#207 id=207 data-nosnippet>207</a><span class="attr">#[instrument(skip(conn))]
+<a href=#207 id=207 data-nosnippet>207</a><span class="attr">#[instrument(skip_all, fields(user_id = <span class="question-mark">?</span>user_id))]
 <a href=#208 id=208 data-nosnippet>208</a></span><span class="kw">async fn </span>user_is_eligible_for_automatic_completion(
 <a href=#209 id=209 data-nosnippet>209</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
 <a href=#210 id=210 data-nosnippet>210</a>    course_module: <span class="kw-2">&amp;</span>CourseModule,
@@ -261,7 +261,7 @@
 <a href=#261 id=261 data-nosnippet>261</a>/// progress in their current selected instances is compared against any of the linked courses, and
 <a href=#262 id=262 data-nosnippet>262</a>/// checked whether any pass the exercise completion tresholds. Finally, if none of the courses'
 <a href=#263 id=263 data-nosnippet>263</a>/// default modules have thresholds, the exam is once again allowed to be taken by default.
-<a href=#264 id=264 data-nosnippet>264</a></span><span class="attr">#[instrument(skip(conn))]
+<a href=#264 id=264 data-nosnippet>264</a></span><span class="attr">#[instrument(skip_all, fields(exam_id = <span class="question-mark">?</span>exam_id, user_id = <span class="question-mark">?</span>user_id))]
 <a href=#265 id=265 data-nosnippet>265</a></span><span class="kw">pub async fn </span>user_can_take_exam(
 <a href=#266 id=266 data-nosnippet>266</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
 <a href=#267 id=267 data-nosnippet>267</a>    exam_id: Uuid,
@@ -351,7 +351,7 @@
 <a href=#351 id=351 data-nosnippet>351</a>
 <a href=#352 id=352 data-nosnippet>352</a><span class="doccomment">/// Fetches all course module completions for the given user on the given course and updates the
 <a href=#353 id=353 data-nosnippet>353</a>/// prerequisite module completion statuses for any completions that are missing them.
-<a href=#354 id=354 data-nosnippet>354</a></span><span class="attr">#[instrument(skip(conn))]
+<a href=#354 id=354 data-nosnippet>354</a></span><span class="attr">#[instrument(skip_all, fields(user_id = <span class="question-mark">?</span>user_id, course_id = <span class="question-mark">?</span>course_id))]
 <a href=#355 id=355 data-nosnippet>355</a></span><span class="kw">async fn </span>update_module_completion_prerequisite_statuses_for_user(
 <a href=#356 id=356 data-nosnippet>356</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
 <a href=#357 id=357 data-nosnippet>357</a>    user_id: Uuid,
@@ -399,7 +399,7 @@
 <a href=#399 id=399 data-nosnippet>399</a>}
 <a href=#400 id=400 data-nosnippet>400</a>
 <a href=#401 id=401 data-nosnippet>401</a><span class="doccomment">/// Goes through all user on a course and grants completions where eligible.
-<a href=#402 id=402 data-nosnippet>402</a></span><span class="attr">#[instrument(skip(conn))]
+<a href=#402 id=402 data-nosnippet>402</a></span><span class="attr">#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#403 id=403 data-nosnippet>403</a></span><span class="kw">pub async fn </span>process_all_course_completions(
 <a href=#404 id=404 data-nosnippet>404</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
 <a href=#405 id=405 data-nosnippet>405</a>    course_id: Uuid,

@@ -58,7 +58,7 @@
 <a href=#58 id=58 data-nosnippet>58</a>        (status = <span class="number">200</span>, description = <span class="string">"Organizations"</span>, body = [Organization]</span>)
 <a href=#59 id=59 data-nosnippet>59</a>    )
 <a href=#60 id=60 data-nosnippet>60</a>)]
-<a href=#61 id=61 data-nosnippet>61</a><span class="attr">#[instrument(skip(pool, file_store, app_conf))]
+<a href=#61 id=61 data-nosnippet>61</a><span class="attr">#[instrument(skip_all)]
 <a href=#62 id=62 data-nosnippet>62</a></span><span class="kw">async fn </span>get_all_organizations(
 <a href=#63 id=63 data-nosnippet>63</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#64 id=64 data-nosnippet>64</a>    file_store: web::Data&lt;<span class="kw">dyn </span>FileStore&gt;,
@@ -118,7 +118,7 @@
 <a href=#118 id=118 data-nosnippet>118</a>        (status = <span class="number">200</span>, description = <span class="string">"Organization courses"</span>, body = [Course]</span>)
 <a href=#119 id=119 data-nosnippet>119</a>    )
 <a href=#120 id=120 data-nosnippet>120</a>)]
-<a href=#121 id=121 data-nosnippet>121</a><span class="attr">#[instrument(skip(pool))]
+<a href=#121 id=121 data-nosnippet>121</a><span class="attr">#[instrument(skip_all, fields(organization_id = <span class="question-mark">?</span>organization_id))]
 <a href=#122 id=122 data-nosnippet>122</a></span><span class="kw">async fn </span>get_organization_courses(
 <a href=#123 id=123 data-nosnippet>123</a>    organization_id: web::Path&lt;Uuid&gt;,
 <a href=#124 id=124 data-nosnippet>124</a>    pool: web::Data&lt;PgPool&gt;,
@@ -155,7 +155,7 @@
 <a href=#155 id=155 data-nosnippet>155</a>        (status = <span class="number">200</span>, description = <span class="string">"Duplicatable organization courses"</span>, body = [Course]</span>)
 <a href=#156 id=156 data-nosnippet>156</a>    )
 <a href=#157 id=157 data-nosnippet>157</a>)]
-<a href=#158 id=158 data-nosnippet>158</a><span class="attr">#[instrument(skip(pool))]
+<a href=#158 id=158 data-nosnippet>158</a><span class="attr">#[instrument(skip_all, fields(organization_id = <span class="question-mark">?</span>organization_id))]
 <a href=#159 id=159 data-nosnippet>159</a></span><span class="kw">async fn </span>get_organization_duplicatable_courses(
 <a href=#160 id=160 data-nosnippet>160</a>    organization_id: web::Path&lt;Uuid&gt;,
 <a href=#161 id=161 data-nosnippet>161</a>    pool: web::Data&lt;PgPool&gt;,
@@ -199,7 +199,7 @@
 <a href=#199 id=199 data-nosnippet>199</a>        (status = <span class="number">200</span>, description = <span class="string">"Organization course count"</span>, body = CourseCount)
 <a href=#200 id=200 data-nosnippet>200</a>    )
 <a href=#201 id=201 data-nosnippet>201</a>)]
-<a href=#202 id=202 data-nosnippet>202</a>#[instrument(skip(pool))]
+<a href=#202 id=202 data-nosnippet>202</a>#[instrument(skip_all, fields(request_organization_id = <span class="question-mark">?</span>request_organization_id))]
 <a href=#203 id=203 data-nosnippet>203</a></span><span class="kw">async fn </span>get_organization_course_count(
 <a href=#204 id=204 data-nosnippet>204</a>    request_organization_id: web::Path&lt;Uuid&gt;,
 <a href=#205 id=205 data-nosnippet>205</a>    pool: web::Data&lt;PgPool&gt;,
@@ -226,7 +226,7 @@
 <a href=#226 id=226 data-nosnippet>226</a>        (status = <span class="number">200</span>, description = <span class="string">"Active organization courses"</span>, body = [Course]</span>)
 <a href=#227 id=227 data-nosnippet>227</a>    )
 <a href=#228 id=228 data-nosnippet>228</a>)]
-<a href=#229 id=229 data-nosnippet>229</a><span class="attr">#[instrument(skip(pool))]
+<a href=#229 id=229 data-nosnippet>229</a><span class="attr">#[instrument(skip_all, fields(request_organization_id = <span class="question-mark">?</span>request_organization_id))]
 <a href=#230 id=230 data-nosnippet>230</a></span><span class="kw">async fn </span>get_organization_active_courses(
 <a href=#231 id=231 data-nosnippet>231</a>    request_organization_id: web::Path&lt;Uuid&gt;,
 <a href=#232 id=232 data-nosnippet>232</a>    pool: web::Data&lt;PgPool&gt;,
@@ -256,7 +256,7 @@
 <a href=#256 id=256 data-nosnippet>256</a>        (status = <span class="number">200</span>, description = <span class="string">"Active organization course count"</span>, body = CourseCount)
 <a href=#257 id=257 data-nosnippet>257</a>    )
 <a href=#258 id=258 data-nosnippet>258</a>)]
-<a href=#259 id=259 data-nosnippet>259</a>#[instrument(skip(pool))]
+<a href=#259 id=259 data-nosnippet>259</a>#[instrument(skip_all, fields(request_organization_id = <span class="question-mark">?</span>request_organization_id))]
 <a href=#260 id=260 data-nosnippet>260</a></span><span class="kw">async fn </span>get_organization_active_courses_count(
 <a href=#261 id=261 data-nosnippet>261</a>    request_organization_id: web::Path&lt;Uuid&gt;,
 <a href=#262 id=262 data-nosnippet>262</a>    pool: web::Data&lt;PgPool&gt;,
@@ -298,7 +298,7 @@
 <a href=#298 id=298 data-nosnippet>298</a>        (status = <span class="number">200</span>, description = <span class="string">"Updated organization"</span>, body = serde_json::Value)
 <a href=#299 id=299 data-nosnippet>299</a>    )
 <a href=#300 id=300 data-nosnippet>300</a>)]
-<a href=#301 id=301 data-nosnippet>301</a>#[instrument(skip(request, payload, pool, file_store, app_conf))]
+<a href=#301 id=301 data-nosnippet>301</a>#[instrument(skip_all, fields(organization_id = <span class="question-mark">?</span>organization_id))]
 <a href=#302 id=302 data-nosnippet>302</a></span><span class="kw">async fn </span>set_organization_image(
 <a href=#303 id=303 data-nosnippet>303</a>    request: HttpRequest,
 <a href=#304 id=304 data-nosnippet>304</a>    payload: Multipart,
@@ -383,7 +383,7 @@
 <a href=#383 id=383 data-nosnippet>383</a>        (status = <span class="number">200</span>, description = <span class="string">"Organization image removed"</span>)
 <a href=#384 id=384 data-nosnippet>384</a>    )
 <a href=#385 id=385 data-nosnippet>385</a>)]
-<a href=#386 id=386 data-nosnippet>386</a>#[instrument(skip(pool, file_store))]
+<a href=#386 id=386 data-nosnippet>386</a>#[instrument(skip_all, fields(organization_id = <span class="question-mark">?</span>organization_id))]
 <a href=#387 id=387 data-nosnippet>387</a></span><span class="kw">async fn </span>remove_organization_image(
 <a href=#388 id=388 data-nosnippet>388</a>    organization_id: web::Path&lt;Uuid&gt;,
 <a href=#389 id=389 data-nosnippet>389</a>    pool: web::Data&lt;PgPool&gt;,
@@ -436,7 +436,7 @@
 <a href=#436 id=436 data-nosnippet>436</a>        (status = <span class="number">200</span>, description = <span class="string">"Organization"</span>, body = Organization)
 <a href=#437 id=437 data-nosnippet>437</a>    )
 <a href=#438 id=438 data-nosnippet>438</a>)]
-<a href=#439 id=439 data-nosnippet>439</a>#[instrument(skip(pool, file_store, app_conf))]
+<a href=#439 id=439 data-nosnippet>439</a>#[instrument(skip_all, fields(organization_id = <span class="question-mark">?</span>organization_id))]
 <a href=#440 id=440 data-nosnippet>440</a></span><span class="kw">async fn </span>get_organization(
 <a href=#441 id=441 data-nosnippet>441</a>    organization_id: web::Path&lt;Uuid&gt;,
 <a href=#442 id=442 data-nosnippet>442</a>    pool: web::Data&lt;PgPool&gt;,
@@ -506,7 +506,7 @@
 <a href=#506 id=506 data-nosnippet>506</a>        (status = <span class="number">200</span>, description = <span class="string">"Organization updated"</span>)
 <a href=#507 id=507 data-nosnippet>507</a>    )
 <a href=#508 id=508 data-nosnippet>508</a>)]
-<a href=#509 id=509 data-nosnippet>509</a>#[instrument(skip(pool))]
+<a href=#509 id=509 data-nosnippet>509</a>#[instrument(skip_all, fields(organization_id = <span class="question-mark">?</span>organization_id))]
 <a href=#510 id=510 data-nosnippet>510</a></span><span class="kw">async fn </span>update_organization(
 <a href=#511 id=511 data-nosnippet>511</a>    organization_id: web::Path&lt;Uuid&gt;,
 <a href=#512 id=512 data-nosnippet>512</a>    payload: web::Json&lt;OrganizationUpdatePayload&gt;,
@@ -568,7 +568,7 @@
 <a href=#568 id=568 data-nosnippet>568</a>        (status = <span class="number">200</span>, description = <span class="string">"Created organization"</span>, body = serde_json::Value)
 <a href=#569 id=569 data-nosnippet>569</a>    )
 <a href=#570 id=570 data-nosnippet>570</a>)]
-<a href=#571 id=571 data-nosnippet>571</a>#[instrument(skip(pool, file_store, app_conf))]
+<a href=#571 id=571 data-nosnippet>571</a>#[instrument(skip_all)]
 <a href=#572 id=572 data-nosnippet>572</a></span><span class="kw">async fn </span>create_organization(
 <a href=#573 id=573 data-nosnippet>573</a>    payload: web::Json&lt;OrganizationCreatePayload&gt;,
 <a href=#574 id=574 data-nosnippet>574</a>    pool: web::Data&lt;PgPool&gt;,
@@ -633,7 +633,7 @@
 <a href=#633 id=633 data-nosnippet>633</a>        (status = <span class="number">200</span>, description = <span class="string">"Organization soft deleted"</span>)
 <a href=#634 id=634 data-nosnippet>634</a>    )
 <a href=#635 id=635 data-nosnippet>635</a>)]
-<a href=#636 id=636 data-nosnippet>636</a>#[instrument(skip(pool))]
+<a href=#636 id=636 data-nosnippet>636</a>#[instrument(skip_all, fields(org_id = <span class="question-mark">?</span>org_id))]
 <a href=#637 id=637 data-nosnippet>637</a></span><span class="kw">async fn </span>soft_delete_organization(
 <a href=#638 id=638 data-nosnippet>638</a>    org_id: web::Path&lt;Uuid&gt;,
 <a href=#639 id=639 data-nosnippet>639</a>    pool: web::Data&lt;PgPool&gt;,
@@ -668,7 +668,7 @@
 <a href=#668 id=668 data-nosnippet>668</a>        (status = <span class="number">200</span>, description = <span class="string">"Organization course exams"</span>, body = [CourseExam]</span>)
 <a href=#669 id=669 data-nosnippet>669</a>    )
 <a href=#670 id=670 data-nosnippet>670</a>)]
-<a href=#671 id=671 data-nosnippet>671</a><span class="attr">#[instrument(skip(pool))]
+<a href=#671 id=671 data-nosnippet>671</a><span class="attr">#[instrument(skip_all, fields(organization = <span class="question-mark">?</span>organization))]
 <a href=#672 id=672 data-nosnippet>672</a></span><span class="kw">async fn </span>get_course_exams(
 <a href=#673 id=673 data-nosnippet>673</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#674 id=674 data-nosnippet>674</a>    organization: web::Path&lt;Uuid&gt;,
@@ -695,7 +695,7 @@
 <a href=#695 id=695 data-nosnippet>695</a>        (status = <span class="number">200</span>, description = <span class="string">"Organization exams"</span>, body = [OrgExam]</span>)
 <a href=#696 id=696 data-nosnippet>696</a>    )
 <a href=#697 id=697 data-nosnippet>697</a>)]
-<a href=#698 id=698 data-nosnippet>698</a><span class="attr">#[instrument(skip(pool))]
+<a href=#698 id=698 data-nosnippet>698</a><span class="attr">#[instrument(skip_all, fields(organization = <span class="question-mark">?</span>organization))]
 <a href=#699 id=699 data-nosnippet>699</a></span><span class="kw">async fn </span>get_org_exams(
 <a href=#700 id=700 data-nosnippet>700</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#701 id=701 data-nosnippet>701</a>    organization: web::Path&lt;Uuid&gt;,
@@ -722,7 +722,7 @@
 <a href=#722 id=722 data-nosnippet>722</a>        (status = <span class="number">200</span>, description = <span class="string">"Organization exam"</span>, body = OrgExam)
 <a href=#723 id=723 data-nosnippet>723</a>    )
 <a href=#724 id=724 data-nosnippet>724</a>)]
-<a href=#725 id=725 data-nosnippet>725</a>#[instrument(skip(pool))]
+<a href=#725 id=725 data-nosnippet>725</a>#[instrument(skip_all, fields(exam_id = <span class="question-mark">?</span>exam_id))]
 <a href=#726 id=726 data-nosnippet>726</a></span><span class="kw">pub async fn </span>get_org_exam_with_exam_id(
 <a href=#727 id=727 data-nosnippet>727</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#728 id=728 data-nosnippet>728</a>    exam_id: web::Path&lt;Uuid&gt;,
@@ -752,7 +752,7 @@
 <a href=#752 id=752 data-nosnippet>752</a>        (status = <span class="number">200</span>, description = <span class="string">"Organization exam created"</span>)
 <a href=#753 id=753 data-nosnippet>753</a>    )
 <a href=#754 id=754 data-nosnippet>754</a>)]
-<a href=#755 id=755 data-nosnippet>755</a>#[instrument(skip(pool))]
+<a href=#755 id=755 data-nosnippet>755</a>#[instrument(skip_all)]
 <a href=#756 id=756 data-nosnippet>756</a></span><span class="kw">async fn </span>create_exam(
 <a href=#757 id=757 data-nosnippet>757</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#758 id=758 data-nosnippet>758</a>    payload: web::Json&lt;NewExam&gt;,

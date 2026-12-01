@@ -85,7 +85,7 @@
 <a href=#85 id=85 data-nosnippet>85</a>```
 <a href=#86 id=86 data-nosnippet>86</a>*/
 <a href=#87 id=87 data-nosnippet>87</a></span><span class="attr">#[generated_doc(Vec&lt;StudyRegistryCompletion&gt;)]
-<a href=#88 id=88 data-nosnippet>88</a>#[instrument(skip(req, pool))]
+<a href=#88 id=88 data-nosnippet>88</a>#[instrument(skip_all)]
 <a href=#89 id=89 data-nosnippet>89</a></span><span class="kw">async fn </span>get_completions(
 <a href=#90 id=90 data-nosnippet>90</a>    req: HttpRequest,
 <a href=#91 id=91 data-nosnippet>91</a>    course_id_slug_or_code: web::Path&lt;String&gt;,
@@ -229,7 +229,7 @@
 <a href=#229 id=229 data-nosnippet>229</a>```
 <a href=#230 id=230 data-nosnippet>230</a>*/
 <a href=#231 id=231 data-nosnippet>231</a></span><span class="attr">#[generated_doc(Vec&lt;StudyRegistryCompletion&gt;)]
-<a href=#232 id=232 data-nosnippet>232</a>#[instrument(skip(req, pool))]
+<a href=#232 id=232 data-nosnippet>232</a>#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#233 id=233 data-nosnippet>233</a></span><span class="kw">async fn </span>get_module_completions(
 <a href=#234 id=234 data-nosnippet>234</a>    req: HttpRequest,
 <a href=#235 id=235 data-nosnippet>235</a>    path: web::Path&lt;(String, Uuid)&gt;,

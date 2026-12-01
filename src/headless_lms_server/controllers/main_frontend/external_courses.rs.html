@@ -30,7 +30,7 @@
 <a href=#30 id=30 data-nosnippet>30</a>        (status = <span class="number">200</span>, description = <span class="string">"Created external course"</span>, body = ExternalCourseOutput)
 <a href=#31 id=31 data-nosnippet>31</a>    )
 <a href=#32 id=32 data-nosnippet>32</a>)]
-<a href=#33 id=33 data-nosnippet>33</a>#[instrument(skip(pool, app_conf))]
+<a href=#33 id=33 data-nosnippet>33</a>#[instrument(skip_all, fields(request_id = <span class="question-mark">?</span>request_id))]
 <a href=#34 id=34 data-nosnippet>34</a></span><span class="kw">async fn </span>insert_external_course(
 <a href=#35 id=35 data-nosnippet>35</a>    request_id: RequestId,
 <a href=#36 id=36 data-nosnippet>36</a>    pool: web::Data&lt;PgPool&gt;,
@@ -63,7 +63,7 @@
 <a href=#63 id=63 data-nosnippet>63</a>        )
 <a href=#64 id=64 data-nosnippet>64</a>    )
 <a href=#65 id=65 data-nosnippet>65</a>)]
-<a href=#66 id=66 data-nosnippet>66</a>#[instrument(skip(pool))]
+<a href=#66 id=66 data-nosnippet>66</a>#[instrument(skip_all)]
 <a href=#67 id=67 data-nosnippet>67</a></span><span class="kw">async fn </span>get_external_courses(
 <a href=#68 id=68 data-nosnippet>68</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#69 id=69 data-nosnippet>69</a>    user: AuthUser,
@@ -88,7 +88,7 @@
 <a href=#88 id=88 data-nosnippet>88</a>        (status = <span class="number">200</span>, description = <span class="string">"Updated external course"</span>, body = ExternalCourseOutput)
 <a href=#89 id=89 data-nosnippet>89</a>    )
 <a href=#90 id=90 data-nosnippet>90</a>)]
-<a href=#91 id=91 data-nosnippet>91</a>#[instrument(skip(pool, app_conf))]
+<a href=#91 id=91 data-nosnippet>91</a>#[instrument(skip_all, fields(request_id = <span class="question-mark">?</span>request_id))]
 <a href=#92 id=92 data-nosnippet>92</a></span><span class="kw">async fn </span>update_external_course(
 <a href=#93 id=93 data-nosnippet>93</a>    request_id: RequestId,
 <a href=#94 id=94 data-nosnippet>94</a>    pool: web::Data&lt;PgPool&gt;,
@@ -118,7 +118,7 @@
 <a href=#118 id=118 data-nosnippet>118</a>        (status = <span class="number">200</span>, description = <span class="string">"Deleted external course"</span>, body = ExternalCourseOutput)
 <a href=#119 id=119 data-nosnippet>119</a>    )
 <a href=#120 id=120 data-nosnippet>120</a>)]
-<a href=#121 id=121 data-nosnippet>121</a>#[instrument(skip(pool))]
+<a href=#121 id=121 data-nosnippet>121</a>#[instrument(skip_all, fields(request_id = <span class="question-mark">?</span>request_id))]
 <a href=#122 id=122 data-nosnippet>122</a></span><span class="kw">async fn </span>delete_external_course(
 <a href=#123 id=123 data-nosnippet>123</a>    request_id: RequestId,
 <a href=#124 id=124 data-nosnippet>124</a>    pool: web::Data&lt;PgPool&gt;,

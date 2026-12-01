@@ -51,7 +51,7 @@
 <a href=#51 id=51 data-nosnippet>51</a><span class="doccomment">/**
 <a href=#52 id=52 data-nosnippet>52</a>GET /course-instances/:id
 <a href=#53 id=53 data-nosnippet>53</a>*/
-<a href=#54 id=54 data-nosnippet>54</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#54 id=54 data-nosnippet>54</a></span><span class="attr">#[instrument(skip_all, fields(course_instance_id = <span class="question-mark">?</span>course_instance_id))]
 <a href=#55 id=55 data-nosnippet>55</a>#[utoipa::path(
 <a href=#56 id=56 data-nosnippet>56</a>    get,
 <a href=#57 id=57 data-nosnippet>57</a>    path = <span class="string">"/{course_instance_id}"</span>,
@@ -82,7 +82,7 @@
 <a href=#82 id=82 data-nosnippet>82</a>    token.authorized_ok(web::Json(course_instance))
 <a href=#83 id=83 data-nosnippet>83</a>}
 <a href=#84 id=84 data-nosnippet>84</a>
-<a href=#85 id=85 data-nosnippet>85</a><span class="attr">#[instrument(skip(payload, pool))]
+<a href=#85 id=85 data-nosnippet>85</a><span class="attr">#[instrument(skip_all, fields(course_instance_id = <span class="question-mark">?</span>course_instance_id))]
 <a href=#86 id=86 data-nosnippet>86</a>#[utoipa::path(
 <a href=#87 id=87 data-nosnippet>87</a>    post,
 <a href=#88 id=88 data-nosnippet>88</a>    path = <span class="string">"/{course_instance_id}/email-templates"</span>,
@@ -126,7 +126,7 @@
 <a href=#126 id=126 data-nosnippet>126</a>    token.authorized_ok(web::Json(email_template))
 <a href=#127 id=127 data-nosnippet>127</a>}
 <a href=#128 id=128 data-nosnippet>128</a>
-<a href=#129 id=129 data-nosnippet>129</a><span class="attr">#[instrument(skip(pool))]
+<a href=#129 id=129 data-nosnippet>129</a><span class="attr">#[instrument(skip_all, fields(course_instance_id = <span class="question-mark">?</span>course_instance_id))]
 <a href=#130 id=130 data-nosnippet>130</a>#[utoipa::path(
 <a href=#131 id=131 data-nosnippet>131</a>    get,
 <a href=#132 id=132 data-nosnippet>132</a>    path = <span class="string">"/{course_instance_id}/email-templates"</span>,
@@ -163,7 +163,7 @@
 <a href=#163 id=163 data-nosnippet>163</a><span class="doccomment">/**
 <a href=#164 id=164 data-nosnippet>164</a>GET `/api/v0/main-frontend/course-instances/${courseInstanceId}/export-points` - gets CSV of course instance points based on course_instance ID.
 <a href=#165 id=165 data-nosnippet>165</a>*/
-<a href=#166 id=166 data-nosnippet>166</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#166 id=166 data-nosnippet>166</a></span><span class="attr">#[instrument(skip_all, fields(course_instance_id = <span class="question-mark">?</span>course_instance_id))]
 <a href=#167 id=167 data-nosnippet>167</a>#[utoipa::path(
 <a href=#168 id=168 data-nosnippet>168</a>    get,
 <a href=#169 id=169 data-nosnippet>169</a>    path = <span class="string">"/{course_instance_id}/export-points"</span>,
@@ -210,7 +210,7 @@
 <a href=#210 id=210 data-nosnippet>210</a>    .<span class="kw">await
 <a href=#211 id=211 data-nosnippet>211</a></span>}
 <a href=#212 id=212 data-nosnippet>212</a>
-<a href=#213 id=213 data-nosnippet>213</a><span class="attr">#[instrument(skip(pool))]
+<a href=#213 id=213 data-nosnippet>213</a><span class="attr">#[instrument(skip_all, fields(course_instance_id = <span class="question-mark">?</span>course_instance_id))]
 <a href=#214 id=214 data-nosnippet>214</a>#[utoipa::path(
 <a href=#215 id=215 data-nosnippet>215</a>    get,
 <a href=#216 id=216 data-nosnippet>216</a>    path = <span class="string">"/{course_instance_id}/points"</span>,
@@ -246,7 +246,7 @@
 <a href=#246 id=246 data-nosnippet>246</a><span class="doccomment">/**
 <a href=#247 id=247 data-nosnippet>247</a>GET `/api/v0/main-frontend/course-instances/{course_instance_id}/completions`
 <a href=#248 id=248 data-nosnippet>248</a>*/
-<a href=#249 id=249 data-nosnippet>249</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#249 id=249 data-nosnippet>249</a></span><span class="attr">#[instrument(skip_all, fields(course_instance_id = <span class="question-mark">?</span>course_instance_id))]
 <a href=#250 id=250 data-nosnippet>250</a>#[utoipa::path(
 <a href=#251 id=251 data-nosnippet>251</a>    get,
 <a href=#252 id=252 data-nosnippet>252</a>    path = <span class="string">"/{course_instance_id}/completions"</span>,
@@ -283,7 +283,7 @@
 <a href=#283 id=283 data-nosnippet>283</a><span class="doccomment">/**
 <a href=#284 id=284 data-nosnippet>284</a>POST `/api/v0/main-frontend/course-instances/{course_instance_id}/completions`
 <a href=#285 id=285 data-nosnippet>285</a>*/
-<a href=#286 id=286 data-nosnippet>286</a></span><span class="attr">#[instrument(skip(pool, payload))]
+<a href=#286 id=286 data-nosnippet>286</a></span><span class="attr">#[instrument(skip_all, fields(course_instance_id = <span class="question-mark">?</span>course_instance_id))]
 <a href=#287 id=287 data-nosnippet>287</a>#[utoipa::path(
 <a href=#288 id=288 data-nosnippet>288</a>    post,
 <a href=#289 id=289 data-nosnippet>289</a>    path = <span class="string">"/{course_instance_id}/completions"</span>,
@@ -319,7 +319,7 @@
 <a href=#319 id=319 data-nosnippet>319</a>    token.authorized_ok(web::Json(()))
 <a href=#320 id=320 data-nosnippet>320</a>}
 <a href=#321 id=321 data-nosnippet>321</a>
-<a href=#322 id=322 data-nosnippet>322</a><span class="attr">#[instrument(skip(pool, payload))]
+<a href=#322 id=322 data-nosnippet>322</a><span class="attr">#[instrument(skip_all, fields(course_instance_id = <span class="question-mark">?</span>course_instance_id))]
 <a href=#323 id=323 data-nosnippet>323</a>#[utoipa::path(
 <a href=#324 id=324 data-nosnippet>324</a>    post,
 <a href=#325 id=325 data-nosnippet>325</a>    path = <span class="string">"/{course_instance_id}/completions/preview"</span>,
@@ -358,7 +358,7 @@
 <a href=#358 id=358 data-nosnippet>358</a><span class="doccomment">/**
 <a href=#359 id=359 data-nosnippet>359</a>POST /course-instances/:id/edit
 <a href=#360 id=360 data-nosnippet>360</a>*/
-<a href=#361 id=361 data-nosnippet>361</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#361 id=361 data-nosnippet>361</a></span><span class="attr">#[instrument(skip_all, fields(course_instance_id = <span class="question-mark">?</span>course_instance_id))]
 <a href=#362 id=362 data-nosnippet>362</a>#[utoipa::path(
 <a href=#363 id=363 data-nosnippet>363</a>    post,
 <a href=#364 id=364 data-nosnippet>364</a>    path = <span class="string">"/{course_instance_id}/edit"</span>,
@@ -393,7 +393,7 @@
 <a href=#393 id=393 data-nosnippet>393</a><span class="doccomment">/**
 <a href=#394 id=394 data-nosnippet>394</a>POST /course-instances/:id/delete
 <a href=#395 id=395 data-nosnippet>395</a>*/
-<a href=#396 id=396 data-nosnippet>396</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#396 id=396 data-nosnippet>396</a></span><span class="attr">#[instrument(skip_all, fields(id = <span class="question-mark">?</span>id))]
 <a href=#397 id=397 data-nosnippet>397</a>#[utoipa::path(
 <a href=#398 id=398 data-nosnippet>398</a>    post,
 <a href=#399 id=399 data-nosnippet>399</a>    path = <span class="string">"/{course_instance_id}/delete"</span>,
@@ -426,7 +426,7 @@
 <a href=#426 id=426 data-nosnippet>426</a><span class="doccomment">/**
 <a href=#427 id=427 data-nosnippet>427</a>GET /course-instances/:id/export-completions - gets CSV of course completion based on course_instance ID.
 <a href=#428 id=428 data-nosnippet>428</a>*/
-<a href=#429 id=429 data-nosnippet>429</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#429 id=429 data-nosnippet>429</a></span><span class="attr">#[instrument(skip_all, fields(course_instance_id = <span class="question-mark">?</span>course_instance_id))]
 <a href=#430 id=430 data-nosnippet>430</a>#[utoipa::path(
 <a href=#431 id=431 data-nosnippet>431</a>    get,
 <a href=#432 id=432 data-nosnippet>432</a>    path = <span class="string">"/{course_instance_id}/export-completions"</span>,
@@ -475,7 +475,7 @@
 <a href=#475 id=475 data-nosnippet>475</a><span class="doccomment">/**
 <a href=#476 id=476 data-nosnippet>476</a>GET /course-instances/:id/default-certificate-configurations - gets default certificate configurations of the given course instance. A default certificate configuration requires only one course module to be completed.
 <a href=#477 id=477 data-nosnippet>477</a>*/
-<a href=#478 id=478 data-nosnippet>478</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#478 id=478 data-nosnippet>478</a></span><span class="attr">#[instrument(skip_all, fields(course_instance_id = <span class="question-mark">?</span>course_instance_id))]
 <a href=#479 id=479 data-nosnippet>479</a>#[utoipa::path(
 <a href=#480 id=480 data-nosnippet>480</a>    get,
 <a href=#481 id=481 data-nosnippet>481</a>    path = <span class="string">"/{course_instance_id}/default-certificate-configurations"</span>,
@@ -517,7 +517,7 @@
 <a href=#517 id=517 data-nosnippet>517</a><span class="doccomment">/**
 <a href=#518 id=518 data-nosnippet>518</a>GET /course-instances/:id/status-for-all-exercises/:user_id - Returns a status for all exercises in a course instance for a given user.
 <a href=#519 id=519 data-nosnippet>519</a>*/
-<a href=#520 id=520 data-nosnippet>520</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#520 id=520 data-nosnippet>520</a></span><span class="attr">#[instrument(skip_all, fields(params = <span class="question-mark">?</span>params))]
 <a href=#521 id=521 data-nosnippet>521</a>#[utoipa::path(
 <a href=#522 id=522 data-nosnippet>522</a>    get,
 <a href=#523 id=523 data-nosnippet>523</a>    path = <span class="string">"/{course_instance_id}/status-for-all-exercises/{user_id}"</span>,
@@ -576,7 +576,7 @@
 <a href=#576 id=576 data-nosnippet>576</a><span class="doccomment">/**
 <a href=#577 id=577 data-nosnippet>577</a>GET /course-instances/:id/course-module-completions/:user_id - Returns a list of all course module completions for a given user for this course instance.
 <a href=#578 id=578 data-nosnippet>578</a>*/
-<a href=#579 id=579 data-nosnippet>579</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#579 id=579 data-nosnippet>579</a></span><span class="attr">#[instrument(skip_all, fields(params = <span class="question-mark">?</span>params))]
 <a href=#580 id=580 data-nosnippet>580</a>#[utoipa::path(
 <a href=#581 id=581 data-nosnippet>581</a>    get,
 <a href=#582 id=582 data-nosnippet>582</a>    path = <span class="string">"/{course_instance_id}/course-module-completions/{user_id}"</span>,
@@ -635,7 +635,7 @@
 <a href=#635 id=635 data-nosnippet>635</a><span class="doccomment">/**
 <a href=#636 id=636 data-nosnippet>636</a> GET /api/v0/main-frontend/course-instance/:course_instance_id/progress/:user_id - returns user progress information.
 <a href=#637 id=637 data-nosnippet>637</a>*/
-<a href=#638 id=638 data-nosnippet>638</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#638 id=638 data-nosnippet>638</a></span><span class="attr">#[instrument(skip_all, fields(params = <span class="question-mark">?</span>params))]
 <a href=#639 id=639 data-nosnippet>639</a>#[utoipa::path(
 <a href=#640 id=640 data-nosnippet>640</a>    get,
 <a href=#641 id=641 data-nosnippet>641</a>    path = <span class="string">"/{course_instance_id}/progress/{user_id}"</span>,

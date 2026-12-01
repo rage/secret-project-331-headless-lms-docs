@@ -122,7 +122,7 @@
 <a href=#122 id=122 data-nosnippet>122</a>    params((<span class="string">"course_id" </span>= Uuid, Path, description = <span class="string">"Course id"</span>)),
 <a href=#123 id=123 data-nosnippet>123</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Total users started course"</span>, body = CountResult))
 <a href=#124 id=124 data-nosnippet>124</a>)]
-<a href=#125 id=125 data-nosnippet>125</a>#[instrument(skip(pool))]
+<a href=#125 id=125 data-nosnippet>125</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#126 id=126 data-nosnippet>126</a></span><span class="kw">async fn </span>get_total_users_started_course(
 <a href=#127 id=127 data-nosnippet>127</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#128 id=128 data-nosnippet>128</a>    user: AuthUser,
@@ -163,7 +163,7 @@
 <a href=#163 id=163 data-nosnippet>163</a>    params((<span class="string">"course_id" </span>= Uuid, Path, description = <span class="string">"Course id"</span>)),
 <a href=#164 id=164 data-nosnippet>164</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Total users completed course"</span>, body = CountResult))
 <a href=#165 id=165 data-nosnippet>165</a>)]
-<a href=#166 id=166 data-nosnippet>166</a>#[instrument(skip(pool))]
+<a href=#166 id=166 data-nosnippet>166</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#167 id=167 data-nosnippet>167</a></span><span class="kw">async fn </span>get_total_users_completed_course(
 <a href=#168 id=168 data-nosnippet>168</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#169 id=169 data-nosnippet>169</a>    user: AuthUser,
@@ -204,7 +204,7 @@
 <a href=#204 id=204 data-nosnippet>204</a>    params((<span class="string">"course_id" </span>= Uuid, Path, description = <span class="string">"Course id"</span>)),
 <a href=#205 id=205 data-nosnippet>205</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Total users returned exercises"</span>, body = CountResult))
 <a href=#206 id=206 data-nosnippet>206</a>)]
-<a href=#207 id=207 data-nosnippet>207</a>#[instrument(skip(pool))]
+<a href=#207 id=207 data-nosnippet>207</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#208 id=208 data-nosnippet>208</a></span><span class="kw">async fn </span>get_total_users_returned_at_least_one_exercise(
 <a href=#209 id=209 data-nosnippet>209</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#210 id=210 data-nosnippet>210</a>    user: AuthUser,
@@ -255,7 +255,7 @@
 <a href=#255 id=255 data-nosnippet>255</a>    ),
 <a href=#256 id=256 data-nosnippet>256</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Average time to first submission history"</span>, body = [AverageMetric]</span>))
 <a href=#257 id=257 data-nosnippet>257</a>)]
-<a href=#258 id=258 data-nosnippet>258</a><span class="attr">#[instrument(skip(pool))]
+<a href=#258 id=258 data-nosnippet>258</a><span class="attr">#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#259 id=259 data-nosnippet>259</a></span><span class="kw">async fn </span>get_avg_time_to_first_submission_history(
 <a href=#260 id=260 data-nosnippet>260</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#261 id=261 data-nosnippet>261</a>    user: AuthUser,
@@ -311,7 +311,7 @@
 <a href=#311 id=311 data-nosnippet>311</a>    ),
 <a href=#312 id=312 data-nosnippet>312</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Cohort activity history"</span>, body = [CohortActivity]</span>))
 <a href=#313 id=313 data-nosnippet>313</a>)]
-<a href=#314 id=314 data-nosnippet>314</a><span class="attr">#[instrument(skip(pool))]
+<a href=#314 id=314 data-nosnippet>314</a><span class="attr">#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#315 id=315 data-nosnippet>315</a></span><span class="kw">async fn </span>get_cohort_activity_history(
 <a href=#316 id=316 data-nosnippet>316</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#317 id=317 data-nosnippet>317</a>    user: AuthUser,
@@ -362,7 +362,7 @@
 <a href=#362 id=362 data-nosnippet>362</a>    params((<span class="string">"course_id" </span>= Uuid, Path, description = <span class="string">"Course id"</span>)),
 <a href=#363 id=363 data-nosnippet>363</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Total users started across all language versions"</span>, body = CountResult))
 <a href=#364 id=364 data-nosnippet>364</a>)]
-<a href=#365 id=365 data-nosnippet>365</a>#[instrument(skip(pool))]
+<a href=#365 id=365 data-nosnippet>365</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#366 id=366 data-nosnippet>366</a></span><span class="kw">async fn </span>get_total_users_started_all_language_versions(
 <a href=#367 id=367 data-nosnippet>367</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#368 id=368 data-nosnippet>368</a>    user: AuthUser,
@@ -418,7 +418,7 @@
 <a href=#418 id=418 data-nosnippet>418</a>    ),
 <a href=#419 id=419 data-nosnippet>419</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Unique users starting history across all language versions"</span>, body = [CountResult]</span>))
 <a href=#420 id=420 data-nosnippet>420</a>)]
-<a href=#421 id=421 data-nosnippet>421</a><span class="attr">#[instrument(skip(pool))]
+<a href=#421 id=421 data-nosnippet>421</a><span class="attr">#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#422 id=422 data-nosnippet>422</a></span><span class="kw">async fn </span>get_unique_users_starting_history_all_language_versions(
 <a href=#423 id=423 data-nosnippet>423</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#424 id=424 data-nosnippet>424</a>    user: AuthUser,
@@ -481,7 +481,7 @@
 <a href=#481 id=481 data-nosnippet>481</a>    ),
 <a href=#482 id=482 data-nosnippet>482</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Course completions history across all language versions"</span>, body = [CountResult]</span>))
 <a href=#483 id=483 data-nosnippet>483</a>)]
-<a href=#484 id=484 data-nosnippet>484</a><span class="attr">#[instrument(skip(pool))]
+<a href=#484 id=484 data-nosnippet>484</a><span class="attr">#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#485 id=485 data-nosnippet>485</a></span><span class="kw">async fn </span>get_course_completions_history_all_language_versions(
 <a href=#486 id=486 data-nosnippet>486</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#487 id=487 data-nosnippet>487</a>    user: AuthUser,
@@ -544,7 +544,7 @@
 <a href=#544 id=544 data-nosnippet>544</a>    ),
 <a href=#545 id=545 data-nosnippet>545</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Course completions history"</span>, body = [CountResult]</span>))
 <a href=#546 id=546 data-nosnippet>546</a>)]
-<a href=#547 id=547 data-nosnippet>547</a><span class="attr">#[instrument(skip(pool))]
+<a href=#547 id=547 data-nosnippet>547</a><span class="attr">#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#548 id=548 data-nosnippet>548</a></span><span class="kw">async fn </span>get_course_completions_history(
 <a href=#549 id=549 data-nosnippet>549</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#550 id=550 data-nosnippet>550</a>    user: AuthUser,
@@ -601,7 +601,7 @@
 <a href=#601 id=601 data-nosnippet>601</a>    ),
 <a href=#602 id=602 data-nosnippet>602</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Users returning exercises history"</span>, body = [CountResult]</span>))
 <a href=#603 id=603 data-nosnippet>603</a>)]
-<a href=#604 id=604 data-nosnippet>604</a><span class="attr">#[instrument(skip(pool))]
+<a href=#604 id=604 data-nosnippet>604</a><span class="attr">#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#605 id=605 data-nosnippet>605</a></span><span class="kw">async fn </span>get_users_returning_exercises_history(
 <a href=#606 id=606 data-nosnippet>606</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#607 id=607 data-nosnippet>607</a>    user: AuthUser,
@@ -657,7 +657,7 @@
 <a href=#657 id=657 data-nosnippet>657</a>    ),
 <a href=#658 id=658 data-nosnippet>658</a>    responses((status = <span class="number">200</span>, description = <span class="string">"First exercise submissions history"</span>, body = [CountResult]</span>))
 <a href=#659 id=659 data-nosnippet>659</a>)]
-<a href=#660 id=660 data-nosnippet>660</a><span class="attr">#[instrument(skip(pool))]
+<a href=#660 id=660 data-nosnippet>660</a><span class="attr">#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#661 id=661 data-nosnippet>661</a></span><span class="kw">async fn </span>get_first_exercise_submissions_history(
 <a href=#662 id=662 data-nosnippet>662</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#663 id=663 data-nosnippet>663</a>    user: AuthUser,
@@ -713,7 +713,7 @@
 <a href=#713 id=713 data-nosnippet>713</a>    ),
 <a href=#714 id=714 data-nosnippet>714</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Unique users starting history"</span>, body = [CountResult]</span>))
 <a href=#715 id=715 data-nosnippet>715</a>)]
-<a href=#716 id=716 data-nosnippet>716</a><span class="attr">#[instrument(skip(pool))]
+<a href=#716 id=716 data-nosnippet>716</a><span class="attr">#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#717 id=717 data-nosnippet>717</a></span><span class="kw">async fn </span>get_unique_users_starting_history(
 <a href=#718 id=718 data-nosnippet>718</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#719 id=719 data-nosnippet>719</a>    user: AuthUser,
@@ -761,7 +761,7 @@
 <a href=#761 id=761 data-nosnippet>761</a>    params((<span class="string">"course_id" </span>= Uuid, Path, description = <span class="string">"Course id"</span>)),
 <a href=#762 id=762 data-nosnippet>762</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Total users started course by instance"</span>, body = HashMap&lt;Uuid, CountResult&gt;))
 <a href=#763 id=763 data-nosnippet>763</a>)]
-<a href=#764 id=764 data-nosnippet>764</a>#[instrument(skip(pool))]
+<a href=#764 id=764 data-nosnippet>764</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#765 id=765 data-nosnippet>765</a></span><span class="kw">async fn </span>get_total_users_started_course_by_instance(
 <a href=#766 id=766 data-nosnippet>766</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#767 id=767 data-nosnippet>767</a>    user: AuthUser,
@@ -804,7 +804,7 @@
 <a href=#804 id=804 data-nosnippet>804</a>    params((<span class="string">"course_id" </span>= Uuid, Path, description = <span class="string">"Course id"</span>)),
 <a href=#805 id=805 data-nosnippet>805</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Total users completed course by instance"</span>, body = HashMap&lt;Uuid, CountResult&gt;))
 <a href=#806 id=806 data-nosnippet>806</a>)]
-<a href=#807 id=807 data-nosnippet>807</a>#[instrument(skip(pool))]
+<a href=#807 id=807 data-nosnippet>807</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#808 id=808 data-nosnippet>808</a></span><span class="kw">async fn </span>get_total_users_completed_course_by_instance(
 <a href=#809 id=809 data-nosnippet>809</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#810 id=810 data-nosnippet>810</a>    user: AuthUser,
@@ -847,7 +847,7 @@
 <a href=#847 id=847 data-nosnippet>847</a>    params((<span class="string">"course_id" </span>= Uuid, Path, description = <span class="string">"Course id"</span>)),
 <a href=#848 id=848 data-nosnippet>848</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Total users returned exercises by instance"</span>, body = HashMap&lt;Uuid, CountResult&gt;))
 <a href=#849 id=849 data-nosnippet>849</a>)]
-<a href=#850 id=850 data-nosnippet>850</a>#[instrument(skip(pool))]
+<a href=#850 id=850 data-nosnippet>850</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#851 id=851 data-nosnippet>851</a></span><span class="kw">async fn </span>get_total_users_returned_at_least_one_exercise_by_instance(
 <a href=#852 id=852 data-nosnippet>852</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#853 id=853 data-nosnippet>853</a>    user: AuthUser,
@@ -898,7 +898,7 @@
 <a href=#898 id=898 data-nosnippet>898</a>    ),
 <a href=#899 id=899 data-nosnippet>899</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Course completions history by instance"</span>, body = HashMap&lt;Uuid, Vec&lt;CountResult&gt;&gt;))
 <a href=#900 id=900 data-nosnippet>900</a>)]
-<a href=#901 id=901 data-nosnippet>901</a>#[instrument(skip(pool))]
+<a href=#901 id=901 data-nosnippet>901</a>#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#902 id=902 data-nosnippet>902</a></span><span class="kw">async fn </span>get_course_completions_history_by_instance(
 <a href=#903 id=903 data-nosnippet>903</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#904 id=904 data-nosnippet>904</a>    user: AuthUser,
@@ -954,7 +954,7 @@
 <a href=#954 id=954 data-nosnippet>954</a>    ),
 <a href=#955 id=955 data-nosnippet>955</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Unique users starting history by instance"</span>, body = HashMap&lt;Uuid, Vec&lt;CountResult&gt;&gt;))
 <a href=#956 id=956 data-nosnippet>956</a>)]
-<a href=#957 id=957 data-nosnippet>957</a>#[instrument(skip(pool))]
+<a href=#957 id=957 data-nosnippet>957</a>#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#958 id=958 data-nosnippet>958</a></span><span class="kw">async fn </span>get_unique_users_starting_history_by_instance(
 <a href=#959 id=959 data-nosnippet>959</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#960 id=960 data-nosnippet>960</a>    user: AuthUser,
@@ -1010,7 +1010,7 @@
 <a href=#1010 id=1010 data-nosnippet>1010</a>    ),
 <a href=#1011 id=1011 data-nosnippet>1011</a>    responses((status = <span class="number">200</span>, description = <span class="string">"First exercise submissions history by instance"</span>, body = HashMap&lt;Uuid, Vec&lt;CountResult&gt;&gt;))
 <a href=#1012 id=1012 data-nosnippet>1012</a>)]
-<a href=#1013 id=1013 data-nosnippet>1013</a>#[instrument(skip(pool))]
+<a href=#1013 id=1013 data-nosnippet>1013</a>#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#1014 id=1014 data-nosnippet>1014</a></span><span class="kw">async fn </span>get_first_exercise_submissions_history_by_instance(
 <a href=#1015 id=1015 data-nosnippet>1015</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#1016 id=1016 data-nosnippet>1016</a>    user: AuthUser,
@@ -1069,7 +1069,7 @@
 <a href=#1069 id=1069 data-nosnippet>1069</a>    ),
 <a href=#1070 id=1070 data-nosnippet>1070</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Users returning exercises history by instance"</span>, body = HashMap&lt;Uuid, Vec&lt;CountResult&gt;&gt;))
 <a href=#1071 id=1071 data-nosnippet>1071</a>)]
-<a href=#1072 id=1072 data-nosnippet>1072</a>#[instrument(skip(pool))]
+<a href=#1072 id=1072 data-nosnippet>1072</a>#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#1073 id=1073 data-nosnippet>1073</a></span><span class="kw">async fn </span>get_users_returning_exercises_history_by_instance(
 <a href=#1074 id=1074 data-nosnippet>1074</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#1075 id=1075 data-nosnippet>1075</a>    user: AuthUser,
@@ -1129,7 +1129,7 @@
 <a href=#1129 id=1129 data-nosnippet>1129</a>    ),
 <a href=#1130 id=1130 data-nosnippet>1130</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Student enrollments by country"</span>, body = [CountResult]</span>))
 <a href=#1131 id=1131 data-nosnippet>1131</a>)]
-<a href=#1132 id=1132 data-nosnippet>1132</a><span class="attr">#[instrument(skip(pool))]
+<a href=#1132 id=1132 data-nosnippet>1132</a><span class="attr">#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#1133 id=1133 data-nosnippet>1133</a></span><span class="kw">async fn </span>get_student_enrollments_by_country(
 <a href=#1134 id=1134 data-nosnippet>1134</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#1135 id=1135 data-nosnippet>1135</a>    user: AuthUser,
@@ -1192,7 +1192,7 @@
 <a href=#1192 id=1192 data-nosnippet>1192</a>    ),
 <a href=#1193 id=1193 data-nosnippet>1193</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Student completions by country"</span>, body = [CountResult]</span>))
 <a href=#1194 id=1194 data-nosnippet>1194</a>)]
-<a href=#1195 id=1195 data-nosnippet>1195</a><span class="attr">#[instrument(skip(pool))]
+<a href=#1195 id=1195 data-nosnippet>1195</a><span class="attr">#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#1196 id=1196 data-nosnippet>1196</a></span><span class="kw">async fn </span>get_student_completions_by_country(
 <a href=#1197 id=1197 data-nosnippet>1197</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#1198 id=1198 data-nosnippet>1198</a>    user: AuthUser,
@@ -1248,7 +1248,7 @@
 <a href=#1248 id=1248 data-nosnippet>1248</a>    params((<span class="string">"course_id" </span>= Uuid, Path, description = <span class="string">"Course id"</span>)),
 <a href=#1249 id=1249 data-nosnippet>1249</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Students by country totals"</span>, body = [StudentsByCountryTotalsResult]</span>))
 <a href=#1250 id=1250 data-nosnippet>1250</a>)]
-<a href=#1251 id=1251 data-nosnippet>1251</a><span class="attr">#[instrument(skip(pool))]
+<a href=#1251 id=1251 data-nosnippet>1251</a><span class="attr">#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#1252 id=1252 data-nosnippet>1252</a></span><span class="kw">async fn </span>get_students_by_country_totals(
 <a href=#1253 id=1253 data-nosnippet>1253</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#1254 id=1254 data-nosnippet>1254</a>    user: AuthUser,
@@ -1301,7 +1301,7 @@
 <a href=#1301 id=1301 data-nosnippet>1301</a>    ),
 <a href=#1302 id=1302 data-nosnippet>1302</a>    responses((status = <span class="number">200</span>, description = <span class="string">"First exercise submissions by module"</span>, body = HashMap&lt;Uuid, Vec&lt;CountResult&gt;&gt;))
 <a href=#1303 id=1303 data-nosnippet>1303</a>)]
-<a href=#1304 id=1304 data-nosnippet>1304</a>#[instrument(skip(pool))]
+<a href=#1304 id=1304 data-nosnippet>1304</a>#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#1305 id=1305 data-nosnippet>1305</a></span><span class="kw">async fn </span>get_first_exercise_submissions_by_module(
 <a href=#1306 id=1306 data-nosnippet>1306</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#1307 id=1307 data-nosnippet>1307</a>    user: AuthUser,
@@ -1363,7 +1363,7 @@
 <a href=#1363 id=1363 data-nosnippet>1363</a>    ),
 <a href=#1364 id=1364 data-nosnippet>1364</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Course completions history for custom time period"</span>, body = [CountResult]</span>))
 <a href=#1365 id=1365 data-nosnippet>1365</a>)]
-<a href=#1366 id=1366 data-nosnippet>1366</a><span class="attr">#[instrument(skip(pool))]
+<a href=#1366 id=1366 data-nosnippet>1366</a><span class="attr">#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#1367 id=1367 data-nosnippet>1367</a></span><span class="kw">async fn </span>get_course_completions_history_by_custom_time_period(
 <a href=#1368 id=1368 data-nosnippet>1368</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#1369 id=1369 data-nosnippet>1369</a>    user: AuthUser,
@@ -1419,7 +1419,7 @@
 <a href=#1419 id=1419 data-nosnippet>1419</a>    ),
 <a href=#1420 id=1420 data-nosnippet>1420</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Unique users starting history for custom time period"</span>, body = [CountResult]</span>))
 <a href=#1421 id=1421 data-nosnippet>1421</a>)]
-<a href=#1422 id=1422 data-nosnippet>1422</a><span class="attr">#[instrument(skip(pool))]
+<a href=#1422 id=1422 data-nosnippet>1422</a><span class="attr">#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#1423 id=1423 data-nosnippet>1423</a></span><span class="kw">async fn </span>get_unique_users_starting_history_custom_time_period(
 <a href=#1424 id=1424 data-nosnippet>1424</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#1425 id=1425 data-nosnippet>1425</a>    user: AuthUser,
@@ -1471,7 +1471,7 @@
 <a href=#1471 id=1471 data-nosnippet>1471</a>    ),
 <a href=#1472 id=1472 data-nosnippet>1472</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Total users started course for custom time period"</span>, body = CountResult))
 <a href=#1473 id=1473 data-nosnippet>1473</a>)]
-<a href=#1474 id=1474 data-nosnippet>1474</a>#[instrument(skip(pool))]
+<a href=#1474 id=1474 data-nosnippet>1474</a>#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#1475 id=1475 data-nosnippet>1475</a></span><span class="kw">async fn </span>get_total_users_started_course_custom_time_period(
 <a href=#1476 id=1476 data-nosnippet>1476</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#1477 id=1477 data-nosnippet>1477</a>    user: AuthUser,
@@ -1523,7 +1523,7 @@
 <a href=#1523 id=1523 data-nosnippet>1523</a>    ),
 <a href=#1524 id=1524 data-nosnippet>1524</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Total users completed course for custom time period"</span>, body = CountResult))
 <a href=#1525 id=1525 data-nosnippet>1525</a>)]
-<a href=#1526 id=1526 data-nosnippet>1526</a>#[instrument(skip(pool))]
+<a href=#1526 id=1526 data-nosnippet>1526</a>#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#1527 id=1527 data-nosnippet>1527</a></span><span class="kw">async fn </span>get_total_users_completed_course_custom_time_period(
 <a href=#1528 id=1528 data-nosnippet>1528</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#1529 id=1529 data-nosnippet>1529</a>    user: AuthUser,
@@ -1575,7 +1575,7 @@
 <a href=#1575 id=1575 data-nosnippet>1575</a>    ),
 <a href=#1576 id=1576 data-nosnippet>1576</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Total users returned exercises for custom time period"</span>, body = CountResult))
 <a href=#1577 id=1577 data-nosnippet>1577</a>)]
-<a href=#1578 id=1578 data-nosnippet>1578</a>#[instrument(skip(pool))]
+<a href=#1578 id=1578 data-nosnippet>1578</a>#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#1579 id=1579 data-nosnippet>1579</a></span><span class="kw">async fn </span>get_total_users_returned_exercises_custom_time_period(
 <a href=#1580 id=1580 data-nosnippet>1580</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#1581 id=1581 data-nosnippet>1581</a>    user: AuthUser,

@@ -91,7 +91,7 @@
 <a href=#91 id=91 data-nosnippet>91</a>GET `/api/v0/main-frontend/email-verification/status` - Whether the signed-in account's address is
 <a href=#92 id=92 data-nosnippet>92</a>proven, and what we last mailed about it.
 <a href=#93 id=93 data-nosnippet>93</a>*/
-<a href=#94 id=94 data-nosnippet>94</a></span><span class="attr">#[instrument(skip(pool, app_conf))]
+<a href=#94 id=94 data-nosnippet>94</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#95 id=95 data-nosnippet>95</a>#[utoipa::path(
 <a href=#96 id=96 data-nosnippet>96</a>    get,
 <a href=#97 id=97 data-nosnippet>97</a>    path = <span class="string">"/status"</span>,
@@ -141,7 +141,7 @@
 <a href=#141 id=141 data-nosnippet>141</a>POST `/api/v0/main-frontend/email-verification/request` - Mails a fresh verification code to the
 <a href=#142 id=142 data-nosnippet>142</a>signed-in account's current address.
 <a href=#143 id=143 data-nosnippet>143</a>*/
-<a href=#144 id=144 data-nosnippet>144</a></span><span class="attr">#[instrument(skip(pool, payload, app_conf))]
+<a href=#144 id=144 data-nosnippet>144</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#145 id=145 data-nosnippet>145</a>#[utoipa::path(
 <a href=#146 id=146 data-nosnippet>146</a>    post,
 <a href=#147 id=147 data-nosnippet>147</a>    path = <span class="string">"/request"</span>,
@@ -188,7 +188,7 @@
 <a href=#188 id=188 data-nosnippet>188</a>never has to identify anybody on its own. Nothing is recorded if TMC refuses the address or cannot
 <a href=#189 id=189 data-nosnippet>189</a>be reached, so the code can be tried again.
 <a href=#190 id=190 data-nosnippet>190</a>*/
-<a href=#191 id=191 data-nosnippet>191</a></span><span class="attr">#[instrument(skip(req, pool, ip_to_country_mapper, payload, app_conf, tmc_client))]
+<a href=#191 id=191 data-nosnippet>191</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#192 id=192 data-nosnippet>192</a>#[utoipa::path(
 <a href=#193 id=193 data-nosnippet>193</a>    post,
 <a href=#194 id=194 data-nosnippet>194</a>    path = <span class="string">"/verify"</span>,
@@ -303,7 +303,7 @@
 <a href=#303 id=303 data-nosnippet>303</a>Exists because the system tests have no mail capture. 404 unless `TEST_MODE` is on, and scoped to the
 <a href=#304 id=304 data-nosnippet>304</a>caller's own account, so an accidentally open gate only ever hands you your own code.
 <a href=#305 id=305 data-nosnippet>305</a>*/
-<a href=#306 id=306 data-nosnippet>306</a></span><span class="attr">#[instrument(skip(pool, app_conf))]
+<a href=#306 id=306 data-nosnippet>306</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#307 id=307 data-nosnippet>307</a>#[utoipa::path(
 <a href=#308 id=308 data-nosnippet>308</a>    get,
 <a href=#309 id=309 data-nosnippet>309</a>    path = <span class="string">"/test-mode-code"</span>,

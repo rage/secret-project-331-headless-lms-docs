@@ -128,7 +128,7 @@
 <a href=#128 id=128 data-nosnippet>128</a># }
 <a href=#129 id=129 data-nosnippet>129</a>```
 <a href=#130 id=130 data-nosnippet>130</a>*/
-<a href=#131 id=131 data-nosnippet>131</a></span><span class="attr">#[instrument(skip(conn, already_loaded_internal_dependencies))]
+<a href=#131 id=131 data-nosnippet>131</a></span><span class="attr">#[instrument(skip_all, fields(user_exercise_state_id = <span class="question-mark">?</span>user_exercise_state_id))]
 <a href=#132 id=132 data-nosnippet>132</a></span><span class="kw">pub async fn </span>update_user_exercise_state_with_some_already_loaded_data(
 <a href=#133 id=133 data-nosnippet>133</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
 <a href=#134 id=134 data-nosnippet>134</a>    user_exercise_state_id: Uuid,

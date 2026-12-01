@@ -26,7 +26,7 @@
 <a href=#26 id=26 data-nosnippet>26</a>        (status = <span class="number">200</span>, description = <span class="string">"Regradings"</span>, body = [Regrading]</span>)
 <a href=#27 id=27 data-nosnippet>27</a>    )
 <a href=#28 id=28 data-nosnippet>28</a>)]
-<a href=#29 id=29 data-nosnippet>29</a><span class="attr">#[instrument(skip(pool, user))]
+<a href=#29 id=29 data-nosnippet>29</a><span class="attr">#[instrument(skip_all)]
 <a href=#30 id=30 data-nosnippet>30</a></span><span class="kw">async fn </span>get_regradings(
 <a href=#31 id=31 data-nosnippet>31</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#32 id=32 data-nosnippet>32</a>    user: AuthUser,
@@ -51,7 +51,7 @@
 <a href=#51 id=51 data-nosnippet>51</a>        (status = <span class="number">200</span>, description = <span class="string">"Regradings count"</span>, body = i64)
 <a href=#52 id=52 data-nosnippet>52</a>    )
 <a href=#53 id=53 data-nosnippet>53</a>)]
-<a href=#54 id=54 data-nosnippet>54</a>#[instrument(skip(pool, user))]
+<a href=#54 id=54 data-nosnippet>54</a>#[instrument(skip_all)]
 <a href=#55 id=55 data-nosnippet>55</a></span><span class="kw">async fn </span>get_regradings_count(
 <a href=#56 id=56 data-nosnippet>56</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#57 id=57 data-nosnippet>57</a>    user: AuthUser,
@@ -76,7 +76,7 @@
 <a href=#76 id=76 data-nosnippet>76</a>        (status = <span class="number">200</span>, description = <span class="string">"Created regrading id"</span>, body = String)
 <a href=#77 id=77 data-nosnippet>77</a>    )
 <a href=#78 id=78 data-nosnippet>78</a>)]
-<a href=#79 id=79 data-nosnippet>79</a>#[instrument(skip(pool, user))]
+<a href=#79 id=79 data-nosnippet>79</a>#[instrument(skip_all)]
 <a href=#80 id=80 data-nosnippet>80</a></span><span class="kw">async fn </span>create(
 <a href=#81 id=81 data-nosnippet>81</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#82 id=82 data-nosnippet>82</a>    user: AuthUser,
@@ -105,7 +105,7 @@
 <a href=#105 id=105 data-nosnippet>105</a>        (status = <span class="number">200</span>, description = <span class="string">"Regrading info"</span>, body = RegradingInfo)
 <a href=#106 id=106 data-nosnippet>106</a>    )
 <a href=#107 id=107 data-nosnippet>107</a>)]
-<a href=#108 id=108 data-nosnippet>108</a>#[instrument(skip(pool, user))]
+<a href=#108 id=108 data-nosnippet>108</a>#[instrument(skip_all, fields(regrading_id = <span class="question-mark">?</span>regrading_id))]
 <a href=#109 id=109 data-nosnippet>109</a></span><span class="kw">async fn </span>get_regrading_info_by_id(
 <a href=#110 id=110 data-nosnippet>110</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#111 id=111 data-nosnippet>111</a>    user: AuthUser,

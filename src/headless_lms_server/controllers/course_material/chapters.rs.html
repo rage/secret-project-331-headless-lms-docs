@@ -33,7 +33,7 @@
 <a href=#33 id=33 data-nosnippet>33</a>        (status = <span class="number">200</span>, description = <span class="string">"Public chapter pages"</span>, body = Vec&lt;Page&gt;)
 <a href=#34 id=34 data-nosnippet>34</a>    )
 <a href=#35 id=35 data-nosnippet>35</a>)]
-<a href=#36 id=36 data-nosnippet>36</a>#[instrument(skip(pool))]
+<a href=#36 id=36 data-nosnippet>36</a>#[instrument(skip_all, fields(chapter_id = <span class="question-mark">?</span>chapter_id))]
 <a href=#37 id=37 data-nosnippet>37</a></span><span class="kw">async fn </span>get_public_chapter_pages(
 <a href=#38 id=38 data-nosnippet>38</a>    chapter_id: web::Path&lt;Uuid&gt;,
 <a href=#39 id=39 data-nosnippet>39</a>    pool: web::Data&lt;PgPool&gt;,
@@ -78,7 +78,7 @@
 <a href=#78 id=78 data-nosnippet>78</a>        (status = <span class="number">200</span>, description = <span class="string">"Chapter pages with exercises"</span>, body = Vec&lt;PageWithExercises&gt;)
 <a href=#79 id=79 data-nosnippet>79</a>    )
 <a href=#80 id=80 data-nosnippet>80</a>)]
-<a href=#81 id=81 data-nosnippet>81</a>#[instrument(skip(pool))]
+<a href=#81 id=81 data-nosnippet>81</a>#[instrument(skip_all, fields(chapter_id = <span class="question-mark">?</span>chapter_id))]
 <a href=#82 id=82 data-nosnippet>82</a></span><span class="kw">async fn </span>get_chapters_exercises(
 <a href=#83 id=83 data-nosnippet>83</a>    chapter_id: web::Path&lt;Uuid&gt;,
 <a href=#84 id=84 data-nosnippet>84</a>    pool: web::Data&lt;PgPool&gt;,
@@ -140,7 +140,7 @@
 <a href=#140 id=140 data-nosnippet>140</a>        (status = <span class="number">200</span>, description = <span class="string">"Visible chapter pages without main front page"</span>, body = Vec&lt;Page&gt;)
 <a href=#141 id=141 data-nosnippet>141</a>    )
 <a href=#142 id=142 data-nosnippet>142</a>)]
-<a href=#143 id=143 data-nosnippet>143</a>#[instrument(skip(pool))]
+<a href=#143 id=143 data-nosnippet>143</a>#[instrument(skip_all, fields(chapter_id = <span class="question-mark">?</span>chapter_id))]
 <a href=#144 id=144 data-nosnippet>144</a></span><span class="kw">async fn </span>get_chapters_pages_without_main_frontpage(
 <a href=#145 id=145 data-nosnippet>145</a>    chapter_id: web::Path&lt;Uuid&gt;,
 <a href=#146 id=146 data-nosnippet>146</a>    pool: web::Data&lt;PgPool&gt;,
@@ -184,7 +184,7 @@
 <a href=#184 id=184 data-nosnippet>184</a>        (status = <span class="number">200</span>, description = <span class="string">"Chapter lock preview"</span>, body = ChapterLockPreview)
 <a href=#185 id=185 data-nosnippet>185</a>    )
 <a href=#186 id=186 data-nosnippet>186</a>)]
-<a href=#187 id=187 data-nosnippet>187</a>#[instrument(skip(pool))]
+<a href=#187 id=187 data-nosnippet>187</a>#[instrument(skip_all, fields(chapter_id = <span class="question-mark">?</span>chapter_id))]
 <a href=#188 id=188 data-nosnippet>188</a></span><span class="kw">async fn </span>get_chapter_lock_preview(
 <a href=#189 id=189 data-nosnippet>189</a>    chapter_id: web::Path&lt;Uuid&gt;,
 <a href=#190 id=190 data-nosnippet>190</a>    pool: web::Data&lt;PgPool&gt;,
@@ -235,7 +235,7 @@
 <a href=#235 id=235 data-nosnippet>235</a>        (status = <span class="number">200</span>, description = <span class="string">"Updated chapter locking status"</span>, body = user_chapter_locking_statuses::UserChapterLockingStatus)
 <a href=#236 id=236 data-nosnippet>236</a>    )
 <a href=#237 id=237 data-nosnippet>237</a>)]
-<a href=#238 id=238 data-nosnippet>238</a>#[instrument(skip(pool))]
+<a href=#238 id=238 data-nosnippet>238</a>#[instrument(skip_all, fields(chapter_id = <span class="question-mark">?</span>chapter_id))]
 <a href=#239 id=239 data-nosnippet>239</a></span><span class="kw">async fn </span>lock_chapter(
 <a href=#240 id=240 data-nosnippet>240</a>    chapter_id: web::Path&lt;Uuid&gt;,
 <a href=#241 id=241 data-nosnippet>241</a>    pool: web::Data&lt;PgPool&gt;,

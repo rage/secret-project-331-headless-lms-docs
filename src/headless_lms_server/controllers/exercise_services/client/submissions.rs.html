@@ -41,7 +41,7 @@
 <a href=#41 id=41 data-nosnippet>41</a>    )
 <a href=#42 id=42 data-nosnippet>42</a>)]
 <a href=#43 id=43 data-nosnippet>43</a><span class="attr">#[allow(clippy::too_many_arguments)]
-<a href=#44 id=44 data-nosnippet>44</a>#[instrument(skip(pool, file_store, payload, app_conf))]
+<a href=#44 id=44 data-nosnippet>44</a>#[instrument(skip_all, fields(exercise_id = <span class="question-mark">?</span>exercise_id))]
 <a href=#45 id=45 data-nosnippet>45</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">async fn </span>upload_exercise_files(
 <a href=#46 id=46 data-nosnippet>46</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#47 id=47 data-nosnippet>47</a>    file_store: web::Data&lt;<span class="kw">dyn </span>FileStore&gt;,
@@ -310,7 +310,7 @@
 <a href=#310 id=310 data-nosnippet>310</a>        (status = <span class="number">429</span>, description = <span class="string">"Too many pastes of this exercise by this user recently"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse)
 <a href=#311 id=311 data-nosnippet>311</a>    )
 <a href=#312 id=312 data-nosnippet>312</a>)]
-<a href=#313 id=313 data-nosnippet>313</a><span class="attr">#[instrument(skip(pool, snapshot))]
+<a href=#313 id=313 data-nosnippet>313</a><span class="attr">#[instrument(skip_all, fields(exercise_id = <span class="question-mark">?</span>exercise_id))]
 <a href=#314 id=314 data-nosnippet>314</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">async fn </span>create_answer_snapshot(
 <a href=#315 id=315 data-nosnippet>315</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#316 id=316 data-nosnippet>316</a>    exercise_id: web::Path&lt;Uuid&gt;,
@@ -409,7 +409,7 @@
 <a href=#409 id=409 data-nosnippet>409</a>        (status = <span class="number">426</span>, description = <span class="string">"The client is obsolete and must be upgraded"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse)
 <a href=#410 id=410 data-nosnippet>410</a>    )
 <a href=#411 id=411 data-nosnippet>411</a>)]
-<a href=#412 id=412 data-nosnippet>412</a><span class="attr">#[instrument(skip(pool, file_store, app_conf))]
+<a href=#412 id=412 data-nosnippet>412</a><span class="attr">#[instrument(skip_all, fields(submission_id = <span class="question-mark">?</span>submission_id))]
 <a href=#413 id=413 data-nosnippet>413</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">async fn </span>get_submission_grading(
 <a href=#414 id=414 data-nosnippet>414</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#415 id=415 data-nosnippet>415</a>    submission_id: web::Path&lt;Uuid&gt;,
@@ -532,7 +532,7 @@
 <a href=#532 id=532 data-nosnippet>532</a>        (status = <span class="number">426</span>, description = <span class="string">"The client is obsolete and must be upgraded"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse)
 <a href=#533 id=533 data-nosnippet>533</a>    )
 <a href=#534 id=534 data-nosnippet>534</a>)]
-<a href=#535 id=535 data-nosnippet>535</a><span class="attr">#[instrument(skip(pool))]
+<a href=#535 id=535 data-nosnippet>535</a><span class="attr">#[instrument(skip_all, fields(exercise_id = <span class="question-mark">?</span>exercise_id))]
 <a href=#536 id=536 data-nosnippet>536</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">async fn </span>get_exercise_submissions(
 <a href=#537 id=537 data-nosnippet>537</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#538 id=538 data-nosnippet>538</a>    exercise_id: web::Path&lt;Uuid&gt;,
@@ -648,7 +648,7 @@
 <a href=#648 id=648 data-nosnippet>648</a>        (status = <span class="number">426</span>, description = <span class="string">"The client is obsolete and must be upgraded"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse)
 <a href=#649 id=649 data-nosnippet>649</a>    )
 <a href=#650 id=650 data-nosnippet>650</a>)]
-<a href=#651 id=651 data-nosnippet>651</a><span class="attr">#[instrument(skip(pool, file_store, app_conf))]
+<a href=#651 id=651 data-nosnippet>651</a><span class="attr">#[instrument(skip_all, fields(submission_id = <span class="question-mark">?</span>submission_id))]
 <a href=#652 id=652 data-nosnippet>652</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">async fn </span>download_submission(
 <a href=#653 id=653 data-nosnippet>653</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#654 id=654 data-nosnippet>654</a>    file_store: web::Data&lt;<span class="kw">dyn </span>FileStore&gt;,
@@ -800,7 +800,7 @@
 <a href=#800 id=800 data-nosnippet>800</a>        (status = <span class="number">426</span>, description = <span class="string">"The client is obsolete and must be upgraded"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse)
 <a href=#801 id=801 data-nosnippet>801</a>    )
 <a href=#802 id=802 data-nosnippet>802</a>)]
-<a href=#803 id=803 data-nosnippet>803</a><span class="attr">#[instrument(skip(pool, app_conf))]
+<a href=#803 id=803 data-nosnippet>803</a><span class="attr">#[instrument(skip_all, fields(submission_id = <span class="question-mark">?</span>submission_id))]
 <a href=#804 id=804 data-nosnippet>804</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">async fn </span>share_submission(
 <a href=#805 id=805 data-nosnippet>805</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#806 id=806 data-nosnippet>806</a>    submission_id: web::Path&lt;Uuid&gt;,

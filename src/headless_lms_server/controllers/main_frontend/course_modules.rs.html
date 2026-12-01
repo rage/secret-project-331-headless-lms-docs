@@ -38,7 +38,7 @@
 <a href=#38 id=38 data-nosnippet>38</a>        (status = <span class="number">200</span>, description = <span class="string">"Course module"</span>, body = CourseModule)
 <a href=#39 id=39 data-nosnippet>39</a>    )
 <a href=#40 id=40 data-nosnippet>40</a>)]
-<a href=#41 id=41 data-nosnippet>41</a>#[instrument(skip(pool))]
+<a href=#41 id=41 data-nosnippet>41</a>#[instrument(skip_all, fields(course_module_id = <span class="question-mark">?</span>course_module_id))]
 <a href=#42 id=42 data-nosnippet>42</a></span><span class="kw">async fn </span>get_course_module(
 <a href=#43 id=43 data-nosnippet>43</a>    course_module_id: web::Path&lt;Uuid&gt;,
 <a href=#44 id=44 data-nosnippet>44</a>    pool: web::Data&lt;PgPool&gt;,
@@ -73,7 +73,7 @@
 <a href=#73 id=73 data-nosnippet>73</a>        (status = <span class="number">200</span>, description = <span class="string">"User completion information"</span>, body = UserCompletionInformation)
 <a href=#74 id=74 data-nosnippet>74</a>    )
 <a href=#75 id=75 data-nosnippet>75</a>)]
-<a href=#76 id=76 data-nosnippet>76</a>#[instrument(skip(pool))]
+<a href=#76 id=76 data-nosnippet>76</a>#[instrument(skip_all, fields(course_module_id = <span class="question-mark">?</span>course_module_id))]
 <a href=#77 id=77 data-nosnippet>77</a></span><span class="kw">async fn </span>get_course_module_completion_information_for_user(
 <a href=#78 id=78 data-nosnippet>78</a>    course_module_id: web::Path&lt;Uuid&gt;,
 <a href=#79 id=79 data-nosnippet>79</a>    pool: web::Data&lt;PgPool&gt;,
@@ -113,7 +113,7 @@
 <a href=#113 id=113 data-nosnippet>113</a>        (status = <span class="number">200</span>, description = <span class="string">"Completion registration link"</span>, body = CompletionRegistrationLink)
 <a href=#114 id=114 data-nosnippet>114</a>    )
 <a href=#115 id=115 data-nosnippet>115</a>)]
-<a href=#116 id=116 data-nosnippet>116</a>#[instrument(skip(pool))]
+<a href=#116 id=116 data-nosnippet>116</a>#[instrument(skip_all, fields(course_module_id = <span class="question-mark">?</span>course_module_id))]
 <a href=#117 id=117 data-nosnippet>117</a></span><span class="kw">async fn </span>get_course_module_completion_registration_link(
 <a href=#118 id=118 data-nosnippet>118</a>    course_module_id: web::Path&lt;Uuid&gt;,
 <a href=#119 id=119 data-nosnippet>119</a>    pool: web::Data&lt;PgPool&gt;,
@@ -197,7 +197,7 @@
 <a href=#197 id=197 data-nosnippet>197</a>        (status = <span class="number">200</span>, description = <span class="string">"Best course module completion for the current user"</span>, body = <span class="prelude-ty">Option</span>&lt;CourseModuleCompletion&gt;)
 <a href=#198 id=198 data-nosnippet>198</a>    )
 <a href=#199 id=199 data-nosnippet>199</a>)]
-<a href=#200 id=200 data-nosnippet>200</a>#[instrument(skip(pool))]
+<a href=#200 id=200 data-nosnippet>200</a>#[instrument(skip_all, fields(course_module_id = <span class="question-mark">?</span>course_module_id))]
 <a href=#201 id=201 data-nosnippet>201</a></span><span class="kw">async fn </span>get_best_course_module_completion_for_user(
 <a href=#202 id=202 data-nosnippet>202</a>    course_module_id: web::Path&lt;Uuid&gt;,
 <a href=#203 id=203 data-nosnippet>203</a>    pool: web::Data&lt;PgPool&gt;,
@@ -240,7 +240,7 @@
 <a href=#240 id=240 data-nosnippet>240</a>        (status = <span class="number">200</span>, description = <span class="string">"Threshold created"</span>)
 <a href=#241 id=241 data-nosnippet>241</a>    )
 <a href=#242 id=242 data-nosnippet>242</a>)]
-<a href=#243 id=243 data-nosnippet>243</a>#[instrument(skip(pool))]
+<a href=#243 id=243 data-nosnippet>243</a>#[instrument(skip_all, fields(params = <span class="question-mark">?</span>params))]
 <a href=#244 id=244 data-nosnippet>244</a></span><span class="kw">async fn </span>insert_threshold_for_module(
 <a href=#245 id=245 data-nosnippet>245</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#246 id=246 data-nosnippet>246</a>    params: web::Path&lt;Uuid&gt;,
@@ -312,7 +312,7 @@
 <a href=#312 id=312 data-nosnippet>312</a>        (status = <span class="number">200</span>, description = <span class="string">"Threshold deleted"</span>)
 <a href=#313 id=313 data-nosnippet>313</a>    )
 <a href=#314 id=314 data-nosnippet>314</a>)]
-<a href=#315 id=315 data-nosnippet>315</a>#[instrument(skip(pool))]
+<a href=#315 id=315 data-nosnippet>315</a>#[instrument(skip_all, fields(params = <span class="question-mark">?</span>params))]
 <a href=#316 id=316 data-nosnippet>316</a></span><span class="kw">async fn </span>delete_threshold_for_module(
 <a href=#317 id=317 data-nosnippet>317</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#318 id=318 data-nosnippet>318</a>    params: web::Path&lt;Uuid&gt;,

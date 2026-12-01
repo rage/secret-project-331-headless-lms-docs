@@ -36,7 +36,7 @@
 <a href=#36 id=36 data-nosnippet>36</a>        (status = <span class="number">200</span>, description = <span class="string">"Code giveaways for course"</span>, body = Vec&lt;CodeGiveaway&gt;)
 <a href=#37 id=37 data-nosnippet>37</a>    )
 <a href=#38 id=38 data-nosnippet>38</a>)]
-<a href=#39 id=39 data-nosnippet>39</a>#[instrument(skip(pool))]
+<a href=#39 id=39 data-nosnippet>39</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#40 id=40 data-nosnippet>40</a></span><span class="kw">async fn </span>get_code_giveaways_by_course(
 <a href=#41 id=41 data-nosnippet>41</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#42 id=42 data-nosnippet>42</a>    course_id: web::Path&lt;Uuid&gt;,
@@ -64,7 +64,7 @@
 <a href=#64 id=64 data-nosnippet>64</a>        (status = <span class="number">200</span>, description = <span class="string">"Created code giveaway"</span>, body = CodeGiveaway)
 <a href=#65 id=65 data-nosnippet>65</a>    )
 <a href=#66 id=66 data-nosnippet>66</a>)]
-<a href=#67 id=67 data-nosnippet>67</a>#[instrument(skip(pool))]
+<a href=#67 id=67 data-nosnippet>67</a>#[instrument(skip_all)]
 <a href=#68 id=68 data-nosnippet>68</a></span><span class="kw">async fn </span>create_code_giveaway(
 <a href=#69 id=69 data-nosnippet>69</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#70 id=70 data-nosnippet>70</a>    code_giveaway: web::Json&lt;NewCodeGiveaway&gt;,
@@ -100,7 +100,7 @@
 <a href=#100 id=100 data-nosnippet>100</a>        (status = <span class="number">200</span>, description = <span class="string">"Code giveaway"</span>, body = CodeGiveaway)
 <a href=#101 id=101 data-nosnippet>101</a>    )
 <a href=#102 id=102 data-nosnippet>102</a>)]
-<a href=#103 id=103 data-nosnippet>103</a>#[instrument(skip(pool))]
+<a href=#103 id=103 data-nosnippet>103</a>#[instrument(skip_all, fields(id = <span class="question-mark">?</span>id))]
 <a href=#104 id=104 data-nosnippet>104</a></span><span class="kw">async fn </span>get_code_giveaway_by_id(
 <a href=#105 id=105 data-nosnippet>105</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#106 id=106 data-nosnippet>106</a>    id: web::Path&lt;Uuid&gt;,
@@ -137,7 +137,7 @@
 <a href=#137 id=137 data-nosnippet>137</a>        (status = <span class="number">200</span>, description = <span class="string">"Added giveaway codes"</span>, body = Vec&lt;CodeGiveawayCode&gt;)
 <a href=#138 id=138 data-nosnippet>138</a>    )
 <a href=#139 id=139 data-nosnippet>139</a>)]
-<a href=#140 id=140 data-nosnippet>140</a>#[instrument(skip(pool))]
+<a href=#140 id=140 data-nosnippet>140</a>#[instrument(skip_all, fields(id = <span class="question-mark">?</span>id))]
 <a href=#141 id=141 data-nosnippet>141</a></span><span class="kw">async fn </span>add_codes_to_code_giveaway(
 <a href=#142 id=142 data-nosnippet>142</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#143 id=143 data-nosnippet>143</a>    id: web::Path&lt;Uuid&gt;,
@@ -176,7 +176,7 @@
 <a href=#176 id=176 data-nosnippet>176</a>        (status = <span class="number">200</span>, description = <span class="string">"Giveaway codes"</span>, body = Vec&lt;CodeGiveawayCode&gt;)
 <a href=#177 id=177 data-nosnippet>177</a>    )
 <a href=#178 id=178 data-nosnippet>178</a>)]
-<a href=#179 id=179 data-nosnippet>179</a>#[instrument(skip(pool))]
+<a href=#179 id=179 data-nosnippet>179</a>#[instrument(skip_all, fields(id = <span class="question-mark">?</span>id))]
 <a href=#180 id=180 data-nosnippet>180</a></span><span class="kw">async fn </span>get_codes_by_code_giveaway_id(
 <a href=#181 id=181 data-nosnippet>181</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#182 id=182 data-nosnippet>182</a>    id: web::Path&lt;Uuid&gt;,
@@ -215,7 +215,7 @@
 <a href=#215 id=215 data-nosnippet>215</a>        (status = <span class="number">200</span>, description = <span class="string">"Deleted giveaway code"</span>)
 <a href=#216 id=216 data-nosnippet>216</a>    )
 <a href=#217 id=217 data-nosnippet>217</a>)]
-<a href=#218 id=218 data-nosnippet>218</a>#[instrument(skip(pool))]
+<a href=#218 id=218 data-nosnippet>218</a>#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#219 id=219 data-nosnippet>219</a></span><span class="kw">async fn </span>delete_code_giveaway_code(
 <a href=#220 id=220 data-nosnippet>220</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#221 id=221 data-nosnippet>221</a>    path: web::Path&lt;(Uuid, Uuid)&gt;,
@@ -263,7 +263,7 @@
 <a href=#263 id=263 data-nosnippet>263</a>        (status = <span class="number">200</span>, description = <span class="string">"Giveaway codes CSV"</span>, content_type = <span class="string">"text/csv"</span>, body = String)
 <a href=#264 id=264 data-nosnippet>264</a>    )
 <a href=#265 id=265 data-nosnippet>265</a>)]
-<a href=#266 id=266 data-nosnippet>266</a>#[instrument(skip(pool))]
+<a href=#266 id=266 data-nosnippet>266</a>#[instrument(skip_all, fields(id = <span class="question-mark">?</span>id))]
 <a href=#267 id=267 data-nosnippet>267</a></span><span class="kw">async fn </span>get_codes_by_code_giveaway_id_csv(
 <a href=#268 id=268 data-nosnippet>268</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#269 id=269 data-nosnippet>269</a>    id: web::Path&lt;Uuid&gt;,

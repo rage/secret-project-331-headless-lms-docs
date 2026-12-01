@@ -59,7 +59,7 @@
 <a href=#59 id=59 data-nosnippet>59</a>```
 <a href=#60 id=60 data-nosnippet>60</a>*/
 <a href=#61 id=61 data-nosnippet>61</a>
-<a href=#62 id=62 data-nosnippet>62</a></span><span class="attr">#[instrument(skip(pool, app_conf))]
+<a href=#62 id=62 data-nosnippet>62</a></span><span class="attr">#[instrument(skip_all, fields(request_id = <span class="question-mark">?</span>request_id))]
 <a href=#63 id=63 data-nosnippet>63</a>#[utoipa::path(
 <a href=#64 id=64 data-nosnippet>64</a>    post,
 <a href=#65 id=65 data-nosnippet>65</a>    path = <span class="string">""</span>,
@@ -120,7 +120,7 @@
 <a href=#120 id=120 data-nosnippet>120</a>
 <a href=#121 id=121 data-nosnippet>121</a>Request: `DELETE /api/v0/main-frontend/pages/40ca9bcf-8eaa-41ba-940e-0fd5dd0c3c02`
 <a href=#122 id=122 data-nosnippet>122</a>*/
-<a href=#123 id=123 data-nosnippet>123</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#123 id=123 data-nosnippet>123</a></span><span class="attr">#[instrument(skip_all, fields(page_id = <span class="question-mark">?</span>page_id))]
 <a href=#124 id=124 data-nosnippet>124</a>#[utoipa::path(
 <a href=#125 id=125 data-nosnippet>125</a>    delete,
 <a href=#126 id=126 data-nosnippet>126</a>    path = <span class="string">"/{page_id}"</span>,
@@ -153,7 +153,7 @@
 <a href=#153 id=153 data-nosnippet>153</a><span class="doccomment">/**
 <a href=#154 id=154 data-nosnippet>154</a>GET /api/v0/main-frontend/pages/:page_id/history
 <a href=#155 id=155 data-nosnippet>155</a>*/
-<a href=#156 id=156 data-nosnippet>156</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#156 id=156 data-nosnippet>156</a></span><span class="attr">#[instrument(skip_all, fields(page_id = <span class="question-mark">?</span>page_id))]
 <a href=#157 id=157 data-nosnippet>157</a>#[utoipa::path(
 <a href=#158 id=158 data-nosnippet>158</a>    get,
 <a href=#159 id=159 data-nosnippet>159</a>    path = <span class="string">"/{page_id}/history"</span>,
@@ -185,7 +185,7 @@
 <a href=#185 id=185 data-nosnippet>185</a><span class="doccomment">/**
 <a href=#186 id=186 data-nosnippet>186</a>GET /api/v0/main-frontend/pages/:page_id/history_count
 <a href=#187 id=187 data-nosnippet>187</a>*/
-<a href=#188 id=188 data-nosnippet>188</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#188 id=188 data-nosnippet>188</a></span><span class="attr">#[instrument(skip_all, fields(page_id = <span class="question-mark">?</span>page_id))]
 <a href=#189 id=189 data-nosnippet>189</a>#[utoipa::path(
 <a href=#190 id=190 data-nosnippet>190</a>    get,
 <a href=#191 id=191 data-nosnippet>191</a>    path = <span class="string">"/{page_id}/history_count"</span>,
@@ -214,7 +214,7 @@
 <a href=#214 id=214 data-nosnippet>214</a>POST /api/v0/main-frontend/pages/:page_id/restore
 <a href=#215 id=215 data-nosnippet>215</a>*/
 <a href=#216 id=216 data-nosnippet>216</a>
-<a href=#217 id=217 data-nosnippet>217</a></span><span class="attr">#[instrument(skip(pool, app_conf))]
+<a href=#217 id=217 data-nosnippet>217</a></span><span class="attr">#[instrument(skip_all, fields(request_id = <span class="question-mark">?</span>request_id, page_id = <span class="question-mark">?</span>page_id))]
 <a href=#218 id=218 data-nosnippet>218</a>#[utoipa::path(
 <a href=#219 id=219 data-nosnippet>219</a>    post,
 <a href=#220 id=220 data-nosnippet>220</a>    path = <span class="string">"/{page_id}/restore"</span>,
@@ -298,7 +298,7 @@
 <a href=#298 id=298 data-nosnippet>298</a><span class="doccomment">/**
 <a href=#299 id=299 data-nosnippet>299</a>POST `/api/v0/main-frontend/pages/:page_id/page-details` - Update pages title and url_path.
 <a href=#300 id=300 data-nosnippet>300</a>*/
-<a href=#301 id=301 data-nosnippet>301</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#301 id=301 data-nosnippet>301</a></span><span class="attr">#[instrument(skip_all, fields(page_id = <span class="question-mark">?</span>page_id))]
 <a href=#302 id=302 data-nosnippet>302</a>#[utoipa::path(
 <a href=#303 id=303 data-nosnippet>303</a>    put,
 <a href=#304 id=304 data-nosnippet>304</a>    path = <span class="string">"/{page_id}/page-details"</span>,

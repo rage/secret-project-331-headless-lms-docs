@@ -60,7 +60,7 @@
 <a href=#60 id=60 data-nosnippet>60</a>    params((<span class="string">"plan_id" </span>= Uuid, Path, description = <span class="string">"Plan id"</span>)),
 <a href=#61 id=61 data-nosnippet>61</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Assistant status"</span>, body = CourseDesignerAssistantStatus))
 <a href=#62 id=62 data-nosnippet>62</a>)]
-<a href=#63 id=63 data-nosnippet>63</a>#[instrument(skip(pool, app_conf))]
+<a href=#63 id=63 data-nosnippet>63</a>#[instrument(skip_all, fields(plan_id = <span class="question-mark">?</span>plan_id))]
 <a href=#64 id=64 data-nosnippet>64</a></span><span class="kw">async fn </span>get_assistant_status(
 <a href=#65 id=65 data-nosnippet>65</a>    plan_id: web::Path&lt;Uuid&gt;,
 <a href=#66 id=66 data-nosnippet>66</a>    pool: web::Data&lt;PgPool&gt;,
@@ -94,7 +94,7 @@
 <a href=#94 id=94 data-nosnippet>94</a>    params((<span class="string">"plan_id" </span>= Uuid, Path, description = <span class="string">"Plan id"</span>)),
 <a href=#95 id=95 data-nosnippet>95</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Created conversation"</span>, body = ChatbotConversation))
 <a href=#96 id=96 data-nosnippet>96</a>)]
-<a href=#97 id=97 data-nosnippet>97</a>#[instrument(skip(pool))]
+<a href=#97 id=97 data-nosnippet>97</a>#[instrument(skip_all, fields(plan_id = <span class="question-mark">?</span>plan_id))]
 <a href=#98 id=98 data-nosnippet>98</a></span><span class="kw">async fn </span>post_new_conversation(
 <a href=#99 id=99 data-nosnippet>99</a>    plan_id: web::Path&lt;Uuid&gt;,
 <a href=#100 id=100 data-nosnippet>100</a>    pool: web::Data&lt;PgPool&gt;,
@@ -141,7 +141,7 @@
 <a href=#141 id=141 data-nosnippet>141</a>    params((<span class="string">"plan_id" </span>= Uuid, Path, description = <span class="string">"Plan id"</span>)),
 <a href=#142 id=142 data-nosnippet>142</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Current conversation"</span>, body = <span class="prelude-ty">Option</span>&lt;ChatbotConversationInfo&gt;))
 <a href=#143 id=143 data-nosnippet>143</a>)]
-<a href=#144 id=144 data-nosnippet>144</a>#[instrument(skip(pool))]
+<a href=#144 id=144 data-nosnippet>144</a>#[instrument(skip_all, fields(plan_id = <span class="question-mark">?</span>plan_id))]
 <a href=#145 id=145 data-nosnippet>145</a></span><span class="kw">async fn </span>get_current_conversation(
 <a href=#146 id=146 data-nosnippet>146</a>    plan_id: web::Path&lt;Uuid&gt;,
 <a href=#147 id=147 data-nosnippet>147</a>    pool: web::Data&lt;PgPool&gt;,
@@ -189,7 +189,7 @@
 <a href=#189 id=189 data-nosnippet>189</a>    ),
 <a href=#190 id=190 data-nosnippet>190</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Conversation"</span>, body = ChatbotConversationInfo))
 <a href=#191 id=191 data-nosnippet>191</a>)]
-<a href=#192 id=192 data-nosnippet>192</a>#[instrument(skip(pool))]
+<a href=#192 id=192 data-nosnippet>192</a>#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#193 id=193 data-nosnippet>193</a></span><span class="kw">async fn </span>get_conversation_info(
 <a href=#194 id=194 data-nosnippet>194</a>    path: web::Path&lt;(Uuid, Uuid)&gt;,
 <a href=#195 id=195 data-nosnippet>195</a>    pool: web::Data&lt;PgPool&gt;,
@@ -236,7 +236,7 @@
 <a href=#236 id=236 data-nosnippet>236</a>    )
 <a href=#237 id=237 data-nosnippet>237</a>)]
 <a href=#238 id=238 data-nosnippet>238</a></span><span class="comment">// The payload is not recorded: it carries what the user wrote.
-<a href=#239 id=239 data-nosnippet>239</a></span><span class="attr">#[instrument(skip(pool, cache, app_conf, payload))]
+<a href=#239 id=239 data-nosnippet>239</a></span><span class="attr">#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#240 id=240 data-nosnippet>240</a></span><span class="kw">async fn </span>post_send_message(
 <a href=#241 id=241 data-nosnippet>241</a>    path: web::Path&lt;(Uuid, Uuid)&gt;,
 <a href=#242 id=242 data-nosnippet>242</a>    pool: web::Data&lt;PgPool&gt;,
@@ -293,7 +293,7 @@
 <a href=#293 id=293 data-nosnippet>293</a>        </span>)
 <a href=#294 id=294 data-nosnippet>294</a>    )
 <a href=#295 id=295 data-nosnippet>295</a>)]
-<a href=#296 id=296 data-nosnippet>296</a>#[instrument(skip(pool, cache, app_conf, payload, tmc_client))]
+<a href=#296 id=296 data-nosnippet>296</a>#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#297 id=297 data-nosnippet>297</a></span><span class="kw">async fn </span>post_tool_response(
 <a href=#298 id=298 data-nosnippet>298</a>    path: web::Path&lt;(Uuid, Uuid)&gt;,
 <a href=#299 id=299 data-nosnippet>299</a>    pool: web::Data&lt;PgPool&gt;,

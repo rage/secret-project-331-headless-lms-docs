@@ -147,7 +147,7 @@
 <a href=#147 id=147 data-nosnippet>147</a>    process_course_material_document_response(response).<span class="kw">await
 <a href=#148 id=148 data-nosnippet>148</a></span>}
 <a href=#149 id=149 data-nosnippet>149</a>
-<a href=#150 id=150 data-nosnippet>150</a><span class="attr">#[instrument(skip(response), fields(status = %response.status()))]
+<a href=#150 id=150 data-nosnippet>150</a><span class="attr">#[instrument(skip_all, fields(status = %response.status()))]
 <a href=#151 id=151 data-nosnippet>151</a></span><span class="kw">async fn </span>process_course_material_document_response(
 <a href=#152 id=152 data-nosnippet>152</a>    response: Response,
 <a href=#153 id=153 data-nosnippet>153</a>) -&gt; ChatbotResult&lt;CourseMaterialDocument&gt; {

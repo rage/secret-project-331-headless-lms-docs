@@ -81,7 +81,7 @@
 <a href=#81 id=81 data-nosnippet>81</a>        (status = <span class="number">200</span>, description = <span class="string">"How students complete the course and get its credits"</span>, body = CourseCompletionOverview)
 <a href=#82 id=82 data-nosnippet>82</a>    )
 <a href=#83 id=83 data-nosnippet>83</a>)]
-<a href=#84 id=84 data-nosnippet>84</a>#[instrument(skip(pool))]
+<a href=#84 id=84 data-nosnippet>84</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#85 id=85 data-nosnippet>85</a></span><span class="kw">async fn </span>get_completion_overview(
 <a href=#86 id=86 data-nosnippet>86</a>    course_id: web::Path&lt;Uuid&gt;,
 <a href=#87 id=87 data-nosnippet>87</a>    pool: web::Data&lt;PgPool&gt;,

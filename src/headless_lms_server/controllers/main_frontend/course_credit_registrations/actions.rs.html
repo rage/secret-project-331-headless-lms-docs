@@ -40,7 +40,7 @@
 <a href=#40 id=40 data-nosnippet>40</a>GET `/api/v0/main-frontend/course-credit-registrations/courses/{course_id}/actions` - The manual
 <a href=#41 id=41 data-nosnippet>41</a>actions taken on this course's credit registrations, newest first.
 <a href=#42 id=42 data-nosnippet>42</a>*/
-<a href=#43 id=43 data-nosnippet>43</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#43 id=43 data-nosnippet>43</a></span><span class="attr">#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#44 id=44 data-nosnippet>44</a>#[utoipa::path(
 <a href=#45 id=45 data-nosnippet>45</a>    get,
 <a href=#46 id=46 data-nosnippet>46</a>    path = <span class="string">"/courses/{course_id}/actions"</span>,

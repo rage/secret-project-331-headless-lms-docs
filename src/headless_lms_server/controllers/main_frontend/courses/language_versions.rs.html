@@ -225,7 +225,7 @@
 <a href=#225 id=225 data-nosnippet>225</a>    params((<span class="string">"course_id" </span>= Uuid, Path, description = <span class="string">"Course id"</span>)),
 <a href=#226 id=226 data-nosnippet>226</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Course language versions"</span>, body = [Course]</span>))
 <a href=#227 id=227 data-nosnippet>227</a>)]
-<a href=#228 id=228 data-nosnippet>228</a><span class="attr">#[instrument(skip(pool))]
+<a href=#228 id=228 data-nosnippet>228</a><span class="attr">#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#229 id=229 data-nosnippet>229</a></span><span class="kw">async fn </span>get_language_versions(
 <a href=#230 id=230 data-nosnippet>230</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#231 id=231 data-nosnippet>231</a>    course_id: web::Path&lt;Uuid&gt;,
@@ -253,7 +253,7 @@
 <a href=#253 id=253 data-nosnippet>253</a>    params((<span class="string">"course_id" </span>= Uuid, Path, description = <span class="string">"Course id"</span>)),
 <a href=#254 id=254 data-nosnippet>254</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Problems found in the language versions"</span>, body = LanguageVersionReport))
 <a href=#255 id=255 data-nosnippet>255</a>)]
-<a href=#256 id=256 data-nosnippet>256</a>#[instrument(skip(pool))]
+<a href=#256 id=256 data-nosnippet>256</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#257 id=257 data-nosnippet>257</a></span><span class="kw">async fn </span>get_report(
 <a href=#258 id=258 data-nosnippet>258</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#259 id=259 data-nosnippet>259</a>    course_id: web::Path&lt;Uuid&gt;,
@@ -310,7 +310,7 @@
 <a href=#310 id=310 data-nosnippet>310</a>    params((<span class="string">"course_id" </span>= Uuid, Path, description = <span class="string">"Course id"</span>)),
 <a href=#311 id=311 data-nosnippet>311</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Structure comparison"</span>, body = LanguageVersionStructure))
 <a href=#312 id=312 data-nosnippet>312</a>)]
-<a href=#313 id=313 data-nosnippet>313</a>#[instrument(skip(pool))]
+<a href=#313 id=313 data-nosnippet>313</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#314 id=314 data-nosnippet>314</a></span><span class="kw">async fn </span>get_structure(
 <a href=#315 id=315 data-nosnippet>315</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#316 id=316 data-nosnippet>316</a>    course_id: web::Path&lt;Uuid&gt;,
@@ -389,7 +389,7 @@
 <a href=#389 id=389 data-nosnippet>389</a>    params((<span class="string">"course_id" </span>= Uuid, Path, description = <span class="string">"Course id"</span>), SuggestionsQuery),
 <a href=#390 id=390 data-nosnippet>390</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Suggested links"</span>, body = LinkSuggestions))
 <a href=#391 id=391 data-nosnippet>391</a>)]
-<a href=#392 id=392 data-nosnippet>392</a>#[instrument(skip(pool))]
+<a href=#392 id=392 data-nosnippet>392</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#393 id=393 data-nosnippet>393</a></span><span class="kw">async fn </span>get_suggestions(
 <a href=#394 id=394 data-nosnippet>394</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#395 id=395 data-nosnippet>395</a>    course_id: web::Path&lt;Uuid&gt;,
@@ -418,7 +418,7 @@
 <a href=#418 id=418 data-nosnippet>418</a>    params((<span class="string">"course_id" </span>= Uuid, Path, description = <span class="string">"Course id"</span>), SuggestionsQuery),
 <a href=#419 id=419 data-nosnippet>419</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Suggested links"</span>, body = LinkSuggestions))
 <a href=#420 id=420 data-nosnippet>420</a>)]
-<a href=#421 id=421 data-nosnippet>421</a>#[instrument(skip(pool, app_conf))]
+<a href=#421 id=421 data-nosnippet>421</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#422 id=422 data-nosnippet>422</a></span><span class="kw">async fn </span>get_ai_suggestions(
 <a href=#423 id=423 data-nosnippet>423</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#424 id=424 data-nosnippet>424</a>    app_conf: web::Data&lt;ApplicationConfiguration&gt;,
@@ -482,7 +482,7 @@
 <a href=#482 id=482 data-nosnippet>482</a>    request_body = CounterpartLinksRequest,
 <a href=#483 id=483 data-nosnippet>483</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Links changed"</span>, body = CounterpartLinksResult))
 <a href=#484 id=484 data-nosnippet>484</a>)]
-<a href=#485 id=485 data-nosnippet>485</a>#[instrument(skip(pool))]
+<a href=#485 id=485 data-nosnippet>485</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#486 id=486 data-nosnippet>486</a></span><span class="kw">async fn </span>post_page_links(
 <a href=#487 id=487 data-nosnippet>487</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#488 id=488 data-nosnippet>488</a>    course_id: web::Path&lt;Uuid&gt;,
@@ -504,7 +504,7 @@
 <a href=#504 id=504 data-nosnippet>504</a>    request_body = CounterpartLinksRequest,
 <a href=#505 id=505 data-nosnippet>505</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Links changed"</span>, body = CounterpartLinksResult))
 <a href=#506 id=506 data-nosnippet>506</a>)]
-<a href=#507 id=507 data-nosnippet>507</a>#[instrument(skip(pool))]
+<a href=#507 id=507 data-nosnippet>507</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#508 id=508 data-nosnippet>508</a></span><span class="kw">async fn </span>post_exercise_links(
 <a href=#509 id=509 data-nosnippet>509</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#510 id=510 data-nosnippet>510</a>    course_id: web::Path&lt;Uuid&gt;,
@@ -546,7 +546,7 @@
 <a href=#546 id=546 data-nosnippet>546</a>    request_body = RemoveLeftoverLinksRequest,
 <a href=#547 id=547 data-nosnippet>547</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Leftover links removed"</span>, body = RemoveLeftoverLinksResult))
 <a href=#548 id=548 data-nosnippet>548</a>)]
-<a href=#549 id=549 data-nosnippet>549</a>#[instrument(skip(pool))]
+<a href=#549 id=549 data-nosnippet>549</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#550 id=550 data-nosnippet>550</a></span><span class="kw">async fn </span>post_remove_leftover_links(
 <a href=#551 id=551 data-nosnippet>551</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#552 id=552 data-nosnippet>552</a>    course_id: web::Path&lt;Uuid&gt;,
@@ -577,7 +577,7 @@
 <a href=#577 id=577 data-nosnippet>577</a>    request_body = NewProblemDismissal,
 <a href=#578 id=578 data-nosnippet>578</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Problem marked as intended"</span>, body = ProblemDismissal))
 <a href=#579 id=579 data-nosnippet>579</a>)]
-<a href=#580 id=580 data-nosnippet>580</a>#[instrument(skip(pool))]
+<a href=#580 id=580 data-nosnippet>580</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#581 id=581 data-nosnippet>581</a></span><span class="kw">async fn </span>post_dismissal(
 <a href=#582 id=582 data-nosnippet>582</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#583 id=583 data-nosnippet>583</a>    course_id: web::Path&lt;Uuid&gt;,
@@ -605,7 +605,7 @@
 <a href=#605 id=605 data-nosnippet>605</a>    params((<span class="string">"course_id" </span>= Uuid, Path, description = <span class="string">"Course id"</span>), DismissalQuery),
 <a href=#606 id=606 data-nosnippet>606</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Dismissal removed"</span>))
 <a href=#607 id=607 data-nosnippet>607</a>)]
-<a href=#608 id=608 data-nosnippet>608</a>#[instrument(skip(pool))]
+<a href=#608 id=608 data-nosnippet>608</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#609 id=609 data-nosnippet>609</a></span><span class="kw">async fn </span>delete_dismissal(
 <a href=#610 id=610 data-nosnippet>610</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#611 id=611 data-nosnippet>611</a>    course_id: web::Path&lt;Uuid&gt;,
@@ -635,7 +635,7 @@
 <a href=#635 id=635 data-nosnippet>635</a>    params((<span class="string">"course_id" </span>= Uuid, Path, description = <span class="string">"Course id"</span>), JoinCandidatesQuery),
 <a href=#636 id=636 data-nosnippet>636</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Join candidates"</span>, body = [JoinCandidate]</span>))
 <a href=#637 id=637 data-nosnippet>637</a>)]
-<a href=#638 id=638 data-nosnippet>638</a><span class="attr">#[instrument(skip(pool))]
+<a href=#638 id=638 data-nosnippet>638</a><span class="attr">#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#639 id=639 data-nosnippet>639</a></span><span class="kw">async fn </span>get_join_candidates(
 <a href=#640 id=640 data-nosnippet>640</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#641 id=641 data-nosnippet>641</a>    course_id: web::Path&lt;Uuid&gt;,
@@ -668,7 +668,7 @@
 <a href=#668 id=668 data-nosnippet>668</a>    ),
 <a href=#669 id=669 data-nosnippet>669</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Join preview"</span>, body = JoinLanguageVersionPreview))
 <a href=#670 id=670 data-nosnippet>670</a>)]
-<a href=#671 id=671 data-nosnippet>671</a>#[instrument(skip(pool))]
+<a href=#671 id=671 data-nosnippet>671</a>#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#672 id=672 data-nosnippet>672</a></span><span class="kw">async fn </span>get_join_preview(
 <a href=#673 id=673 data-nosnippet>673</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#674 id=674 data-nosnippet>674</a>    path: web::Path&lt;(Uuid, Uuid)&gt;,
@@ -706,7 +706,7 @@
 <a href=#706 id=706 data-nosnippet>706</a>    request_body = JoinLanguageVersionRequest,
 <a href=#707 id=707 data-nosnippet>707</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Course joined"</span>, body = JoinLanguageVersionResult))
 <a href=#708 id=708 data-nosnippet>708</a>)]
-<a href=#709 id=709 data-nosnippet>709</a>#[instrument(skip(pool, cache))]
+<a href=#709 id=709 data-nosnippet>709</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#710 id=710 data-nosnippet>710</a></span><span class="kw">async fn </span>post_join(
 <a href=#711 id=711 data-nosnippet>711</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#712 id=712 data-nosnippet>712</a>    cache: web::Data&lt;Cache&gt;,
@@ -740,7 +740,7 @@
 <a href=#740 id=740 data-nosnippet>740</a>    ),
 <a href=#741 id=741 data-nosnippet>741</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Split preview"</span>, body = SplitLanguageVersionPreview))
 <a href=#742 id=742 data-nosnippet>742</a>)]
-<a href=#743 id=743 data-nosnippet>743</a>#[instrument(skip(pool))]
+<a href=#743 id=743 data-nosnippet>743</a>#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#744 id=744 data-nosnippet>744</a></span><span class="kw">async fn </span>get_split_preview(
 <a href=#745 id=745 data-nosnippet>745</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#746 id=746 data-nosnippet>746</a>    path: web::Path&lt;(Uuid, Uuid)&gt;,
@@ -776,7 +776,7 @@
 <a href=#776 id=776 data-nosnippet>776</a>    request_body = SplitLanguageVersionRequest,
 <a href=#777 id=777 data-nosnippet>777</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Course split off"</span>, body = SplitLanguageVersionResult))
 <a href=#778 id=778 data-nosnippet>778</a>)]
-<a href=#779 id=779 data-nosnippet>779</a>#[instrument(skip(pool, cache))]
+<a href=#779 id=779 data-nosnippet>779</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#780 id=780 data-nosnippet>780</a></span><span class="kw">async fn </span>post_split(
 <a href=#781 id=781 data-nosnippet>781</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#782 id=782 data-nosnippet>782</a>    cache: web::Data&lt;Cache&gt;,
@@ -808,7 +808,7 @@
 <a href=#808 id=808 data-nosnippet>808</a>    request_body = CreateCounterpartRequest,
 <a href=#809 id=809 data-nosnippet>809</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Counterpart created and linked"</span>, body = CreateCounterpartResult))
 <a href=#810 id=810 data-nosnippet>810</a>)]
-<a href=#811 id=811 data-nosnippet>811</a>#[instrument(skip(pool, app_conf, jwt_key))]
+<a href=#811 id=811 data-nosnippet>811</a>#[instrument(skip_all, fields(request_id = <span class="question-mark">?</span>request_id, course_id = <span class="question-mark">?</span>course_id))]
 <a href=#812 id=812 data-nosnippet>812</a></span><span class="kw">async fn </span>post_counterpart(
 <a href=#813 id=813 data-nosnippet>813</a>    request_id: RequestId,
 <a href=#814 id=814 data-nosnippet>814</a>    pool: web::Data&lt;PgPool&gt;,
@@ -851,7 +851,7 @@
 <a href=#851 id=851 data-nosnippet>851</a>    params((<span class="string">"course_id" </span>= Uuid, Path, description = <span class="string">"Course id"</span>)),
 <a href=#852 id=852 data-nosnippet>852</a>    responses((status = <span class="number">200</span>, description = <span class="string">"Missing exercise counterparts"</span>, body = ExerciseCounterparts))
 <a href=#853 id=853 data-nosnippet>853</a>)]
-<a href=#854 id=854 data-nosnippet>854</a>#[instrument(skip(pool))]
+<a href=#854 id=854 data-nosnippet>854</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#855 id=855 data-nosnippet>855</a></span><span class="kw">async fn </span>get_exercise_counterparts(
 <a href=#856 id=856 data-nosnippet>856</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#857 id=857 data-nosnippet>857</a>    course_id: web::Path&lt;Uuid&gt;,

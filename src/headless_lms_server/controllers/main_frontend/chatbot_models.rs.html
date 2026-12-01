@@ -31,7 +31,7 @@
 <a href=#31 id=31 data-nosnippet>31</a>        (status = <span class="number">200</span>, description = <span class="string">"Chatbot model"</span>, body = ChatbotConfigurationModel)
 <a href=#32 id=32 data-nosnippet>32</a>    )
 <a href=#33 id=33 data-nosnippet>33</a>)]
-<a href=#34 id=34 data-nosnippet>34</a>#[instrument(skip(pool))]
+<a href=#34 id=34 data-nosnippet>34</a>#[instrument(skip_all, fields(chatbot_model_id = <span class="question-mark">?</span>chatbot_model_id, payload = <span class="question-mark">?</span>payload))]
 <a href=#35 id=35 data-nosnippet>35</a></span><span class="kw">async fn </span>get_model(
 <a href=#36 id=36 data-nosnippet>36</a>    chatbot_model_id: web::Path&lt;Uuid&gt;,
 <a href=#37 id=37 data-nosnippet>37</a>    payload: web::Json&lt;Uuid&gt;,
@@ -59,7 +59,7 @@
 <a href=#59 id=59 data-nosnippet>59</a>        (status = <span class="number">200</span>, description = <span class="string">"Chatbot models"</span>, body = Vec&lt;ChatbotConfigurationModel&gt;)
 <a href=#60 id=60 data-nosnippet>60</a>    )
 <a href=#61 id=61 data-nosnippet>61</a>)]
-<a href=#62 id=62 data-nosnippet>62</a>#[instrument(skip(pool))]
+<a href=#62 id=62 data-nosnippet>62</a>#[instrument(skip_all)]
 <a href=#63 id=63 data-nosnippet>63</a></span><span class="kw">async fn </span>get_all_models(
 <a href=#64 id=64 data-nosnippet>64</a>    course_info: web::Query&lt;CourseInfo&gt;,
 <a href=#65 id=65 data-nosnippet>65</a>    pool: web::Data&lt;PgPool&gt;,

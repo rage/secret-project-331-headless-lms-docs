@@ -42,7 +42,7 @@
 <a href=#42 id=42 data-nosnippet>42</a>        (status = <span class="number">200</span>, description = <span class="string">"Global completion stats"</span>, body = [GlobalStatEntry]</span>)
 <a href=#43 id=43 data-nosnippet>43</a>    )
 <a href=#44 id=44 data-nosnippet>44</a>)]
-<a href=#45 id=45 data-nosnippet>45</a><span class="attr">#[instrument(skip(pool))]
+<a href=#45 id=45 data-nosnippet>45</a><span class="attr">#[instrument(skip_all)]
 <a href=#46 id=46 data-nosnippet>46</a></span><span class="kw">async fn </span>get_number_of_people_completed_a_course(
 <a href=#47 id=47 data-nosnippet>47</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#48 id=48 data-nosnippet>48</a>    user: AuthUser,
@@ -89,7 +89,7 @@
 <a href=#89 id=89 data-nosnippet>89</a>        (status = <span class="number">200</span>, description = <span class="string">"Study registry completion stats"</span>, body = [GlobalStatEntry]</span>)
 <a href=#90 id=90 data-nosnippet>90</a>    )
 <a href=#91 id=91 data-nosnippet>91</a>)]
-<a href=#92 id=92 data-nosnippet>92</a><span class="attr">#[instrument(skip(pool))]
+<a href=#92 id=92 data-nosnippet>92</a><span class="attr">#[instrument(skip_all)]
 <a href=#93 id=93 data-nosnippet>93</a></span><span class="kw">async fn </span>get_number_of_people_registered_completion_to_study_registry(
 <a href=#94 id=94 data-nosnippet>94</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#95 id=95 data-nosnippet>95</a>    user: AuthUser,
@@ -132,7 +132,7 @@
 <a href=#132 id=132 data-nosnippet>132</a>        (status = <span class="number">200</span>, description = <span class="string">"Exercise participation stats"</span>, body = [GlobalStatEntry]</span>)
 <a href=#133 id=133 data-nosnippet>133</a>    )
 <a href=#134 id=134 data-nosnippet>134</a>)]
-<a href=#135 id=135 data-nosnippet>135</a><span class="attr">#[instrument(skip(pool))]
+<a href=#135 id=135 data-nosnippet>135</a><span class="attr">#[instrument(skip_all)]
 <a href=#136 id=136 data-nosnippet>136</a></span><span class="kw">async fn </span>get_number_of_people_done_at_least_one_exercise(
 <a href=#137 id=137 data-nosnippet>137</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#138 id=138 data-nosnippet>138</a>    user: AuthUser,
@@ -179,7 +179,7 @@
 <a href=#179 id=179 data-nosnippet>179</a>        (status = <span class="number">200</span>, description = <span class="string">"Course start stats"</span>, body = [GlobalStatEntry]</span>)
 <a href=#180 id=180 data-nosnippet>180</a>    )
 <a href=#181 id=181 data-nosnippet>181</a>)]
-<a href=#182 id=182 data-nosnippet>182</a><span class="attr">#[instrument(skip(pool))]
+<a href=#182 id=182 data-nosnippet>182</a><span class="attr">#[instrument(skip_all)]
 <a href=#183 id=183 data-nosnippet>183</a></span><span class="kw">async fn </span>get_number_of_people_started_course(
 <a href=#184 id=184 data-nosnippet>184</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#185 id=185 data-nosnippet>185</a>    user: AuthUser,
@@ -228,7 +228,7 @@
 <a href=#228 id=228 data-nosnippet>228</a>        </span>)
 <a href=#229 id=229 data-nosnippet>229</a>    )
 <a href=#230 id=230 data-nosnippet>230</a>)]
-<a href=#231 id=231 data-nosnippet>231</a><span class="attr">#[instrument(skip(pool))]
+<a href=#231 id=231 data-nosnippet>231</a><span class="attr">#[instrument(skip_all)]
 <a href=#232 id=232 data-nosnippet>232</a></span><span class="kw">async fn </span>get_course_module_stats_by_completions_registered_to_study_registry(
 <a href=#233 id=233 data-nosnippet>233</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#234 id=234 data-nosnippet>234</a>    user: AuthUser,
@@ -275,7 +275,7 @@
 <a href=#275 id=275 data-nosnippet>275</a>        </span>)
 <a href=#276 id=276 data-nosnippet>276</a>    )
 <a href=#277 id=277 data-nosnippet>277</a>)]
-<a href=#278 id=278 data-nosnippet>278</a><span class="attr">#[instrument(skip(pool))]
+<a href=#278 id=278 data-nosnippet>278</a><span class="attr">#[instrument(skip_all)]
 <a href=#279 id=279 data-nosnippet>279</a></span><span class="kw">async fn </span>get_completion_stats_by_email_domain(
 <a href=#280 id=280 data-nosnippet>280</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#281 id=281 data-nosnippet>281</a>    user: AuthUser,
@@ -322,7 +322,7 @@
 <a href=#322 id=322 data-nosnippet>322</a>        </span>)
 <a href=#323 id=323 data-nosnippet>323</a>    )
 <a href=#324 id=324 data-nosnippet>324</a>)]
-<a href=#325 id=325 data-nosnippet>325</a><span class="attr">#[instrument(skip(pool))]
+<a href=#325 id=325 data-nosnippet>325</a><span class="attr">#[instrument(skip_all)]
 <a href=#326 id=326 data-nosnippet>326</a></span><span class="kw">async fn </span>get_course_completion_stats_for_email_domain(
 <a href=#327 id=327 data-nosnippet>327</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#328 id=328 data-nosnippet>328</a>    user: AuthUser,

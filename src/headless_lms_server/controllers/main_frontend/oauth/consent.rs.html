@@ -55,7 +55,7 @@
 <a href=#55 id=55 data-nosnippet>55</a>and a checkbox state per requested scope. The client must already be known, which the authorize
 <a href=#56 id=56 data-nosnippet>56</a>endpoint ensures before redirecting to the consent screen.
 <a href=#57 id=57 data-nosnippet>57</a>*/
-<a href=#58 id=58 data-nosnippet>58</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#58 id=58 data-nosnippet>58</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#59 id=59 data-nosnippet>59</a>#[utoipa::path(
 <a href=#60 id=60 data-nosnippet>60</a>    get,
 <a href=#61 id=61 data-nosnippet>61</a>    path = <span class="string">"/consent-info"</span>,
@@ -125,7 +125,7 @@
 <a href=#125 id=125 data-nosnippet>125</a>/// ```json
 <a href=#126 id=126 data-nosnippet>126</a>/// {"redirect_uri": "/api/v0/main-frontend/oauth/authorize?client_id=..."}
 <a href=#127 id=127 data-nosnippet>127</a>/// ```
-<a href=#128 id=128 data-nosnippet>128</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#128 id=128 data-nosnippet>128</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#129 id=129 data-nosnippet>129</a>#[utoipa::path(
 <a href=#130 id=130 data-nosnippet>130</a>    post,
 <a href=#131 id=131 data-nosnippet>131</a>    path = <span class="string">"/consent"</span>,
@@ -205,7 +205,7 @@
 <a href=#205 id=205 data-nosnippet>205</a>/// ```json
 <a href=#206 id=206 data-nosnippet>206</a>/// {"redirect_uri": "http://localhost?error=access_denied&amp;state=random123&amp;iss=..."}
 <a href=#207 id=207 data-nosnippet>207</a>/// ```
-<a href=#208 id=208 data-nosnippet>208</a></span><span class="attr">#[instrument(skip(pool, app_conf))]
+<a href=#208 id=208 data-nosnippet>208</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#209 id=209 data-nosnippet>209</a>#[utoipa::path(
 <a href=#210 id=210 data-nosnippet>210</a>    post,
 <a href=#211 id=211 data-nosnippet>211</a>    path = <span class="string">"/consent/deny"</span>,

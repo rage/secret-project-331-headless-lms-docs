@@ -51,7 +51,7 @@
 <a href=#51 id=51 data-nosnippet>51</a>
 <a href=#52 id=52 data-nosnippet>52</a>Only works if the authorization header is set to a valid shared secret between systems.
 <a href=#53 id=53 data-nosnippet>53</a>*/
-<a href=#54 id=54 data-nosnippet>54</a></span><span class="attr">#[instrument(skip(pool, tmc_client, app_conf))]
+<a href=#54 id=54 data-nosnippet>54</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#55 id=55 data-nosnippet>55</a></span><span class="kw">pub async fn </span>create_user(
 <a href=#56 id=56 data-nosnippet>56</a>    request: HttpRequest,
 <a href=#57 id=57 data-nosnippet>57</a>    pool: web::Data&lt;PgPool&gt;,
@@ -122,7 +122,7 @@
 <a href=#122 id=122 data-nosnippet>122</a>
 <a href=#123 id=123 data-nosnippet>123</a>Only works if the authorization header is set to a valid shared secret between systems.
 <a href=#124 id=124 data-nosnippet>124</a>*/
-<a href=#125 id=125 data-nosnippet>125</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#125 id=125 data-nosnippet>125</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#126 id=126 data-nosnippet>126</a></span><span class="kw">pub async fn </span>courses_moocfi_password_login(
 <a href=#127 id=127 data-nosnippet>127</a>    request: HttpRequest,
 <a href=#128 id=128 data-nosnippet>128</a>    pool: web::Data&lt;PgPool&gt;,
@@ -159,7 +159,7 @@
 <a href=#159 id=159 data-nosnippet>159</a>
 <a href=#160 id=160 data-nosnippet>160</a>Only works if the authorization header is set to a valid shared secret between systems.
 <a href=#161 id=161 data-nosnippet>161</a>*/
-<a href=#162 id=162 data-nosnippet>162</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#162 id=162 data-nosnippet>162</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#163 id=163 data-nosnippet>163</a></span><span class="kw">pub async fn </span>courses_moocfi_password_change(
 <a href=#164 id=164 data-nosnippet>164</a>    request: HttpRequest,
 <a href=#165 id=165 data-nosnippet>165</a>    pool: web::Data&lt;PgPool&gt;,

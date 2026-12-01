@@ -119,7 +119,7 @@
 <a href=#119 id=119 data-nosnippet>119</a>Filtering by `credit_registration_id` is how "find the call that carried this student" is answered:
 <a href=#120 id=120 data-nosnippet>120</a>a sampled body may not hold the student's item.
 <a href=#121 id=121 data-nosnippet>121</a>*/
-<a href=#122 id=122 data-nosnippet>122</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#122 id=122 data-nosnippet>122</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#123 id=123 data-nosnippet>123</a>#[utoipa::path(
 <a href=#124 id=124 data-nosnippet>124</a>    get,
 <a href=#125 id=125 data-nosnippet>125</a>    path = <span class="string">"/suotar-api-calls"</span>,
@@ -176,7 +176,7 @@
 <a href=#176 id=176 data-nosnippet>176</a>GET `/api/v0/main-frontend/credit-registration-admin/suotar-api-calls/{suotar_api_call_id}` - One
 <a href=#177 id=177 data-nosnippet>177</a>call with its stored bodies, the ledger rows it covered and the timeline entries it produced.
 <a href=#178 id=178 data-nosnippet>178</a>*/
-<a href=#179 id=179 data-nosnippet>179</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#179 id=179 data-nosnippet>179</a></span><span class="attr">#[instrument(skip_all, fields(suotar_api_call_id = <span class="question-mark">?</span>suotar_api_call_id))]
 <a href=#180 id=180 data-nosnippet>180</a>#[utoipa::path(
 <a href=#181 id=181 data-nosnippet>181</a>    get,
 <a href=#182 id=182 data-nosnippet>182</a>    path = <span class="string">"/suotar-api-calls/{suotar_api_call_id}"</span>,

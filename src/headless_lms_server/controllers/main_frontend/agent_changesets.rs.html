@@ -74,7 +74,7 @@
 <a href=#74 id=74 data-nosnippet>74</a>GET `/api/v0/main-frontend/agent-changesets?course_id=` - The signed-in user's agent changesets in
 <a href=#75 id=75 data-nosnippet>75</a>the course, newest first, with what each changes.
 <a href=#76 id=76 data-nosnippet>76</a>*/
-<a href=#77 id=77 data-nosnippet>77</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#77 id=77 data-nosnippet>77</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#78 id=78 data-nosnippet>78</a>#[utoipa::path(
 <a href=#79 id=79 data-nosnippet>79</a>    get,
 <a href=#80 id=80 data-nosnippet>80</a>    path = <span class="string">""</span>,
@@ -107,7 +107,7 @@
 <a href=#107 id=107 data-nosnippet>107</a>changesets in the course, and how many entities their open one stages, for the course management
 <a href=#108 id=108 data-nosnippet>108</a>tab and its badge.
 <a href=#109 id=109 data-nosnippet>109</a>*/
-<a href=#110 id=110 data-nosnippet>110</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#110 id=110 data-nosnippet>110</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#111 id=111 data-nosnippet>111</a>#[utoipa::path(
 <a href=#112 id=112 data-nosnippet>112</a>    get,
 <a href=#113 id=113 data-nosnippet>113</a>    path = <span class="string">"/counts"</span>,
@@ -140,7 +140,7 @@
 <a href=#140 id=140 data-nosnippet>140</a>review page: what each staged entity changes, field by field and for pages as students see them,
 <a href=#141 id=141 data-nosnippet>141</a>its risk reasons, the conflicts and the agent calls that staged the changes.
 <a href=#142 id=142 data-nosnippet>142</a>*/
-<a href=#143 id=143 data-nosnippet>143</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#143 id=143 data-nosnippet>143</a></span><span class="attr">#[instrument(skip_all, fields(changeset_id = <span class="question-mark">?</span>changeset_id))]
 <a href=#144 id=144 data-nosnippet>144</a>#[utoipa::path(
 <a href=#145 id=145 data-nosnippet>145</a>    get,
 <a href=#146 id=146 data-nosnippet>146</a>    path = <span class="string">"/{changeset_id}"</span>,
@@ -170,7 +170,7 @@
 <a href=#170 id=170 data-nosnippet>170</a>longer the reviewed revision, if any staged page or entity changed live since it was staged, or if
 <a href=#171 id=171 data-nosnippet>171</a>saving a staged entity fails.
 <a href=#172 id=172 data-nosnippet>172</a>*/
-<a href=#173 id=173 data-nosnippet>173</a></span><span class="attr">#[instrument(skip(pool, app_conf, jwt_key))]
+<a href=#173 id=173 data-nosnippet>173</a></span><span class="attr">#[instrument(skip_all, fields(request_id = <span class="question-mark">?</span>request_id, changeset_id = <span class="question-mark">?</span>changeset_id))]
 <a href=#174 id=174 data-nosnippet>174</a>#[utoipa::path(
 <a href=#175 id=175 data-nosnippet>175</a>    post,
 <a href=#176 id=176 data-nosnippet>176</a>    path = <span class="string">"/{changeset_id}/publish"</span>,
@@ -222,7 +222,7 @@
 <a href=#222 id=222 data-nosnippet>222</a>changeset. Nothing of it reaches the live course. Rejected without changes if the changeset is no
 <a href=#223 id=223 data-nosnippet>223</a>longer open or no longer the reviewed revision.
 <a href=#224 id=224 data-nosnippet>224</a>*/
-<a href=#225 id=225 data-nosnippet>225</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#225 id=225 data-nosnippet>225</a></span><span class="attr">#[instrument(skip_all, fields(changeset_id = <span class="question-mark">?</span>changeset_id))]
 <a href=#226 id=226 data-nosnippet>226</a>#[utoipa::path(
 <a href=#227 id=227 data-nosnippet>227</a>    post,
 <a href=#228 id=228 data-nosnippet>228</a>    path = <span class="string">"/{changeset_id}/discard"</span>,
@@ -254,7 +254,7 @@
 <a href=#254 id=254 data-nosnippet>254</a>short-lived preview link for a page of the user's changeset, so the review page can open the staged
 <a href=#255 id=255 data-nosnippet>255</a>page as students would see it.
 <a href=#256 id=256 data-nosnippet>256</a>*/
-<a href=#257 id=257 data-nosnippet>257</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#257 id=257 data-nosnippet>257</a></span><span class="attr">#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#258 id=258 data-nosnippet>258</a>#[utoipa::path(
 <a href=#259 id=259 data-nosnippet>259</a>    post,
 <a href=#260 id=260 data-nosnippet>260</a>    path = <span class="string">"/{changeset_id}/preview-link/{page_id}"</span>,

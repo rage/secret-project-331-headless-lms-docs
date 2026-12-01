@@ -61,7 +61,7 @@
 <a href=#61 id=61 data-nosnippet>61</a>GET `/api/v0/main-frontend/credit-registration-admin/student-numbers` - A page of the live links, for
 <a href=#62 id=62 data-nosnippet>62</a>spot-checking and support.
 <a href=#63 id=63 data-nosnippet>63</a>*/
-<a href=#64 id=64 data-nosnippet>64</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#64 id=64 data-nosnippet>64</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#65 id=65 data-nosnippet>65</a>#[utoipa::path(
 <a href=#66 id=66 data-nosnippet>66</a>    get,
 <a href=#67 id=67 data-nosnippet>67</a>    path = <span class="string">"/student-numbers"</span>,
@@ -105,7 +105,7 @@
 <a href=#105 id=105 data-nosnippet>105</a>A reason is required, so the request carries a body rather than being a `DELETE`. The row is
 <a href=#106 id=106 data-nosnippet>106</a>soft-deleted: the number a student once held is part of the audit trail.
 <a href=#107 id=107 data-nosnippet>107</a>*/
-<a href=#108 id=108 data-nosnippet>108</a></span><span class="attr">#[instrument(skip(pool, payload))]
+<a href=#108 id=108 data-nosnippet>108</a></span><span class="attr">#[instrument(skip_all, fields(verified_student_number_id = <span class="question-mark">?</span>verified_student_number_id))]
 <a href=#109 id=109 data-nosnippet>109</a>#[utoipa::path(
 <a href=#110 id=110 data-nosnippet>110</a>    post,
 <a href=#111 id=111 data-nosnippet>111</a>    path = <span class="string">"/student-numbers/{verified_student_number_id}/unlink"</span>,

@@ -30,7 +30,7 @@
 <a href=#30 id=30 data-nosnippet>30</a>
 <a href=#31 id=31 data-nosnippet>31</a><span class="kw">impl </span>GoogleCloudFileStore {
 <a href=#32 id=32 data-nosnippet>32</a>    <span class="doccomment">/// Creates a Google Cloud file store using ADC-backed SDK clients.
-<a href=#33 id=33 data-nosnippet>33</a>    </span><span class="attr">#[instrument]
+<a href=#33 id=33 data-nosnippet>33</a>    </span><span class="attr">#[instrument(skip_all)]
 <a href=#34 id=34 data-nosnippet>34</a>    </span><span class="kw">pub async fn </span>new(bucket_name: String) -&gt; UtilResult&lt;<span class="self">Self</span>&gt; {
 <a href=#35 id=35 data-nosnippet>35</a>        <span class="kw">let </span>(credentials, signer) = <span class="self">Self</span>::build_credentials_and_signer()<span class="question-mark">?</span>;
 <a href=#36 id=36 data-nosnippet>36</a>        <span class="kw">let </span>storage_client = <span class="kw">match </span>credentials.clone() {

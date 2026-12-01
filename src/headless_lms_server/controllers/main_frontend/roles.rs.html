@@ -49,7 +49,7 @@
 <a href=#49 id=49 data-nosnippet>49</a>        (status = <span class="number">200</span>, description = <span class="string">"Role added"</span>)
 <a href=#50 id=50 data-nosnippet>50</a>    )
 <a href=#51 id=51 data-nosnippet>51</a>)]
-<a href=#52 id=52 data-nosnippet>52</a>#[instrument(skip(pool, app_conf))]
+<a href=#52 id=52 data-nosnippet>52</a>#[instrument(skip_all)]
 <a href=#53 id=53 data-nosnippet>53</a></span><span class="kw">pub async fn </span>set(
 <a href=#54 id=54 data-nosnippet>54</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#55 id=55 data-nosnippet>55</a>    role_info: web::Json&lt;RoleInfo&gt;,
@@ -105,7 +105,7 @@
 <a href=#105 id=105 data-nosnippet>105</a>        (status = <span class="number">200</span>, description = <span class="string">"Role removed"</span>)
 <a href=#106 id=106 data-nosnippet>106</a>    )
 <a href=#107 id=107 data-nosnippet>107</a>)]
-<a href=#108 id=108 data-nosnippet>108</a>#[instrument(skip(pool))]
+<a href=#108 id=108 data-nosnippet>108</a>#[instrument(skip_all)]
 <a href=#109 id=109 data-nosnippet>109</a></span><span class="kw">pub async fn </span>unset(
 <a href=#110 id=110 data-nosnippet>110</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#111 id=111 data-nosnippet>111</a>    role_info: web::Json&lt;RoleInfo&gt;,
@@ -192,7 +192,7 @@
 <a href=#192 id=192 data-nosnippet>192</a><span class="doccomment">/**
 <a href=#193 id=193 data-nosnippet>193</a> * GET /api/v0/main-frontend/roles - Get all roles for the given domain.
 <a href=#194 id=194 data-nosnippet>194</a> */
-<a href=#195 id=195 data-nosnippet>195</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#195 id=195 data-nosnippet>195</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#196 id=196 data-nosnippet>196</a>#[utoipa::path(
 <a href=#197 id=197 data-nosnippet>197</a>    get,
 <a href=#198 id=198 data-nosnippet>198</a>    path = <span class="string">""</span>,
@@ -227,7 +227,7 @@
 <a href=#227 id=227 data-nosnippet>227</a><span class="doccomment">/**
 <a href=#228 id=228 data-nosnippet>228</a> * GET /api/v0/main-frontend/roles - Get all pending roles for the given domain.
 <a href=#229 id=229 data-nosnippet>229</a> */
-<a href=#230 id=230 data-nosnippet>230</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#230 id=230 data-nosnippet>230</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#231 id=231 data-nosnippet>231</a>#[utoipa::path(
 <a href=#232 id=232 data-nosnippet>232</a>    get,
 <a href=#233 id=233 data-nosnippet>233</a>    path = <span class="string">"/pending"</span>,
@@ -262,7 +262,7 @@
 <a href=#262 id=262 data-nosnippet>262</a>GET `/api/v0/main-frontend/roles/pending/waiting-for-me` - How many roles granted to the signed-in
 <a href=#263 id=263 data-nosnippet>263</a>user's email wait for them to verify it.
 <a href=#264 id=264 data-nosnippet>264</a>*/
-<a href=#265 id=265 data-nosnippet>265</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#265 id=265 data-nosnippet>265</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#266 id=266 data-nosnippet>266</a>#[utoipa::path(
 <a href=#267 id=267 data-nosnippet>267</a>    get,
 <a href=#268 id=268 data-nosnippet>268</a>    path = <span class="string">"/pending/waiting-for-me"</span>,

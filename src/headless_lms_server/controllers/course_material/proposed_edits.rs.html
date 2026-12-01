@@ -23,7 +23,7 @@
 <a href=#23 id=23 data-nosnippet>23</a>        (status = <span class="number">200</span>, description = <span class="string">"Created proposed edit"</span>)
 <a href=#24 id=24 data-nosnippet>24</a>    )
 <a href=#25 id=25 data-nosnippet>25</a>)]
-<a href=#26 id=26 data-nosnippet>26</a>#[instrument(skip(pool))]
+<a href=#26 id=26 data-nosnippet>26</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#27 id=27 data-nosnippet>27</a></span><span class="kw">async fn </span>post_proposed_edits(
 <a href=#28 id=28 data-nosnippet>28</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#29 id=29 data-nosnippet>29</a>    course_id: web::Path&lt;Uuid&gt;,

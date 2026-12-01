@@ -40,7 +40,7 @@
 <a href=#40 id=40 data-nosnippet>40</a>GET `/api/v0/main-frontend/user-details/{course_id}/user/{user_id}` - Find user details by user id with course permission check
 <a href=#41 id=41 data-nosnippet>41</a>Only returns user details if the user is enrolled in the specified course
 <a href=#42 id=42 data-nosnippet>42</a>*/
-<a href=#43 id=43 data-nosnippet>43</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#43 id=43 data-nosnippet>43</a></span><span class="attr">#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#44 id=44 data-nosnippet>44</a>#[utoipa::path(
 <a href=#45 id=45 data-nosnippet>45</a>    get,
 <a href=#46 id=46 data-nosnippet>46</a>    path = <span class="string">"/{course_id}/user/{user_id}"</span>,
@@ -79,7 +79,7 @@
 <a href=#79 id=79 data-nosnippet>79</a>POST `/api/v0/main-frontend/user-details/user-by-courses` - Find user details by user id with multi-course permission check
 <a href=#80 id=80 data-nosnippet>80</a>Returns user details if the user has permission to view user details through any of the specified courses
 <a href=#81 id=81 data-nosnippet>81</a>*/
-<a href=#82 id=82 data-nosnippet>82</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#82 id=82 data-nosnippet>82</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#83 id=83 data-nosnippet>83</a>#[utoipa::path(
 <a href=#84 id=84 data-nosnippet>84</a>    post,
 <a href=#85 id=85 data-nosnippet>85</a>    path = <span class="string">"/user-by-courses"</span>,
@@ -170,7 +170,7 @@
 <a href=#170 id=170 data-nosnippet>170</a><span class="doccomment">/**
 <a href=#171 id=171 data-nosnippet>171</a>POST `/api/v0/main-frontend/user-details/search-exact` - Finds the users whose id, email or TMC id equals the query
 <a href=#172 id=172 data-nosnippet>172</a>*/
-<a href=#173 id=173 data-nosnippet>173</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#173 id=173 data-nosnippet>173</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#174 id=174 data-nosnippet>174</a>#[utoipa::path(
 <a href=#175 id=175 data-nosnippet>175</a>    post,
 <a href=#176 id=176 data-nosnippet>176</a>    path = <span class="string">"/search-exact"</span>,
@@ -203,7 +203,7 @@
 <a href=#203 id=203 data-nosnippet>203</a><span class="doccomment">/**
 <a href=#204 id=204 data-nosnippet>204</a>POST `/api/v0/main-frontend/user-details/search-fuzzy` - Typo-tolerant search by name or email
 <a href=#205 id=205 data-nosnippet>205</a>*/
-<a href=#206 id=206 data-nosnippet>206</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#206 id=206 data-nosnippet>206</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#207 id=207 data-nosnippet>207</a>#[utoipa::path(
 <a href=#208 id=208 data-nosnippet>208</a>    post,
 <a href=#209 id=209 data-nosnippet>209</a>    path = <span class="string">"/search-fuzzy"</span>,
@@ -270,7 +270,7 @@
 <a href=#270 id=270 data-nosnippet>270</a>POST `/api/v0/main-frontend/user-details/bulk-user-details` - Get user details for a list of user IDs with course permission check
 <a href=#271 id=271 data-nosnippet>271</a>Only returns user details for users who are actually enrolled in the specified course
 <a href=#272 id=272 data-nosnippet>272</a>*/
-<a href=#273 id=273 data-nosnippet>273</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#273 id=273 data-nosnippet>273</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#274 id=274 data-nosnippet>274</a>#[utoipa::path(
 <a href=#275 id=275 data-nosnippet>275</a>    post,
 <a href=#276 id=276 data-nosnippet>276</a>    path = <span class="string">"/bulk-user-details"</span>,
@@ -307,7 +307,7 @@
 <a href=#307 id=307 data-nosnippet>307</a><span class="doccomment">/**
 <a href=#308 id=308 data-nosnippet>308</a>GET `/api/v0/main-frontend/user-details/user-details-for-user` - Get authenticated user's own details
 <a href=#309 id=309 data-nosnippet>309</a>*/
-<a href=#310 id=310 data-nosnippet>310</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#310 id=310 data-nosnippet>310</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#311 id=311 data-nosnippet>311</a>#[utoipa::path(
 <a href=#312 id=312 data-nosnippet>312</a>    get,
 <a href=#313 id=313 data-nosnippet>313</a>    path = <span class="string">"/user-details-for-user"</span>,
@@ -364,7 +364,7 @@
 <a href=#364 id=364 data-nosnippet>364</a>[`crate::controllers::main_frontend::email_verification::verify_email_ownership`], unless email
 <a href=#365 id=365 data-nosnippet>365</a>ownership verification is off.
 <a href=#366 id=366 data-nosnippet>366</a>*/
-<a href=#367 id=367 data-nosnippet>367</a></span><span class="attr">#[instrument(skip(pool, app_conf, tmc_client))]
+<a href=#367 id=367 data-nosnippet>367</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#368 id=368 data-nosnippet>368</a>#[utoipa::path(
 <a href=#369 id=369 data-nosnippet>369</a>    post,
 <a href=#370 id=370 data-nosnippet>370</a>    path = <span class="string">"/update-user-info"</span>,

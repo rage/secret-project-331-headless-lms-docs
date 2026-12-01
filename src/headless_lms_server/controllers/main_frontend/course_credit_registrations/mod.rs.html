@@ -278,7 +278,7 @@
 <a href=#278 id=278 data-nosnippet>278</a>GET `/api/v0/main-frontend/course-credit-registrations/courses/{course_id}/module-configs` - The
 <a href=#279 id=279 data-nosnippet>279</a>course's per-module credit registration configuration.
 <a href=#280 id=280 data-nosnippet>280</a>*/
-<a href=#281 id=281 data-nosnippet>281</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#281 id=281 data-nosnippet>281</a></span><span class="attr">#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#282 id=282 data-nosnippet>282</a>#[utoipa::path(
 <a href=#283 id=283 data-nosnippet>283</a>    get,
 <a href=#284 id=284 data-nosnippet>284</a>    path = <span class="string">"/courses/{course_id}/module-configs"</span>,
@@ -334,7 +334,7 @@
 <a href=#334 id=334 data-nosnippet>334</a>Course-wide unless `course_instance_id` narrows the per-module counts to one instance. The two
 <a href=#335 id=335 data-nosnippet>335</a>student-number totals are course-wide either way: a student holds one number, not one per instance.
 <a href=#336 id=336 data-nosnippet>336</a>*/
-<a href=#337 id=337 data-nosnippet>337</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#337 id=337 data-nosnippet>337</a></span><span class="attr">#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#338 id=338 data-nosnippet>338</a>#[utoipa::path(
 <a href=#339 id=339 data-nosnippet>339</a>    get,
 <a href=#340 id=340 data-nosnippet>340</a>    path = <span class="string">"/courses/{course_id}/summary"</span>,
@@ -445,7 +445,7 @@
 <a href=#445 id=445 data-nosnippet>445</a>POST `/api/v0/main-frontend/course-credit-registrations/courses/{course_id}/by-user-ids` - The
 <a href=#446 id=446 data-nosnippet>446</a>registrations of the named students, for the students tab's current page.
 <a href=#447 id=447 data-nosnippet>447</a>*/
-<a href=#448 id=448 data-nosnippet>448</a></span><span class="attr">#[instrument(skip(pool, payload))]
+<a href=#448 id=448 data-nosnippet>448</a></span><span class="attr">#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#449 id=449 data-nosnippet>449</a>#[utoipa::path(
 <a href=#450 id=450 data-nosnippet>450</a>    post,
 <a href=#451 id=451 data-nosnippet>451</a>    path = <span class="string">"/courses/{course_id}/by-user-ids"</span>,
@@ -505,7 +505,7 @@
 <a href=#505 id=505 data-nosnippet>505</a>GET `/api/v0/main-frontend/course-credit-registrations/courses/{course_id}/list` - A page of the
 <a href=#506 id=506 data-nosnippet>506</a>course's registrations, filtered by state and searched by student name, email or student number.
 <a href=#507 id=507 data-nosnippet>507</a>*/
-<a href=#508 id=508 data-nosnippet>508</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#508 id=508 data-nosnippet>508</a></span><span class="attr">#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#509 id=509 data-nosnippet>509</a>#[utoipa::path(
 <a href=#510 id=510 data-nosnippet>510</a>    get,
 <a href=#511 id=511 data-nosnippet>511</a>    path = <span class="string">"/courses/{course_id}/list"</span>,
@@ -569,7 +569,7 @@
 <a href=#569 id=569 data-nosnippet>569</a>Authorized on the row's own course: a course id from the caller would let a teacher of one course pair
 <a href=#570 id=570 data-nosnippet>570</a>it with a foreign registration id.
 <a href=#571 id=571 data-nosnippet>571</a>*/
-<a href=#572 id=572 data-nosnippet>572</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#572 id=572 data-nosnippet>572</a></span><span class="attr">#[instrument(skip_all, fields(credit_registration_id = <span class="question-mark">?</span>credit_registration_id))]
 <a href=#573 id=573 data-nosnippet>573</a>#[utoipa::path(
 <a href=#574 id=574 data-nosnippet>574</a>    get,
 <a href=#575 id=575 data-nosnippet>575</a>    path = <span class="string">"/registrations/{credit_registration_id}"</span>,
@@ -648,7 +648,7 @@
 <a href=#648 id=648 data-nosnippet>648</a>The target has to be on this course's roster in the study registry and hold no link with us. The caps
 <a href=#649 id=649 data-nosnippet>649</a>of the ordinary claim path apply and nothing here relaxes them.
 <a href=#650 id=650 data-nosnippet>650</a>*/
-<a href=#651 id=651 data-nosnippet>651</a></span><span class="attr">#[instrument(skip(pool, payload, app_conf, suotar_client))]
+<a href=#651 id=651 data-nosnippet>651</a></span><span class="attr">#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#652 id=652 data-nosnippet>652</a>#[utoipa::path(
 <a href=#653 id=653 data-nosnippet>653</a>    post,
 <a href=#654 id=654 data-nosnippet>654</a>    path = <span class="string">"/courses/{course_id}/resend-linking-email"</span>,

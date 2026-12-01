@@ -26,7 +26,7 @@
 <a href=#26 id=26 data-nosnippet>26</a>Shares the student's limit on asking, so between them they cannot start more than one check in 30
 <a href=#27 id=27 data-nosnippet>27</a>minutes. Authorized on the row's own course, like the retry.
 <a href=#28 id=28 data-nosnippet>28</a>*/
-<a href=#29 id=29 data-nosnippet>29</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#29 id=29 data-nosnippet>29</a></span><span class="attr">#[instrument(skip_all, fields(credit_registration_id = <span class="question-mark">?</span>credit_registration_id))]
 <a href=#30 id=30 data-nosnippet>30</a>#[utoipa::path(
 <a href=#31 id=31 data-nosnippet>31</a>    post,
 <a href=#32 id=32 data-nosnippet>32</a>    path = <span class="string">"/registrations/{credit_registration_id}/recheck-enrolment"</span>,

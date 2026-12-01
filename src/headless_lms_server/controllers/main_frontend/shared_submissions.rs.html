@@ -37,7 +37,7 @@
 <a href=#37 id=37 data-nosnippet>37</a>        (status = <span class="number">403</span>, description = <span class="string">"The shared answer passed the exercise and the viewer has not passed it themselves"</span>)
 <a href=#38 id=38 data-nosnippet>38</a>    )
 <a href=#39 id=39 data-nosnippet>39</a>)]
-<a href=#40 id=40 data-nosnippet>40</a>#[instrument(skip(pool, file_store, app_conf))]
+<a href=#40 id=40 data-nosnippet>40</a>#[instrument(skip_all, fields(token = <span class="question-mark">?</span>token))]
 <a href=#41 id=41 data-nosnippet>41</a></span><span class="kw">async fn </span>get_shared_submission_info(
 <a href=#42 id=42 data-nosnippet>42</a>    token: web::Path&lt;Uuid&gt;,
 <a href=#43 id=43 data-nosnippet>43</a>    pool: web::Data&lt;PgPool&gt;,
@@ -229,7 +229,7 @@
 <a href=#229 id=229 data-nosnippet>229</a>        (status = <span class="number">200</span>, description = <span class="string">"The caller's live shares, newest first"</span>, body = Vec&lt;ExerciseSlideSubmissionShare&gt;)
 <a href=#230 id=230 data-nosnippet>230</a>    )
 <a href=#231 id=231 data-nosnippet>231</a>)]
-<a href=#232 id=232 data-nosnippet>232</a>#[instrument(skip(pool))]
+<a href=#232 id=232 data-nosnippet>232</a>#[instrument(skip_all)]
 <a href=#233 id=233 data-nosnippet>233</a></span><span class="kw">async fn </span>list_own_shares(
 <a href=#234 id=234 data-nosnippet>234</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#235 id=235 data-nosnippet>235</a>    user: AuthUser,
@@ -261,7 +261,7 @@
 <a href=#261 id=261 data-nosnippet>261</a>        (status = <span class="number">200</span>, description = <span class="string">"Whether a live share was withdrawn"</span>, body = bool)
 <a href=#262 id=262 data-nosnippet>262</a>    )
 <a href=#263 id=263 data-nosnippet>263</a>)]
-<a href=#264 id=264 data-nosnippet>264</a>#[instrument(skip(pool))]
+<a href=#264 id=264 data-nosnippet>264</a>#[instrument(skip_all, fields(token = <span class="question-mark">?</span>token))]
 <a href=#265 id=265 data-nosnippet>265</a></span><span class="kw">async fn </span>revoke_share(
 <a href=#266 id=266 data-nosnippet>266</a>    token: web::Path&lt;Uuid&gt;,
 <a href=#267 id=267 data-nosnippet>267</a>    pool: web::Data&lt;PgPool&gt;,
@@ -291,7 +291,7 @@
 <a href=#291 id=291 data-nosnippet>291</a>        (status = <span class="number">200</span>, description = <span class="string">"How many shares were withdrawn"</span>, body = i64)
 <a href=#292 id=292 data-nosnippet>292</a>    )
 <a href=#293 id=293 data-nosnippet>293</a>)]
-<a href=#294 id=294 data-nosnippet>294</a>#[instrument(skip(pool))]
+<a href=#294 id=294 data-nosnippet>294</a>#[instrument(skip_all, fields(submission_id = <span class="question-mark">?</span>submission_id))]
 <a href=#295 id=295 data-nosnippet>295</a></span><span class="kw">async fn </span>revoke_shares_of_submission(
 <a href=#296 id=296 data-nosnippet>296</a>    submission_id: web::Path&lt;Uuid&gt;,
 <a href=#297 id=297 data-nosnippet>297</a>    pool: web::Data&lt;PgPool&gt;,

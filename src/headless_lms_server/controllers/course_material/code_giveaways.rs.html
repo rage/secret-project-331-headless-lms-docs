@@ -23,7 +23,7 @@
 <a href=#23 id=23 data-nosnippet>23</a>        (status = <span class="number">200</span>, description = <span class="string">"Code giveaway status"</span>, body = CodeGiveawayStatus)
 <a href=#24 id=24 data-nosnippet>24</a>    )
 <a href=#25 id=25 data-nosnippet>25</a>)]
-<a href=#26 id=26 data-nosnippet>26</a>#[instrument(skip(pool))]
+<a href=#26 id=26 data-nosnippet>26</a>#[instrument(skip_all, fields(code_giveaway_id = <span class="question-mark">?</span>code_giveaway_id))]
 <a href=#27 id=27 data-nosnippet>27</a></span><span class="kw">async fn </span>get_giveaway_status(
 <a href=#28 id=28 data-nosnippet>28</a>    user: AuthUser,
 <a href=#29 id=29 data-nosnippet>29</a>    code_giveaway_id: web::Path&lt;Uuid&gt;,
@@ -52,7 +52,7 @@
 <a href=#52 id=52 data-nosnippet>52</a>        (status = <span class="number">200</span>, description = <span class="string">"Claimed code"</span>, body = String)
 <a href=#53 id=53 data-nosnippet>53</a>    )
 <a href=#54 id=54 data-nosnippet>54</a>)]
-<a href=#55 id=55 data-nosnippet>55</a>#[instrument(skip(pool))]
+<a href=#55 id=55 data-nosnippet>55</a>#[instrument(skip_all, fields(code_giveaway_id = <span class="question-mark">?</span>code_giveaway_id))]
 <a href=#56 id=56 data-nosnippet>56</a></span><span class="kw">async fn </span>claim_code_from_code_giveaway(
 <a href=#57 id=57 data-nosnippet>57</a>    user: AuthUser,
 <a href=#58 id=58 data-nosnippet>58</a>    code_giveaway_id: web::Path&lt;Uuid&gt;,

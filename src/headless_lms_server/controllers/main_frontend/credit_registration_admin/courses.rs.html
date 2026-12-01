@@ -237,7 +237,7 @@
 <a href=#237 id=237 data-nosnippet>237</a>GET `/api/v0/main-frontend/credit-registration-admin/courses/{course_or_target_id}/summary` - One
 <a href=#238 id=238 data-nosnippet>238</a>course's or mooc.fi target's name and course codes.
 <a href=#239 id=239 data-nosnippet>239</a>*/
-<a href=#240 id=240 data-nosnippet>240</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#240 id=240 data-nosnippet>240</a></span><span class="attr">#[instrument(skip_all, fields(course_or_target_id = <span class="question-mark">?</span>course_or_target_id))]
 <a href=#241 id=241 data-nosnippet>241</a>#[utoipa::path(
 <a href=#242 id=242 data-nosnippet>242</a>    get,
 <a href=#243 id=243 data-nosnippet>243</a>    path = <span class="string">"/courses/{course_or_target_id}/summary"</span>,
@@ -295,7 +295,7 @@
 <a href=#295 id=295 data-nosnippet>295</a>GET `/api/v0/main-frontend/credit-registration-admin/courses` - Every course module with a course code,
 <a href=#296 id=296 data-nosnippet>296</a>its validated configuration and its volumes.
 <a href=#297 id=297 data-nosnippet>297</a>*/
-<a href=#298 id=298 data-nosnippet>298</a></span><span class="attr">#[instrument(skip(pool, app_conf))]
+<a href=#298 id=298 data-nosnippet>298</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#299 id=299 data-nosnippet>299</a>#[utoipa::path(
 <a href=#300 id=300 data-nosnippet>300</a>    get,
 <a href=#301 id=301 data-nosnippet>301</a>    path = <span class="string">"/courses"</span>,
@@ -432,7 +432,7 @@
 <a href=#432 id=432 data-nosnippet>432</a>Freezes the rows where they stand rather than cancelling them, so resuming picks up what was already
 <a href=#433 id=433 data-nosnippet>433</a>in flight.
 <a href=#434 id=434 data-nosnippet>434</a>*/
-<a href=#435 id=435 data-nosnippet>435</a></span><span class="attr">#[instrument(skip(pool, payload))]
+<a href=#435 id=435 data-nosnippet>435</a></span><span class="attr">#[instrument(skip_all, fields(course_module_id = <span class="question-mark">?</span>course_module_id))]
 <a href=#436 id=436 data-nosnippet>436</a>#[utoipa::path(
 <a href=#437 id=437 data-nosnippet>437</a>    post,
 <a href=#438 id=438 data-nosnippet>438</a>    path = <span class="string">"/courses/{course_module_id}/pause"</span>,
@@ -486,7 +486,7 @@
 <a href=#486 id=486 data-nosnippet>486</a>POST `/api/v0/main-frontend/credit-registration-admin/courses/{course_module_id}/resume` - Lets the
 <a href=#487 id=487 data-nosnippet>487</a>phases claim this module's rows again.
 <a href=#488 id=488 data-nosnippet>488</a>*/
-<a href=#489 id=489 data-nosnippet>489</a></span><span class="attr">#[instrument(skip(pool, payload))]
+<a href=#489 id=489 data-nosnippet>489</a></span><span class="attr">#[instrument(skip_all, fields(course_module_id = <span class="question-mark">?</span>course_module_id))]
 <a href=#490 id=490 data-nosnippet>490</a>#[utoipa::path(
 <a href=#491 id=491 data-nosnippet>491</a>    post,
 <a href=#492 id=492 data-nosnippet>492</a>    path = <span class="string">"/courses/{course_module_id}/resume"</span>,
@@ -683,7 +683,7 @@
 <a href=#683 id=683 data-nosnippet>683</a>POST `/api/v0/main-frontend/credit-registration-admin/courses/external-targets` - Adds a mooc.fi
 <a href=#684 id=684 data-nosnippet>684</a>course whose credits courses registers.
 <a href=#685 id=685 data-nosnippet>685</a>*/
-<a href=#686 id=686 data-nosnippet>686</a></span><span class="attr">#[instrument(skip(pool, payload))]
+<a href=#686 id=686 data-nosnippet>686</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#687 id=687 data-nosnippet>687</a>#[utoipa::path(
 <a href=#688 id=688 data-nosnippet>688</a>    post,
 <a href=#689 id=689 data-nosnippet>689</a>    path = <span class="string">"/courses/external-targets"</span>,
@@ -726,7 +726,7 @@
 <a href=#726 id=726 data-nosnippet>726</a>PUT `/api/v0/main-frontend/credit-registration-admin/courses/external-targets/{external_credit_target_id}`
 <a href=#727 id=727 data-nosnippet>727</a>- Replaces a mooc.fi target's configuration.
 <a href=#728 id=728 data-nosnippet>728</a>*/
-<a href=#729 id=729 data-nosnippet>729</a></span><span class="attr">#[instrument(skip(pool, payload))]
+<a href=#729 id=729 data-nosnippet>729</a></span><span class="attr">#[instrument(skip_all, fields(external_credit_target_id = <span class="question-mark">?</span>external_credit_target_id))]
 <a href=#730 id=730 data-nosnippet>730</a>#[utoipa::path(
 <a href=#731 id=731 data-nosnippet>731</a>    put,
 <a href=#732 id=732 data-nosnippet>732</a>    path = <span class="string">"/courses/external-targets/{external_credit_target_id}"</span>,
@@ -795,7 +795,7 @@
 <a href=#795 id=795 data-nosnippet>795</a>POST `/api/v0/main-frontend/credit-registration-admin/courses/external-targets/{external_credit_target_id}/delete`
 <a href=#796 id=796 data-nosnippet>796</a>- Soft-deletes a mooc.fi target, which withdraws its completions not yet submitted.
 <a href=#797 id=797 data-nosnippet>797</a>*/
-<a href=#798 id=798 data-nosnippet>798</a></span><span class="attr">#[instrument(skip(pool, payload))]
+<a href=#798 id=798 data-nosnippet>798</a></span><span class="attr">#[instrument(skip_all, fields(external_credit_target_id = <span class="question-mark">?</span>external_credit_target_id))]
 <a href=#799 id=799 data-nosnippet>799</a>#[utoipa::path(
 <a href=#800 id=800 data-nosnippet>800</a>    post,
 <a href=#801 id=801 data-nosnippet>801</a>    path = <span class="string">"/courses/external-targets/{external_credit_target_id}/delete"</span>,
@@ -841,7 +841,7 @@
 <a href=#841 id=841 data-nosnippet>841</a>POST `/api/v0/main-frontend/credit-registration-admin/courses/external-targets/{external_credit_target_id}/pause`
 <a href=#842 id=842 data-nosnippet>842</a>- Stops every phase from claiming this mooc.fi target's rows, freezing them where they stand.
 <a href=#843 id=843 data-nosnippet>843</a>*/
-<a href=#844 id=844 data-nosnippet>844</a></span><span class="attr">#[instrument(skip(pool, payload))]
+<a href=#844 id=844 data-nosnippet>844</a></span><span class="attr">#[instrument(skip_all, fields(external_credit_target_id = <span class="question-mark">?</span>external_credit_target_id))]
 <a href=#845 id=845 data-nosnippet>845</a>#[utoipa::path(
 <a href=#846 id=846 data-nosnippet>846</a>    post,
 <a href=#847 id=847 data-nosnippet>847</a>    path = <span class="string">"/courses/external-targets/{external_credit_target_id}/pause"</span>,
@@ -895,7 +895,7 @@
 <a href=#895 id=895 data-nosnippet>895</a>POST `/api/v0/main-frontend/credit-registration-admin/courses/external-targets/{external_credit_target_id}/resume`
 <a href=#896 id=896 data-nosnippet>896</a>- Lets the phases claim this mooc.fi target's rows again.
 <a href=#897 id=897 data-nosnippet>897</a>*/
-<a href=#898 id=898 data-nosnippet>898</a></span><span class="attr">#[instrument(skip(pool, payload))]
+<a href=#898 id=898 data-nosnippet>898</a></span><span class="attr">#[instrument(skip_all, fields(external_credit_target_id = <span class="question-mark">?</span>external_credit_target_id))]
 <a href=#899 id=899 data-nosnippet>899</a>#[utoipa::path(
 <a href=#900 id=900 data-nosnippet>900</a>    post,
 <a href=#901 id=901 data-nosnippet>901</a>    path = <span class="string">"/courses/external-targets/{external_credit_target_id}/resume"</span>,
@@ -938,7 +938,7 @@
 <a href=#938 id=938 data-nosnippet>938</a>GET `/api/v0/main-frontend/credit-registration-admin/courses/external-targets/{external_credit_target_id}/codes`
 <a href=#939 id=939 data-nosnippet>939</a>- The live course codes of a mooc.fi target, lowest minimum tier first.
 <a href=#940 id=940 data-nosnippet>940</a>*/
-<a href=#941 id=941 data-nosnippet>941</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#941 id=941 data-nosnippet>941</a></span><span class="attr">#[instrument(skip_all, fields(external_credit_target_id = <span class="question-mark">?</span>external_credit_target_id))]
 <a href=#942 id=942 data-nosnippet>942</a>#[utoipa::path(
 <a href=#943 id=943 data-nosnippet>943</a>    get,
 <a href=#944 id=944 data-nosnippet>944</a>    path = <span class="string">"/courses/external-targets/{external_credit_target_id}/codes"</span>,
@@ -967,7 +967,7 @@
 <a href=#967 id=967 data-nosnippet>967</a>codes so the target has exactly the ones sent. Deleting a code withdraws its completions not yet
 <a href=#968 id=968 data-nosnippet>968</a>submitted.
 <a href=#969 id=969 data-nosnippet>969</a>*/
-<a href=#970 id=970 data-nosnippet>970</a></span><span class="attr">#[instrument(skip(pool, payload))]
+<a href=#970 id=970 data-nosnippet>970</a></span><span class="attr">#[instrument(skip_all, fields(external_credit_target_id = <span class="question-mark">?</span>external_credit_target_id))]
 <a href=#971 id=971 data-nosnippet>971</a>#[utoipa::path(
 <a href=#972 id=972 data-nosnippet>972</a>    put,
 <a href=#973 id=973 data-nosnippet>973</a>    path = <span class="string">"/courses/external-targets/{external_credit_target_id}/codes"</span>,

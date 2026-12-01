@@ -195,7 +195,7 @@
 <a href=#195 id=195 data-nosnippet>195</a>        (status = <span class="number">426</span>, description = <span class="string">"The client is obsolete and must be upgraded"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse)
 <a href=#196 id=196 data-nosnippet>196</a>    )
 <a href=#197 id=197 data-nosnippet>197</a>)]
-<a href=#198 id=198 data-nosnippet>198</a><span class="attr">#[instrument(skip(pool))]
+<a href=#198 id=198 data-nosnippet>198</a><span class="attr">#[instrument(skip_all)]
 <a href=#199 id=199 data-nosnippet>199</a></span><span class="kw">async fn </span>get_current_user(
 <a href=#200 id=200 data-nosnippet>200</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#201 id=201 data-nosnippet>201</a>    user: UserFromOAuthToken,
@@ -239,7 +239,7 @@
 <a href=#239 id=239 data-nosnippet>239</a>        (status = <span class="number">426</span>, description = <span class="string">"The client is obsolete and must be upgraded"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse)
 <a href=#240 id=240 data-nosnippet>240</a>    )
 <a href=#241 id=241 data-nosnippet>241</a>)]
-<a href=#242 id=242 data-nosnippet>242</a><span class="attr">#[instrument(skip(pool, app_conf))]
+<a href=#242 id=242 data-nosnippet>242</a><span class="attr">#[instrument(skip_all)]
 <a href=#243 id=243 data-nosnippet>243</a></span><span class="kw">async fn </span>get_courses(
 <a href=#244 id=244 data-nosnippet>244</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#245 id=245 data-nosnippet>245</a>    user: UserFromOAuthToken,
@@ -306,7 +306,7 @@
 <a href=#306 id=306 data-nosnippet>306</a>        (status = <span class="number">426</span>, description = <span class="string">"The client is obsolete and must be upgraded"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse)
 <a href=#307 id=307 data-nosnippet>307</a>    )
 <a href=#308 id=308 data-nosnippet>308</a>)]
-<a href=#309 id=309 data-nosnippet>309</a><span class="attr">#[instrument(skip(pool, app_conf))]
+<a href=#309 id=309 data-nosnippet>309</a><span class="attr">#[instrument(skip_all, fields(course = <span class="question-mark">?</span>course))]
 <a href=#310 id=310 data-nosnippet>310</a></span><span class="kw">async fn </span>get_course(
 <a href=#311 id=311 data-nosnippet>311</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#312 id=312 data-nosnippet>312</a>    user: UserFromOAuthToken,
@@ -395,7 +395,7 @@
 <a href=#395 id=395 data-nosnippet>395</a>        (status = <span class="number">426</span>, description = <span class="string">"The client is obsolete and must be upgraded"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse)
 <a href=#396 id=396 data-nosnippet>396</a>    )
 <a href=#397 id=397 data-nosnippet>397</a>)]
-<a href=#398 id=398 data-nosnippet>398</a><span class="attr">#[instrument(skip(pool, file_store, app_conf))]
+<a href=#398 id=398 data-nosnippet>398</a><span class="attr">#[instrument(skip_all, fields(course = <span class="question-mark">?</span>course))]
 <a href=#399 id=399 data-nosnippet>399</a></span><span class="kw">async fn </span>get_course_exercises(
 <a href=#400 id=400 data-nosnippet>400</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#401 id=401 data-nosnippet>401</a>    user: UserFromOAuthToken,
@@ -528,7 +528,7 @@
 <a href=#528 id=528 data-nosnippet>528</a>        (status = <span class="number">426</span>, description = <span class="string">"The client is obsolete and must be upgraded"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse)
 <a href=#529 id=529 data-nosnippet>529</a>    )
 <a href=#530 id=530 data-nosnippet>530</a>)]
-<a href=#531 id=531 data-nosnippet>531</a><span class="attr">#[instrument(skip(pool, file_store, app_conf))]
+<a href=#531 id=531 data-nosnippet>531</a><span class="attr">#[instrument(skip_all, fields(exercise_id = <span class="question-mark">?</span>exercise_id))]
 <a href=#532 id=532 data-nosnippet>532</a></span><span class="kw">async fn </span>get_exercise(
 <a href=#533 id=533 data-nosnippet>533</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#534 id=534 data-nosnippet>534</a>    user: UserFromOAuthToken,

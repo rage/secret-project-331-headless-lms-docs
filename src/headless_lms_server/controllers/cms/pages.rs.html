@@ -55,7 +55,7 @@
 <a href=#55 id=55 data-nosnippet>55</a>
 <a href=#56 id=56 data-nosnippet>56</a>Request: `GET /api/v0/cms/pages/40ca9bcf-8eaa-41ba-940e-0fd5dd0c3c02`
 <a href=#57 id=57 data-nosnippet>57</a>*/
-<a href=#58 id=58 data-nosnippet>58</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#58 id=58 data-nosnippet>58</a></span><span class="attr">#[instrument(skip_all, fields(page_id = <span class="question-mark">?</span>page_id))]
 <a href=#59 id=59 data-nosnippet>59</a>#[utoipa::path(
 <a href=#60 id=60 data-nosnippet>60</a>    get,
 <a href=#61 id=61 data-nosnippet>61</a>    path = <span class="string">"/{page_id}"</span>,
@@ -133,7 +133,7 @@
 <a href=#133 id=133 data-nosnippet>133</a>```
 <a href=#134 id=134 data-nosnippet>134</a>*/
 <a href=#135 id=135 data-nosnippet>135</a>
-<a href=#136 id=136 data-nosnippet>136</a></span><span class="attr">#[instrument(skip(pool, app_conf))]
+<a href=#136 id=136 data-nosnippet>136</a></span><span class="attr">#[instrument(skip_all, fields(request_id = <span class="question-mark">?</span>request_id, page_id = <span class="question-mark">?</span>page_id))]
 <a href=#137 id=137 data-nosnippet>137</a>#[utoipa::path(
 <a href=#138 id=138 data-nosnippet>138</a>    put,
 <a href=#139 id=139 data-nosnippet>139</a>    path = <span class="string">"/{page_id}"</span>,
@@ -207,7 +207,7 @@
 <a href=#207 id=207 data-nosnippet>207</a>saving a page edit that would remove one of these exercises, since that soft-deletes it and orphans
 <a href=#208 id=208 data-nosnippet>208</a>its submissions.
 <a href=#209 id=209 data-nosnippet>209</a>*/
-<a href=#210 id=210 data-nosnippet>210</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#210 id=210 data-nosnippet>210</a></span><span class="attr">#[instrument(skip_all, fields(exercise_ids = <span class="question-mark">?</span>exercise_ids, page_id = <span class="question-mark">?</span>page_id))]
 <a href=#211 id=211 data-nosnippet>211</a>#[utoipa::path(
 <a href=#212 id=212 data-nosnippet>212</a>    post,
 <a href=#213 id=213 data-nosnippet>213</a>    path = <span class="string">"/{page_id}/exercises-with-submissions"</span>,
@@ -244,7 +244,7 @@
 <a href=#244 id=244 data-nosnippet>244</a><span class="doccomment">/**
 <a href=#245 id=245 data-nosnippet>245</a>GET /api/v0/cms/pages/:page_id/page-navigation - tells what's the next page, previous page, and the chapter front page given a page id.
 <a href=#246 id=246 data-nosnippet>246</a>*/
-<a href=#247 id=247 data-nosnippet>247</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#247 id=247 data-nosnippet>247</a></span><span class="attr">#[instrument(skip_all, fields(page_id = <span class="question-mark">?</span>page_id))]
 <a href=#248 id=248 data-nosnippet>248</a>#[utoipa::path(
 <a href=#249 id=249 data-nosnippet>249</a>    get,
 <a href=#250 id=250 data-nosnippet>250</a>    path = <span class="string">"/{page_id}/page-navigation"</span>,
@@ -275,7 +275,7 @@
 <a href=#275 id=275 data-nosnippet>275</a>GET `/api/v0/cms/pages/:page_id/pending-agent-changes` - Whether the signed-in user has
 <a href=#276 id=276 data-nosnippet>276</a>unpublished AI agent changes on the page, for the notice in the page editor. `null` if not.
 <a href=#277 id=277 data-nosnippet>277</a>*/
-<a href=#278 id=278 data-nosnippet>278</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#278 id=278 data-nosnippet>278</a></span><span class="attr">#[instrument(skip_all, fields(page_id = <span class="question-mark">?</span>page_id))]
 <a href=#279 id=279 data-nosnippet>279</a>#[utoipa::path(
 <a href=#280 id=280 data-nosnippet>280</a>    get,
 <a href=#281 id=281 data-nosnippet>281</a>    path = <span class="string">"/{page_id}/pending-agent-changes"</span>,
@@ -302,7 +302,7 @@
 <a href=#302 id=302 data-nosnippet>302</a><span class="doccomment">/**
 <a href=#303 id=303 data-nosnippet>303</a>GET `/api/v0/cms/pages/:page_id/language-versions` - The page's counterparts in the course's other language versions.
 <a href=#304 id=304 data-nosnippet>304</a>*/
-<a href=#305 id=305 data-nosnippet>305</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#305 id=305 data-nosnippet>305</a></span><span class="attr">#[instrument(skip_all, fields(page_id = <span class="question-mark">?</span>page_id))]
 <a href=#306 id=306 data-nosnippet>306</a>#[utoipa::path(
 <a href=#307 id=307 data-nosnippet>307</a>    get,
 <a href=#308 id=308 data-nosnippet>308</a>    path = <span class="string">"/{page_id}/language-versions"</span>,
@@ -332,7 +332,7 @@
 <a href=#332 id=332 data-nosnippet>332</a><span class="doccomment">/**
 <a href=#333 id=333 data-nosnippet>333</a>POST `/api/v0/cms/pages/:page_id/language-versions/link` - Links an existing page of another language version as the page's counterpart.
 <a href=#334 id=334 data-nosnippet>334</a>*/
-<a href=#335 id=335 data-nosnippet>335</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#335 id=335 data-nosnippet>335</a></span><span class="attr">#[instrument(skip_all, fields(page_id = <span class="question-mark">?</span>page_id))]
 <a href=#336 id=336 data-nosnippet>336</a>#[utoipa::path(
 <a href=#337 id=337 data-nosnippet>337</a>    post,
 <a href=#338 id=338 data-nosnippet>338</a>    path = <span class="string">"/{page_id}/language-versions/link"</span>,

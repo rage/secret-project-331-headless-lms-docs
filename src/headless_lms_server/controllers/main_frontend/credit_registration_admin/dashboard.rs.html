@@ -188,7 +188,7 @@
 <a href=#188 id=188 data-nosnippet>188</a>GET `/api/v0/main-frontend/credit-registration-admin/overview` - Everything the Overview tab and the
 <a href=#189 id=189 data-nosnippet>189</a>alert banner render, in one request so the tiles cannot contradict each other.
 <a href=#190 id=190 data-nosnippet>190</a>*/
-<a href=#191 id=191 data-nosnippet>191</a></span><span class="attr">#[instrument(skip(pool, app_conf))]
+<a href=#191 id=191 data-nosnippet>191</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#192 id=192 data-nosnippet>192</a>#[utoipa::path(
 <a href=#193 id=193 data-nosnippet>193</a>    get,
 <a href=#194 id=194 data-nosnippet>194</a>    path = <span class="string">"/overview"</span>,
@@ -276,7 +276,7 @@
 <a href=#276 id=276 data-nosnippet>276</a>GET `/api/v0/main-frontend/credit-registration-admin/suotar-health` - Per-endpoint call counts,
 <a href=#277 id=277 data-nosnippet>277</a>success rates and latency percentiles over an hour, a day and a week.
 <a href=#278 id=278 data-nosnippet>278</a>*/
-<a href=#279 id=279 data-nosnippet>279</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#279 id=279 data-nosnippet>279</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#280 id=280 data-nosnippet>280</a>#[utoipa::path(
 <a href=#281 id=281 data-nosnippet>281</a>    get,
 <a href=#282 id=282 data-nosnippet>282</a>    path = <span class="string">"/suotar-health"</span>,
@@ -318,7 +318,7 @@
 <a href=#318 id=318 data-nosnippet>318</a>POST `/api/v0/main-frontend/credit-registration-admin/phases/{phase}/pause` - Pauses one phase: the
 <a href=#319 id=319 data-nosnippet>319</a>worker loop skips it on every tick until it is resumed.
 <a href=#320 id=320 data-nosnippet>320</a>*/
-<a href=#321 id=321 data-nosnippet>321</a></span><span class="attr">#[instrument(skip(pool, payload))]
+<a href=#321 id=321 data-nosnippet>321</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#322 id=322 data-nosnippet>322</a>#[utoipa::path(
 <a href=#323 id=323 data-nosnippet>323</a>    post,
 <a href=#324 id=324 data-nosnippet>324</a>    path = <span class="string">"/phases/{phase}/pause"</span>,
@@ -363,7 +363,7 @@
 <a href=#363 id=363 data-nosnippet>363</a>POST `/api/v0/main-frontend/credit-registration-admin/phases/{phase}/resume` - Resumes one paused
 <a href=#364 id=364 data-nosnippet>364</a>phase.
 <a href=#365 id=365 data-nosnippet>365</a>*/
-<a href=#366 id=366 data-nosnippet>366</a></span><span class="attr">#[instrument(skip(pool, payload))]
+<a href=#366 id=366 data-nosnippet>366</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#367 id=367 data-nosnippet>367</a>#[utoipa::path(
 <a href=#368 id=368 data-nosnippet>368</a>    post,
 <a href=#369 id=369 data-nosnippet>369</a>    path = <span class="string">"/phases/{phase}/resume"</span>,
@@ -407,7 +407,7 @@
 <a href=#407 id=407 data-nosnippet>407</a>POST `/api/v0/main-frontend/credit-registration-admin/phases/{phase}/run-now` - Makes one phase due
 <a href=#408 id=408 data-nosnippet>408</a>immediately: the worker loop picks it up on its next tick instead of waiting out `next_run_at`.
 <a href=#409 id=409 data-nosnippet>409</a>*/
-<a href=#410 id=410 data-nosnippet>410</a></span><span class="attr">#[instrument(skip(pool, payload))]
+<a href=#410 id=410 data-nosnippet>410</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#411 id=411 data-nosnippet>411</a>#[utoipa::path(
 <a href=#412 id=412 data-nosnippet>412</a>    post,
 <a href=#413 id=413 data-nosnippet>413</a>    path = <span class="string">"/phases/{phase}/run-now"</span>,

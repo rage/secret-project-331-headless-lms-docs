@@ -101,7 +101,7 @@
 <a href=#101 id=101 data-nosnippet>101</a>        (status = <span class="number">200</span>, description = <span class="string">"Course"</span>, body = CourseMaterialCourse)
 <a href=#102 id=102 data-nosnippet>102</a>    )
 <a href=#103 id=103 data-nosnippet>103</a>)]
-<a href=#104 id=104 data-nosnippet>104</a>#[instrument(skip(pool))]
+<a href=#104 id=104 data-nosnippet>104</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#105 id=105 data-nosnippet>105</a></span><span class="kw">async fn </span>get_course(
 <a href=#106 id=106 data-nosnippet>106</a>    course_id: web::Path&lt;Uuid&gt;,
 <a href=#107 id=107 data-nosnippet>107</a>    pool: web::Data&lt;PgPool&gt;,
@@ -136,7 +136,7 @@
 <a href=#136 id=136 data-nosnippet>136</a>        (status = <span class="number">200</span>, description = <span class="string">"Course page with user data"</span>, body = CoursePageWithUserData)
 <a href=#137 id=137 data-nosnippet>137</a>    )
 <a href=#138 id=138 data-nosnippet>138</a>)]
-<a href=#139 id=139 data-nosnippet>139</a>#[instrument(skip(pool, ip_to_country_mapper, req, file_store, app_conf))]
+<a href=#139 id=139 data-nosnippet>139</a>#[instrument(skip_all)]
 <a href=#140 id=140 data-nosnippet>140</a></span><span class="kw">async fn </span>get_course_page_by_path(
 <a href=#141 id=141 data-nosnippet>141</a>    params: web::Path&lt;(String, String)&gt;,
 <a href=#142 id=142 data-nosnippet>142</a>    pool: web::Data&lt;PgPool&gt;,
@@ -419,7 +419,7 @@
 <a href=#419 id=419 data-nosnippet>419</a>        (status = <span class="number">200</span>, description = <span class="string">"Current course instance"</span>, body = <span class="prelude-ty">Option</span>&lt;CourseInstance&gt;)
 <a href=#420 id=420 data-nosnippet>420</a>    )
 <a href=#421 id=421 data-nosnippet>421</a>)]
-<a href=#422 id=422 data-nosnippet>422</a>#[instrument(skip(pool))]
+<a href=#422 id=422 data-nosnippet>422</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#423 id=423 data-nosnippet>423</a></span><span class="kw">async fn </span>get_current_course_instance(
 <a href=#424 id=424 data-nosnippet>424</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#425 id=425 data-nosnippet>425</a>    course_id: web::Path&lt;Uuid&gt;,
@@ -485,7 +485,7 @@
 <a href=#485 id=485 data-nosnippet>485</a>        (status = <span class="number">200</span>, description = <span class="string">"Public course pages"</span>, body = Vec&lt;Page&gt;)
 <a href=#486 id=486 data-nosnippet>486</a>    )
 <a href=#487 id=487 data-nosnippet>487</a>)]
-<a href=#488 id=488 data-nosnippet>488</a>#[instrument(skip(pool))]
+<a href=#488 id=488 data-nosnippet>488</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#489 id=489 data-nosnippet>489</a></span><span class="kw">async fn </span>get_public_course_pages(
 <a href=#490 id=490 data-nosnippet>490</a>    course_id: web::Path&lt;Uuid&gt;,
 <a href=#491 id=491 data-nosnippet>491</a>    pool: web::Data&lt;PgPool&gt;,
@@ -537,7 +537,7 @@
 <a href=#537 id=537 data-nosnippet>537</a>        (status = <span class="number">200</span>, description = <span class="string">"Course chapters grouped by module"</span>, body = ChaptersWithStatus)
 <a href=#538 id=538 data-nosnippet>538</a>    )
 <a href=#539 id=539 data-nosnippet>539</a>)]
-<a href=#540 id=540 data-nosnippet>540</a>#[instrument(skip(pool, file_store, app_conf))]
+<a href=#540 id=540 data-nosnippet>540</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#541 id=541 data-nosnippet>541</a></span><span class="kw">async fn </span>get_chapters(
 <a href=#542 id=542 data-nosnippet>542</a>    course_id: web::Path&lt;Uuid&gt;,
 <a href=#543 id=543 data-nosnippet>543</a>    user: <span class="prelude-ty">Option</span>&lt;AuthUser&gt;,
@@ -633,7 +633,7 @@
 <a href=#633 id=633 data-nosnippet>633</a>        (status = <span class="number">200</span>, description = <span class="string">"User course settings"</span>, body = <span class="prelude-ty">Option</span>&lt;UserCourseSettings&gt;)
 <a href=#634 id=634 data-nosnippet>634</a>    )
 <a href=#635 id=635 data-nosnippet>635</a>)]
-<a href=#636 id=636 data-nosnippet>636</a>#[instrument(skip(pool))]
+<a href=#636 id=636 data-nosnippet>636</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#637 id=637 data-nosnippet>637</a></span><span class="kw">async fn </span>get_user_course_settings(
 <a href=#638 id=638 data-nosnippet>638</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#639 id=639 data-nosnippet>639</a>    course_id: web::Path&lt;Uuid&gt;,
@@ -687,7 +687,7 @@
 <a href=#687 id=687 data-nosnippet>687</a>        (status = <span class="number">200</span>, description = <span class="string">"Matching pages"</span>, body = Vec&lt;PageSearchResult&gt;)
 <a href=#688 id=688 data-nosnippet>688</a>    )
 <a href=#689 id=689 data-nosnippet>689</a>)]
-<a href=#690 id=690 data-nosnippet>690</a>#[instrument(skip(pool))]
+<a href=#690 id=690 data-nosnippet>690</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#691 id=691 data-nosnippet>691</a></span><span class="kw">async fn </span>search_pages_with_phrase(
 <a href=#692 id=692 data-nosnippet>692</a>    course_id: web::Path&lt;Uuid&gt;,
 <a href=#693 id=693 data-nosnippet>693</a>    payload: web::Json&lt;SearchRequest&gt;,
@@ -733,7 +733,7 @@
 <a href=#733 id=733 data-nosnippet>733</a>        (status = <span class="number">200</span>, description = <span class="string">"Matching pages"</span>, body = Vec&lt;PageSearchResult&gt;)
 <a href=#734 id=734 data-nosnippet>734</a>    )
 <a href=#735 id=735 data-nosnippet>735</a>)]
-<a href=#736 id=736 data-nosnippet>736</a>#[instrument(skip(pool))]
+<a href=#736 id=736 data-nosnippet>736</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#737 id=737 data-nosnippet>737</a></span><span class="kw">async fn </span>search_pages_with_words(
 <a href=#738 id=738 data-nosnippet>738</a>    course_id: web::Path&lt;Uuid&gt;,
 <a href=#739 id=739 data-nosnippet>739</a>    payload: web::Json&lt;SearchRequest&gt;,
@@ -902,7 +902,7 @@
 <a href=#902 id=902 data-nosnippet>902</a>        (status = <span class="number">200</span>, description = <span class="string">"Course glossary"</span>, body = Vec&lt;Term&gt;)
 <a href=#903 id=903 data-nosnippet>903</a>    )
 <a href=#904 id=904 data-nosnippet>904</a>)]
-<a href=#905 id=905 data-nosnippet>905</a>#[instrument(skip(pool))]
+<a href=#905 id=905 data-nosnippet>905</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#906 id=906 data-nosnippet>906</a></span><span class="kw">async fn </span>glossary(
 <a href=#907 id=907 data-nosnippet>907</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#908 id=908 data-nosnippet>908</a>    course_id: web::Path&lt;Uuid&gt;,
@@ -927,7 +927,7 @@
 <a href=#927 id=927 data-nosnippet>927</a>        (status = <span class="number">200</span>, description = <span class="string">"Course references"</span>, body = Vec&lt;MaterialReference&gt;)
 <a href=#928 id=928 data-nosnippet>928</a>    )
 <a href=#929 id=929 data-nosnippet>929</a>)]
-<a href=#930 id=930 data-nosnippet>930</a>#[instrument(skip(pool))]
+<a href=#930 id=930 data-nosnippet>930</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#931 id=931 data-nosnippet>931</a></span><span class="kw">async fn </span>get_material_references_by_course_id(
 <a href=#932 id=932 data-nosnippet>932</a>    course_id: web::Path&lt;Uuid&gt;,
 <a href=#933 id=933 data-nosnippet>933</a>    pool: web::Data&lt;PgPool&gt;,
@@ -957,7 +957,7 @@
 <a href=#957 id=957 data-nosnippet>957</a>        (status = <span class="number">200</span>, description = <span class="string">"Top-level pages"</span>, body = Vec&lt;Page&gt;)
 <a href=#958 id=958 data-nosnippet>958</a>    )
 <a href=#959 id=959 data-nosnippet>959</a>)]
-<a href=#960 id=960 data-nosnippet>960</a>#[instrument(skip(pool))]
+<a href=#960 id=960 data-nosnippet>960</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#961 id=961 data-nosnippet>961</a></span><span class="kw">async fn </span>get_public_top_level_pages(
 <a href=#962 id=962 data-nosnippet>962</a>    course_id: web::Path&lt;Uuid&gt;,
 <a href=#963 id=963 data-nosnippet>963</a>    pool: web::Data&lt;PgPool&gt;,
@@ -992,7 +992,7 @@
 <a href=#992 id=992 data-nosnippet>992</a>        (status = <span class="number">200</span>, description = <span class="string">"Language version navigation info"</span>, body = Vec&lt;CourseLanguageVersionNavigationInfo&gt;)
 <a href=#993 id=993 data-nosnippet>993</a>    )
 <a href=#994 id=994 data-nosnippet>994</a>)]
-<a href=#995 id=995 data-nosnippet>995</a>#[instrument(skip(pool))]
+<a href=#995 id=995 data-nosnippet>995</a>#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#996 id=996 data-nosnippet>996</a></span><span class="kw">async fn </span>get_all_course_language_versions_navigation_info_from_page(
 <a href=#997 id=997 data-nosnippet>997</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#998 id=998 data-nosnippet>998</a>    path: web::Path&lt;(Uuid, Uuid)&gt;,
@@ -1068,7 +1068,7 @@
 <a href=#1068 id=1068 data-nosnippet>1068</a>        (status = <span class="number">200</span>, description = <span class="string">"Page in requested language group"</span>, body = Page)
 <a href=#1069 id=1069 data-nosnippet>1069</a>    )
 <a href=#1070 id=1070 data-nosnippet>1070</a>)]
-<a href=#1071 id=1071 data-nosnippet>1071</a>#[instrument(skip(pool))]
+<a href=#1071 id=1071 data-nosnippet>1071</a>#[instrument(skip_all, fields(info = <span class="question-mark">?</span>info))]
 <a href=#1072 id=1072 data-nosnippet>1072</a></span><span class="kw">async fn </span>get_page_by_course_id_and_language_group(
 <a href=#1073 id=1073 data-nosnippet>1073</a>    info: web::Path&lt;(Uuid, Uuid)&gt;,
 <a href=#1074 id=1074 data-nosnippet>1074</a>    pool: web::Data&lt;PgPool&gt;,
@@ -1106,7 +1106,7 @@
 <a href=#1106 id=1106 data-nosnippet>1106</a>        (status = <span class="number">200</span>, description = <span class="string">"Student country recorded"</span>, body = bool)
 <a href=#1107 id=1107 data-nosnippet>1107</a>    )
 <a href=#1108 id=1108 data-nosnippet>1108</a>)]
-<a href=#1109 id=1109 data-nosnippet>1109</a>#[instrument(skip(pool))]
+<a href=#1109 id=1109 data-nosnippet>1109</a>#[instrument(skip_all, fields(query = <span class="question-mark">?</span>query))]
 <a href=#1110 id=1110 data-nosnippet>1110</a></span><span class="kw">async fn </span>student_country(
 <a href=#1111 id=1111 data-nosnippet>1111</a>    query: web::Path&lt;(Uuid, Uuid, String)&gt;,
 <a href=#1112 id=1112 data-nosnippet>1112</a>    pool: web::Data&lt;PgPool&gt;,
@@ -1144,11 +1144,11 @@
 <a href=#1144 id=1144 data-nosnippet>1144</a>        (status = <span class="number">200</span>, description = <span class="string">"Student country counts"</span>, body = HashMap&lt;String, u32&gt;)
 <a href=#1145 id=1145 data-nosnippet>1145</a>    )
 <a href=#1146 id=1146 data-nosnippet>1146</a>)]
-<a href=#1147 id=1147 data-nosnippet>1147</a>#[instrument(skip(pool))]
+<a href=#1147 id=1147 data-nosnippet>1147</a>#[instrument(skip_all, fields(query = <span class="question-mark">?</span>query))]
 <a href=#1148 id=1148 data-nosnippet>1148</a></span><span class="kw">async fn </span>get_student_countries(
 <a href=#1149 id=1149 data-nosnippet>1149</a>    query: web::Path&lt;(Uuid, Uuid)&gt;,
 <a href=#1150 id=1150 data-nosnippet>1150</a>    pool: web::Data&lt;PgPool&gt;,
-<a href=#1151 id=1151 data-nosnippet>1151</a>    user: AuthUser,
+<a href=#1151 id=1151 data-nosnippet>1151</a>    _user: AuthUser,
 <a href=#1152 id=1152 data-nosnippet>1152</a>) -&gt; ControllerResult&lt;web::Json&lt;HashMap&lt;String, u32&gt;&gt;&gt; {
 <a href=#1153 id=1153 data-nosnippet>1153</a>    <span class="kw">let </span><span class="kw-2">mut </span>conn = pool.acquire().<span class="kw">await</span><span class="question-mark">?</span>;
 <a href=#1154 id=1154 data-nosnippet>1154</a>    <span class="kw">let </span>token = skip_authorize();
@@ -1184,7 +1184,7 @@
 <a href=#1184 id=1184 data-nosnippet>1184</a>        (status = <span class="number">200</span>, description = <span class="string">"Selected student country"</span>, body = StudentCountry)
 <a href=#1185 id=1185 data-nosnippet>1185</a>    )
 <a href=#1186 id=1186 data-nosnippet>1186</a>)]
-<a href=#1187 id=1187 data-nosnippet>1187</a>#[instrument(skip(pool))]
+<a href=#1187 id=1187 data-nosnippet>1187</a>#[instrument(skip_all, fields(course_instance_id = <span class="question-mark">?</span>course_instance_id))]
 <a href=#1188 id=1188 data-nosnippet>1188</a></span><span class="kw">async fn </span>get_student_country(
 <a href=#1189 id=1189 data-nosnippet>1189</a>    course_instance_id: web::Path&lt;Uuid&gt;,
 <a href=#1190 id=1190 data-nosnippet>1190</a>    pool: web::Data&lt;PgPool&gt;,
@@ -1217,7 +1217,7 @@
 <a href=#1217 id=1217 data-nosnippet>1217</a>        (status = <span class="number">200</span>, description = <span class="string">"Research consent form"</span>, body = <span class="prelude-ty">Option</span>&lt;ResearchForm&gt;)
 <a href=#1218 id=1218 data-nosnippet>1218</a>    )
 <a href=#1219 id=1219 data-nosnippet>1219</a>)]
-<a href=#1220 id=1220 data-nosnippet>1220</a>#[instrument(skip(pool))]
+<a href=#1220 id=1220 data-nosnippet>1220</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#1221 id=1221 data-nosnippet>1221</a></span><span class="kw">async fn </span>get_research_form_with_course_id(
 <a href=#1222 id=1222 data-nosnippet>1222</a>    course_id: web::Path&lt;Uuid&gt;,
 <a href=#1223 id=1223 data-nosnippet>1223</a>    user: AuthUser,
@@ -1250,7 +1250,7 @@
 <a href=#1250 id=1250 data-nosnippet>1250</a>        (status = <span class="number">200</span>, description = <span class="string">"Research consent form questions"</span>, body = Vec&lt;ResearchFormQuestion&gt;)
 <a href=#1251 id=1251 data-nosnippet>1251</a>    )
 <a href=#1252 id=1252 data-nosnippet>1252</a>)]
-<a href=#1253 id=1253 data-nosnippet>1253</a>#[instrument(skip(pool))]
+<a href=#1253 id=1253 data-nosnippet>1253</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#1254 id=1254 data-nosnippet>1254</a></span><span class="kw">async fn </span>get_research_form_questions_with_course_id(
 <a href=#1255 id=1255 data-nosnippet>1255</a>    course_id: web::Path&lt;Uuid&gt;,
 <a href=#1256 id=1256 data-nosnippet>1256</a>    user: AuthUser,
@@ -1284,7 +1284,7 @@
 <a href=#1284 id=1284 data-nosnippet>1284</a>        (status = <span class="number">200</span>, description = <span class="string">"Research consent answer id"</span>, body = Uuid)
 <a href=#1285 id=1285 data-nosnippet>1285</a>    )
 <a href=#1286 id=1286 data-nosnippet>1286</a>)]
-<a href=#1287 id=1287 data-nosnippet>1287</a>#[instrument(skip(pool, payload))]
+<a href=#1287 id=1287 data-nosnippet>1287</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#1288 id=1288 data-nosnippet>1288</a></span><span class="kw">async fn </span>upsert_course_research_form_answer(
 <a href=#1289 id=1289 data-nosnippet>1289</a>    payload: web::Json&lt;NewResearchFormQuestionAnswer&gt;,
 <a href=#1290 id=1290 data-nosnippet>1290</a>    pool: web::Data&lt;PgPool&gt;,
@@ -1323,7 +1323,7 @@
 <a href=#1323 id=1323 data-nosnippet>1323</a>        (status = <span class="number">200</span>, description = <span class="string">"Research consent answers"</span>, body = Vec&lt;ResearchFormQuestionAnswer&gt;)
 <a href=#1324 id=1324 data-nosnippet>1324</a>    )
 <a href=#1325 id=1325 data-nosnippet>1325</a>)]
-<a href=#1326 id=1326 data-nosnippet>1326</a>#[instrument(skip(pool))]
+<a href=#1326 id=1326 data-nosnippet>1326</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#1327 id=1327 data-nosnippet>1327</a></span><span class="kw">async fn </span>get_research_form_answers_with_user_id(
 <a href=#1328 id=1328 data-nosnippet>1328</a>    course_id: web::Path&lt;Uuid&gt;,
 <a href=#1329 id=1329 data-nosnippet>1329</a>    user: AuthUser,
@@ -1366,7 +1366,7 @@
 <a href=#1366 id=1366 data-nosnippet>1366</a>        (status = <span class="number">200</span>, description = <span class="string">"Marketing consent id"</span>, body = Uuid)
 <a href=#1367 id=1367 data-nosnippet>1367</a>    )
 <a href=#1368 id=1368 data-nosnippet>1368</a>)]
-<a href=#1369 id=1369 data-nosnippet>1369</a>#[instrument(skip(pool, payload))]
+<a href=#1369 id=1369 data-nosnippet>1369</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#1370 id=1370 data-nosnippet>1370</a></span><span class="kw">async fn </span>update_marketing_consent(
 <a href=#1371 id=1371 data-nosnippet>1371</a>    payload: web::Json&lt;UserMarketingConsentPayload&gt;,
 <a href=#1372 id=1372 data-nosnippet>1372</a>    pool: web::Data&lt;PgPool&gt;,
@@ -1413,7 +1413,7 @@
 <a href=#1413 id=1413 data-nosnippet>1413</a>        (status = <span class="number">200</span>, description = <span class="string">"Whether the user has acknowledged the notice"</span>, body = bool)
 <a href=#1414 id=1414 data-nosnippet>1414</a>    )
 <a href=#1415 id=1415 data-nosnippet>1415</a>)]
-<a href=#1416 id=1416 data-nosnippet>1416</a>#[instrument(skip(pool))]
+<a href=#1416 id=1416 data-nosnippet>1416</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#1417 id=1417 data-nosnippet>1417</a></span><span class="kw">async fn </span>get_ai_usage_notice_acknowledgement(
 <a href=#1418 id=1418 data-nosnippet>1418</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#1419 id=1419 data-nosnippet>1419</a>    course_id: web::Path&lt;Uuid&gt;,
@@ -1449,7 +1449,7 @@
 <a href=#1449 id=1449 data-nosnippet>1449</a>        (status = <span class="number">200</span>, description = <span class="string">"Acknowledgement recorded"</span>, body = bool)
 <a href=#1450 id=1450 data-nosnippet>1450</a>    )
 <a href=#1451 id=1451 data-nosnippet>1451</a>)]
-<a href=#1452 id=1452 data-nosnippet>1452</a>#[instrument(skip(pool))]
+<a href=#1452 id=1452 data-nosnippet>1452</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#1453 id=1453 data-nosnippet>1453</a></span><span class="kw">async fn </span>acknowledge_ai_usage_notice(
 <a href=#1454 id=1454 data-nosnippet>1454</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#1455 id=1455 data-nosnippet>1455</a>    course_id: web::Path&lt;Uuid&gt;,
@@ -1477,7 +1477,7 @@
 <a href=#1477 id=1477 data-nosnippet>1477</a>        (status = <span class="number">200</span>, description = <span class="string">"User marketing consent"</span>, body = <span class="prelude-ty">Option</span>&lt;UserMarketingConsent&gt;)
 <a href=#1478 id=1478 data-nosnippet>1478</a>    )
 <a href=#1479 id=1479 data-nosnippet>1479</a>)]
-<a href=#1480 id=1480 data-nosnippet>1480</a>#[instrument(skip(pool))]
+<a href=#1480 id=1480 data-nosnippet>1480</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#1481 id=1481 data-nosnippet>1481</a></span><span class="kw">async fn </span>fetch_user_marketing_consent(
 <a href=#1482 id=1482 data-nosnippet>1482</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#1483 id=1483 data-nosnippet>1483</a>    course_id: web::Path&lt;Uuid&gt;,
@@ -1511,7 +1511,7 @@
 <a href=#1511 id=1511 data-nosnippet>1511</a>        (status = <span class="number">200</span>, description = <span class="string">"Partners block"</span>, body = <span class="prelude-ty">Option</span>&lt;PartnersBlock&gt;)
 <a href=#1512 id=1512 data-nosnippet>1512</a>    )
 <a href=#1513 id=1513 data-nosnippet>1513</a>)]
-<a href=#1514 id=1514 data-nosnippet>1514</a>#[instrument(skip(pool))]
+<a href=#1514 id=1514 data-nosnippet>1514</a>#[instrument(skip_all, fields(path = <span class="question-mark">?</span>path))]
 <a href=#1515 id=1515 data-nosnippet>1515</a></span><span class="kw">async fn </span>get_partners_block(
 <a href=#1516 id=1516 data-nosnippet>1516</a>    path: web::Path&lt;Uuid&gt;,
 <a href=#1517 id=1517 data-nosnippet>1517</a>    pool: web::Data&lt;PgPool&gt;,
@@ -1540,7 +1540,7 @@
 <a href=#1540 id=1540 data-nosnippet>1540</a>        (status = <span class="number">200</span>, description = <span class="string">"Privacy links"</span>, body = Vec&lt;PrivacyLink&gt;)
 <a href=#1541 id=1541 data-nosnippet>1541</a>    )
 <a href=#1542 id=1542 data-nosnippet>1542</a>)]
-<a href=#1543 id=1543 data-nosnippet>1543</a>#[instrument(skip(pool))]
+<a href=#1543 id=1543 data-nosnippet>1543</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#1544 id=1544 data-nosnippet>1544</a></span><span class="kw">async fn </span>get_privacy_link(
 <a href=#1545 id=1545 data-nosnippet>1545</a>    course_id: web::Path&lt;Uuid&gt;,
 <a href=#1546 id=1546 data-nosnippet>1546</a>    pool: web::Data&lt;PgPool&gt;,
@@ -1566,7 +1566,7 @@
 <a href=#1566 id=1566 data-nosnippet>1566</a>        (status = <span class="number">200</span>, description = <span class="string">"Custom privacy policy checkbox texts"</span>, body = Vec&lt;CourseCustomPrivacyPolicyCheckboxText&gt;)
 <a href=#1567 id=1567 data-nosnippet>1567</a>    )
 <a href=#1568 id=1568 data-nosnippet>1568</a>)]
-<a href=#1569 id=1569 data-nosnippet>1569</a>#[instrument(skip(pool))]
+<a href=#1569 id=1569 data-nosnippet>1569</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#1570 id=1570 data-nosnippet>1570</a></span><span class="kw">async fn </span>get_custom_privacy_policy_checkbox_texts(
 <a href=#1571 id=1571 data-nosnippet>1571</a>    course_id: web::Path&lt;Uuid&gt;,
 <a href=#1572 id=1572 data-nosnippet>1572</a>    pool: web::Data&lt;PgPool&gt;,
@@ -1601,7 +1601,7 @@
 <a href=#1601 id=1601 data-nosnippet>1601</a>        (status = <span class="number">200</span>, description = <span class="string">"User chapter locking statuses"</span>, body = Vec&lt;models::user_chapter_locking_statuses::UserChapterLockingStatus&gt;)
 <a href=#1602 id=1602 data-nosnippet>1602</a>    )
 <a href=#1603 id=1603 data-nosnippet>1603</a>)]
-<a href=#1604 id=1604 data-nosnippet>1604</a>#[instrument(skip(pool))]
+<a href=#1604 id=1604 data-nosnippet>1604</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#1605 id=1605 data-nosnippet>1605</a></span><span class="kw">async fn </span>get_user_chapter_locks(
 <a href=#1606 id=1606 data-nosnippet>1606</a>    course_id: web::Path&lt;Uuid&gt;,
 <a href=#1607 id=1607 data-nosnippet>1607</a>    pool: web::Data&lt;PgPool&gt;,

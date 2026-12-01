@@ -34,7 +34,7 @@
 <a href=#34 id=34 data-nosnippet>34</a>        (status = <span class="number">200</span>, description = <span class="string">"Chatbot configuration"</span>, body = ChatbotConfiguration)
 <a href=#35 id=35 data-nosnippet>35</a>    )
 <a href=#36 id=36 data-nosnippet>36</a>)]
-<a href=#37 id=37 data-nosnippet>37</a>#[instrument(skip(pool))]
+<a href=#37 id=37 data-nosnippet>37</a>#[instrument(skip_all, fields(chatbot_configuration_id = <span class="question-mark">?</span>chatbot_configuration_id))]
 <a href=#38 id=38 data-nosnippet>38</a></span><span class="kw">async fn </span>get_chatbot(
 <a href=#39 id=39 data-nosnippet>39</a>    chatbot_configuration_id: web::Path&lt;Uuid&gt;,
 <a href=#40 id=40 data-nosnippet>40</a>    pool: web::Data&lt;PgPool&gt;,
@@ -68,7 +68,7 @@
 <a href=#68 id=68 data-nosnippet>68</a>        (status = <span class="number">403</span>, description = <span class="string">"Enabling or disabling admin-support tool categories requires global admin permissions"</span>)
 <a href=#69 id=69 data-nosnippet>69</a>    )
 <a href=#70 id=70 data-nosnippet>70</a>)]
-<a href=#71 id=71 data-nosnippet>71</a>#[instrument(skip(pool, payload))]
+<a href=#71 id=71 data-nosnippet>71</a>#[instrument(skip_all, fields(chatbot_configuration_id = <span class="question-mark">?</span>chatbot_configuration_id))]
 <a href=#72 id=72 data-nosnippet>72</a></span><span class="kw">async fn </span>edit_chatbot(
 <a href=#73 id=73 data-nosnippet>73</a>    chatbot_configuration_id: web::Path&lt;Uuid&gt;,
 <a href=#74 id=74 data-nosnippet>74</a>    payload: web::Json&lt;NewChatbotConf&gt;,
@@ -126,7 +126,7 @@
 <a href=#126 id=126 data-nosnippet>126</a>        (status = <span class="number">200</span>, description = <span class="string">"Deleted chatbot configuration"</span>)
 <a href=#127 id=127 data-nosnippet>127</a>    )
 <a href=#128 id=128 data-nosnippet>128</a>)]
-<a href=#129 id=129 data-nosnippet>129</a>#[instrument(skip(pool))]
+<a href=#129 id=129 data-nosnippet>129</a>#[instrument(skip_all, fields(chatbot_configuration_id = <span class="question-mark">?</span>chatbot_configuration_id))]
 <a href=#130 id=130 data-nosnippet>130</a></span><span class="kw">async fn </span>delete_chatbot(
 <a href=#131 id=131 data-nosnippet>131</a>    chatbot_configuration_id: web::Path&lt;Uuid&gt;,
 <a href=#132 id=132 data-nosnippet>132</a>    pool: web::Data&lt;PgPool&gt;,
@@ -155,7 +155,7 @@
 <a href=#155 id=155 data-nosnippet>155</a>        (status = <span class="number">200</span>, description = <span class="string">"All chatbots"</span>, body = Vec&lt;ChatbotConfiguration&gt;)
 <a href=#156 id=156 data-nosnippet>156</a>    )
 <a href=#157 id=157 data-nosnippet>157</a>)]
-<a href=#158 id=158 data-nosnippet>158</a>#[instrument(skip(pool))]
+<a href=#158 id=158 data-nosnippet>158</a>#[instrument(skip_all)]
 <a href=#159 id=159 data-nosnippet>159</a></span><span class="kw">async fn </span>get_all_chatbots(
 <a href=#160 id=160 data-nosnippet>160</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#161 id=161 data-nosnippet>161</a>    user: AuthUser,
@@ -181,7 +181,7 @@
 <a href=#181 id=181 data-nosnippet>181</a>        (status = <span class="number">200</span>, description = <span class="string">"Created chatbot"</span>, body = ChatbotConfiguration)
 <a href=#182 id=182 data-nosnippet>182</a>    )
 <a href=#183 id=183 data-nosnippet>183</a>)]
-<a href=#184 id=184 data-nosnippet>184</a>#[instrument(skip(pool, payload, app_conf))]
+<a href=#184 id=184 data-nosnippet>184</a>#[instrument(skip_all)]
 <a href=#185 id=185 data-nosnippet>185</a></span><span class="kw">async fn </span>create_chatbot(
 <a href=#186 id=186 data-nosnippet>186</a>    payload: web::Json&lt;CreateChatbotRequest&gt;,
 <a href=#187 id=187 data-nosnippet>187</a>    app_conf: web::Data&lt;ApplicationConfiguration&gt;,
@@ -295,7 +295,7 @@
 <a href=#295 id=295 data-nosnippet>295</a>        (status = <span class="number">200</span>, description = <span class="string">"Updated chatbot configuration"</span>, body = ChatbotConfiguration)
 <a href=#296 id=296 data-nosnippet>296</a>    )
 <a href=#297 id=297 data-nosnippet>297</a>)]
-<a href=#298 id=298 data-nosnippet>298</a>#[instrument(skip(pool))]
+<a href=#298 id=298 data-nosnippet>298</a>#[instrument(skip_all, fields(chatbot_configuration_id = <span class="question-mark">?</span>chatbot_configuration_id))]
 <a href=#299 id=299 data-nosnippet>299</a></span><span class="kw">async fn </span>put_course_designer_assistant(
 <a href=#300 id=300 data-nosnippet>300</a>    chatbot_configuration_id: web::Path&lt;Uuid&gt;,
 <a href=#301 id=301 data-nosnippet>301</a>    payload: web::Json&lt;SetCourseDesignerAssistantRequest&gt;,

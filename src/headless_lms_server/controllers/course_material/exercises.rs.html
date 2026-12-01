@@ -63,7 +63,7 @@
 <a href=#63 id=63 data-nosnippet>63</a>        (status = <span class="number">200</span>, description = <span class="string">"Course material exercise"</span>, body = CourseMaterialExercise)
 <a href=#64 id=64 data-nosnippet>64</a>    )
 <a href=#65 id=65 data-nosnippet>65</a>)]
-<a href=#66 id=66 data-nosnippet>66</a>#[instrument(skip(pool, file_store, app_conf))]
+<a href=#66 id=66 data-nosnippet>66</a>#[instrument(skip_all, fields(exercise_id = <span class="question-mark">?</span>exercise_id))]
 <a href=#67 id=67 data-nosnippet>67</a></span><span class="kw">async fn </span>get_exercise(
 <a href=#68 id=68 data-nosnippet>68</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#69 id=69 data-nosnippet>69</a>    exercise_id: web::Path&lt;Uuid&gt;,
@@ -197,7 +197,7 @@
 <a href=#197 id=197 data-nosnippet>197</a>        )
 <a href=#198 id=198 data-nosnippet>198</a>    )
 <a href=#199 id=199 data-nosnippet>199</a>)]
-<a href=#200 id=200 data-nosnippet>200</a>#[instrument(skip(pool, file_store, app_conf))]
+<a href=#200 id=200 data-nosnippet>200</a>#[instrument(skip_all, fields(exercise_id = <span class="question-mark">?</span>exercise_id))]
 <a href=#201 id=201 data-nosnippet>201</a></span><span class="kw">async fn </span>get_peer_review_for_exercise(
 <a href=#202 id=202 data-nosnippet>202</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#203 id=203 data-nosnippet>203</a>    exercise_id: web::Path&lt;Uuid&gt;,
@@ -257,7 +257,7 @@
 <a href=#257 id=257 data-nosnippet>257</a>        (status = <span class="number">200</span>, description = <span class="string">"Peer reviews received"</span>, body = PeerOrSelfReviewsReceived)
 <a href=#258 id=258 data-nosnippet>258</a>    )
 <a href=#259 id=259 data-nosnippet>259</a>)]
-<a href=#260 id=260 data-nosnippet>260</a>#[instrument(skip(pool))]
+<a href=#260 id=260 data-nosnippet>260</a>#[instrument(skip_all, fields(params = <span class="question-mark">?</span>params))]
 <a href=#261 id=261 data-nosnippet>261</a></span><span class="kw">async fn </span>get_peer_reviews_received(
 <a href=#262 id=262 data-nosnippet>262</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#263 id=263 data-nosnippet>263</a>    params: web::Path&lt;(Uuid, Uuid)&gt;,
@@ -316,7 +316,7 @@
 <a href=#316 id=316 data-nosnippet>316</a>        )
 <a href=#317 id=317 data-nosnippet>317</a>    )
 <a href=#318 id=318 data-nosnippet>318</a>)]
-<a href=#319 id=319 data-nosnippet>319</a>#[instrument(skip(pool, file_store, jwt_key, app_conf))]
+<a href=#319 id=319 data-nosnippet>319</a>#[instrument(skip_all, fields(exercise_id = <span class="question-mark">?</span>exercise_id))]
 <a href=#320 id=320 data-nosnippet>320</a></span><span class="kw">async fn </span>post_submission(
 <a href=#321 id=321 data-nosnippet>321</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#322 id=322 data-nosnippet>322</a>    file_store: web::Data&lt;<span class="kw">dyn </span>FileStore&gt;,
@@ -363,7 +363,7 @@
 <a href=#363 id=363 data-nosnippet>363</a>        (status = <span class="number">200</span>, description = <span class="string">"Peer or self review started"</span>, body = bool)
 <a href=#364 id=364 data-nosnippet>364</a>    )
 <a href=#365 id=365 data-nosnippet>365</a>)]
-<a href=#366 id=366 data-nosnippet>366</a>#[instrument(skip(pool))]
+<a href=#366 id=366 data-nosnippet>366</a>#[instrument(skip_all, fields(exercise_id = <span class="question-mark">?</span>exercise_id))]
 <a href=#367 id=367 data-nosnippet>367</a></span><span class="kw">async fn </span>start_peer_or_self_review(
 <a href=#368 id=368 data-nosnippet>368</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#369 id=369 data-nosnippet>369</a>    exercise_id: web::Path&lt;Uuid&gt;,
@@ -431,7 +431,7 @@
 <a href=#431 id=431 data-nosnippet>431</a>        (status = <span class="number">200</span>, description = <span class="string">"Peer or self review submitted"</span>, body = bool)
 <a href=#432 id=432 data-nosnippet>432</a>    )
 <a href=#433 id=433 data-nosnippet>433</a>)]
-<a href=#434 id=434 data-nosnippet>434</a>#[instrument(skip(pool))]
+<a href=#434 id=434 data-nosnippet>434</a>#[instrument(skip_all, fields(exercise_id = <span class="question-mark">?</span>exercise_id))]
 <a href=#435 id=435 data-nosnippet>435</a></span><span class="kw">async fn </span>submit_peer_or_self_review(
 <a href=#436 id=436 data-nosnippet>436</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#437 id=437 data-nosnippet>437</a>    exercise_id: web::Path&lt;Uuid&gt;,
@@ -600,7 +600,7 @@
 <a href=#600 id=600 data-nosnippet>600</a>        (status = <span class="number">200</span>, description = <span class="string">"Created flagged answer"</span>, body = FlaggedAnswer)
 <a href=#601 id=601 data-nosnippet>601</a>    )
 <a href=#602 id=602 data-nosnippet>602</a>)]
-<a href=#603 id=603 data-nosnippet>603</a>#[instrument(skip(pool))]
+<a href=#603 id=603 data-nosnippet>603</a>#[instrument(skip_all)]
 <a href=#604 id=604 data-nosnippet>604</a></span><span class="kw">async fn </span>post_flag_answer_in_peer_review(
 <a href=#605 id=605 data-nosnippet>605</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#606 id=606 data-nosnippet>606</a>    payload: web::Json&lt;NewFlaggedAnswerWithToken&gt;,

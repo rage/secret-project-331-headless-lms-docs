@@ -36,7 +36,7 @@
 <a href=#36 id=36 data-nosnippet>36</a>        (status = <span class="number">200</span>, description = <span class="string">"Created exercise repository id"</span>, body = Uuid)
 <a href=#37 id=37 data-nosnippet>37</a>    )
 <a href=#38 id=38 data-nosnippet>38</a>)]
-<a href=#39 id=39 data-nosnippet>39</a>#[instrument(skip(pool))]
+<a href=#39 id=39 data-nosnippet>39</a>#[instrument(skip_all)]
 <a href=#40 id=40 data-nosnippet>40</a></span><span class="kw">async fn </span>new(
 <a href=#41 id=41 data-nosnippet>41</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#42 id=42 data-nosnippet>42</a>    repository: web::Json&lt;NewExerciseRepository&gt;,
@@ -92,7 +92,7 @@
 <a href=#92 id=92 data-nosnippet>92</a>        (status = <span class="number">200</span>, description = <span class="string">"Exercise repositories for course"</span>, body = Vec&lt;ExerciseRepository&gt;)
 <a href=#93 id=93 data-nosnippet>93</a>    )
 <a href=#94 id=94 data-nosnippet>94</a>)]
-<a href=#95 id=95 data-nosnippet>95</a>#[instrument(skip(pool))]
+<a href=#95 id=95 data-nosnippet>95</a>#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#96 id=96 data-nosnippet>96</a></span><span class="kw">async fn </span>get_for_course(
 <a href=#97 id=97 data-nosnippet>97</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#98 id=98 data-nosnippet>98</a>    course_id: web::Path&lt;Uuid&gt;,
@@ -123,7 +123,7 @@
 <a href=#123 id=123 data-nosnippet>123</a>        (status = <span class="number">200</span>, description = <span class="string">"Exercise repositories for exam"</span>, body = Vec&lt;ExerciseRepository&gt;)
 <a href=#124 id=124 data-nosnippet>124</a>    )
 <a href=#125 id=125 data-nosnippet>125</a>)]
-<a href=#126 id=126 data-nosnippet>126</a>#[instrument(skip(pool))]
+<a href=#126 id=126 data-nosnippet>126</a>#[instrument(skip_all, fields(exam_id = <span class="question-mark">?</span>exam_id))]
 <a href=#127 id=127 data-nosnippet>127</a></span><span class="kw">async fn </span>get_for_exam(
 <a href=#128 id=128 data-nosnippet>128</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#129 id=129 data-nosnippet>129</a>    exam_id: web::Path&lt;Uuid&gt;,
@@ -154,7 +154,7 @@
 <a href=#154 id=154 data-nosnippet>154</a>        (status = <span class="number">200</span>, description = <span class="string">"Deleted exercise repository"</span>, body = bool)
 <a href=#155 id=155 data-nosnippet>155</a>    )
 <a href=#156 id=156 data-nosnippet>156</a>)]
-<a href=#157 id=157 data-nosnippet>157</a>#[instrument(skip(pool, file_store))]
+<a href=#157 id=157 data-nosnippet>157</a>#[instrument(skip_all, fields(id = <span class="question-mark">?</span>id))]
 <a href=#158 id=158 data-nosnippet>158</a></span><span class="kw">async fn </span>delete(
 <a href=#159 id=159 data-nosnippet>159</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#160 id=160 data-nosnippet>160</a>    file_store: web::Data&lt;<span class="kw">dyn </span>FileStore&gt;,
@@ -185,7 +185,7 @@
 <a href=#185 id=185 data-nosnippet>185</a>        (status = <span class="number">200</span>, description = <span class="string">"Updated exercise repository"</span>, body = bool)
 <a href=#186 id=186 data-nosnippet>186</a>    )
 <a href=#187 id=187 data-nosnippet>187</a>)]
-<a href=#188 id=188 data-nosnippet>188</a>#[instrument(skip(pool))]
+<a href=#188 id=188 data-nosnippet>188</a>#[instrument(skip_all, fields(id = <span class="question-mark">?</span>id))]
 <a href=#189 id=189 data-nosnippet>189</a></span><span class="kw">async fn </span>update(
 <a href=#190 id=190 data-nosnippet>190</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#191 id=191 data-nosnippet>191</a>    id: web::Path&lt;Uuid&gt;,
@@ -218,7 +218,7 @@
 <a href=#218 id=218 data-nosnippet>218</a>        (status = <span class="number">200</span>, description = <span class="string">"Sync queued"</span>, body = bool)
 <a href=#219 id=219 data-nosnippet>219</a>    )
 <a href=#220 id=220 data-nosnippet>220</a>)]
-<a href=#221 id=221 data-nosnippet>221</a>#[instrument(skip(pool))]
+<a href=#221 id=221 data-nosnippet>221</a>#[instrument(skip_all, fields(id = <span class="question-mark">?</span>id))]
 <a href=#222 id=222 data-nosnippet>222</a></span><span class="kw">async fn </span>sync(
 <a href=#223 id=223 data-nosnippet>223</a>    pool: web::Data&lt;PgPool&gt;,
 <a href=#224 id=224 data-nosnippet>224</a>    id: web::Path&lt;Uuid&gt;,

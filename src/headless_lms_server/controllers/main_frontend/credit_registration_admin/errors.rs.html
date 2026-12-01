@@ -237,7 +237,7 @@
 <a href=#237 id=237 data-nosnippet>237</a>The same values `/overview` embeds in its health block. Separate so a tab explaining "stuck after
 <a href=#238 id=238 data-nosnippet>238</a>2 hours" can say so without reading the whole overview aggregate.
 <a href=#239 id=239 data-nosnippet>239</a>*/
-<a href=#240 id=240 data-nosnippet>240</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#240 id=240 data-nosnippet>240</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#241 id=241 data-nosnippet>241</a>#[utoipa::path(
 <a href=#242 id=242 data-nosnippet>242</a>    get,
 <a href=#243 id=243 data-nosnippet>243</a>    path = <span class="string">"/thresholds"</span>,
@@ -272,7 +272,7 @@
 <a href=#272 id=272 data-nosnippet>272</a>`total_count` is the one Needs attention count; `/overview`'s `needs_attention_count` is the same
 <a href=#273 id=273 data-nosnippet>273</a>number.
 <a href=#274 id=274 data-nosnippet>274</a>*/
-<a href=#275 id=275 data-nosnippet>275</a></span><span class="attr">#[instrument(skip(pool, app_conf))]
+<a href=#275 id=275 data-nosnippet>275</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#276 id=276 data-nosnippet>276</a>#[utoipa::path(
 <a href=#277 id=277 data-nosnippet>277</a>    get,
 <a href=#278 id=278 data-nosnippet>278</a>    path = <span class="string">"/attention"</span>,
@@ -425,7 +425,7 @@
 <a href=#425 id=425 data-nosnippet>425</a>The dismissal covers the reasons the row carries now; it comes back only when a different one
 <a href=#426 id=426 data-nosnippet>426</a>fires. Leaves the pipeline's own flag alone.
 <a href=#427 id=427 data-nosnippet>427</a>*/
-<a href=#428 id=428 data-nosnippet>428</a></span><span class="attr">#[instrument(skip(pool, payload, app_conf))]
+<a href=#428 id=428 data-nosnippet>428</a></span><span class="attr">#[instrument(skip_all, fields(credit_registration_id = <span class="question-mark">?</span>credit_registration_id))]
 <a href=#429 id=429 data-nosnippet>429</a>#[utoipa::path(
 <a href=#430 id=430 data-nosnippet>430</a>    post,
 <a href=#431 id=431 data-nosnippet>431</a>    path = <span class="string">"/registrations/{credit_registration_id}/dismiss-attention"</span>,
@@ -496,7 +496,7 @@
 <a href=#496 id=496 data-nosnippet>496</a>
 <a href=#497 id=497 data-nosnippet>497</a>Changes nothing else: the row stays on the Needs attention queue, counted as reacted to.
 <a href=#498 id=498 data-nosnippet>498</a>*/
-<a href=#499 id=499 data-nosnippet>499</a></span><span class="attr">#[instrument(skip(pool, payload))]
+<a href=#499 id=499 data-nosnippet>499</a></span><span class="attr">#[instrument(skip_all, fields(credit_registration_id = <span class="question-mark">?</span>credit_registration_id))]
 <a href=#500 id=500 data-nosnippet>500</a>#[utoipa::path(
 <a href=#501 id=501 data-nosnippet>501</a>    post,
 <a href=#502 id=502 data-nosnippet>502</a>    path = <span class="string">"/registrations/{credit_registration_id}/notes"</span>,
@@ -552,7 +552,7 @@
 <a href=#552 id=552 data-nosnippet>552</a>Counts events, not rows: an error that happened really happened, whether or not a later attempt
 <a href=#553 id=553 data-nosnippet>553</a>succeeded, and hiding it would hide the configuration bug that caused it.
 <a href=#554 id=554 data-nosnippet>554</a>*/
-<a href=#555 id=555 data-nosnippet>555</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#555 id=555 data-nosnippet>555</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#556 id=556 data-nosnippet>556</a>#[utoipa::path(
 <a href=#557 id=557 data-nosnippet>557</a>    get,
 <a href=#558 id=558 data-nosnippet>558</a>    path = <span class="string">"/errors/by-code"</span>,

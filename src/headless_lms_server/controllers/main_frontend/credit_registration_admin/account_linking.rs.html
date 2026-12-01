@@ -589,7 +589,7 @@
 <a href=#589 id=589 data-nosnippet>589</a>course code's enrolment list, the send-status totals, the recent linking emails, who is waiting for
 <a href=#590 id=590 data-nosnippet>590</a>a student number and the stale-address list.
 <a href=#591 id=591 data-nosnippet>591</a>*/
-<a href=#592 id=592 data-nosnippet>592</a></span><span class="attr">#[instrument(skip(pool, app_conf))]
+<a href=#592 id=592 data-nosnippet>592</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#593 id=593 data-nosnippet>593</a>#[utoipa::path(
 <a href=#594 id=594 data-nosnippet>594</a>    get,
 <a href=#595 id=595 data-nosnippet>595</a>    path = <span class="string">"/account-linking"</span>,
@@ -922,7 +922,7 @@
 <a href=#922 id=922 data-nosnippet>922</a>
 <a href=#923 id=923 data-nosnippet>923</a>The fetch still waits for the rate limiter and any failure backoff, like any other.
 <a href=#924 id=924 data-nosnippet>924</a>*/
-<a href=#925 id=925 data-nosnippet>925</a></span><span class="attr">#[instrument(skip(pool, payload, app_conf))]
+<a href=#925 id=925 data-nosnippet>925</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#926 id=926 data-nosnippet>926</a>#[utoipa::path(
 <a href=#927 id=927 data-nosnippet>927</a>    post,
 <a href=#928 id=928 data-nosnippet>928</a>    path = <span class="string">"/account-linking/fetch-enrolment-list"</span>,
@@ -994,7 +994,7 @@
 <a href=#994 id=994 data-nosnippet>994</a>
 <a href=#995 id=995 data-nosnippet>995</a>The links stay as they are. A reason is required, so the request carries a body.
 <a href=#996 id=996 data-nosnippet>996</a>*/
-<a href=#997 id=997 data-nosnippet>997</a></span><span class="attr">#[instrument(skip(pool, payload))]
+<a href=#997 id=997 data-nosnippet>997</a></span><span class="attr">#[instrument(skip_all, fields(conflict_id = <span class="question-mark">?</span>conflict_id))]
 <a href=#998 id=998 data-nosnippet>998</a>#[utoipa::path(
 <a href=#999 id=999 data-nosnippet>999</a>    post,
 <a href=#1000 id=1000 data-nosnippet>1000</a>    path = <span class="string">"/account-linking/study-registry-conflicts/{conflict_id}/dismiss"</span>,
@@ -1054,7 +1054,7 @@
 <a href=#1054 id=1054 data-nosnippet>1054</a>while signed in, so the ownership proof is intact. An override does not ask a cap for an exemption: it
 <a href=#1055 id=1055 data-nosnippet>1055</a>retires the ledger rows the cap is counting, as its own audited action, then runs the ordinary path.
 <a href=#1056 id=1056 data-nosnippet>1056</a>*/
-<a href=#1057 id=1057 data-nosnippet>1057</a></span><span class="attr">#[instrument(skip(pool, payload, app_conf, suotar_client))]
+<a href=#1057 id=1057 data-nosnippet>1057</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#1058 id=1058 data-nosnippet>1058</a>#[utoipa::path(
 <a href=#1059 id=1059 data-nosnippet>1059</a>    post,
 <a href=#1060 id=1060 data-nosnippet>1060</a>    path = <span class="string">"/account-linking/resend"</span>,
@@ -1137,7 +1137,7 @@
 <a href=#1137 id=1137 data-nosnippet>1137</a>linking began, whom no linking email went to. Ranked by resemblance to the student's account, which
 <a href=#1138 id=1138 data-nosnippet>1138</a>is only a hint. Stores nothing beyond the call log row every study registry call writes.
 <a href=#1139 id=1139 data-nosnippet>1139</a>*/
-<a href=#1140 id=1140 data-nosnippet>1140</a></span><span class="attr">#[instrument(skip(pool, app_conf, suotar_client))]
+<a href=#1140 id=1140 data-nosnippet>1140</a></span><span class="attr">#[instrument(skip_all, fields(credit_registration_id = <span class="question-mark">?</span>credit_registration_id))]
 <a href=#1141 id=1141 data-nosnippet>1141</a>#[utoipa::path(
 <a href=#1142 id=1142 data-nosnippet>1142</a>    get,
 <a href=#1143 id=1143 data-nosnippet>1143</a>    path = <span class="string">"/registrations/{credit_registration_id}/linking-candidates"</span>,
@@ -1224,7 +1224,7 @@
 <a href=#1224 id=1224 data-nosnippet>1224</a>GET `/api/v0/main-frontend/credit-registration-admin/account-linking/courses` - The courses support
 <a href=#1225 id=1225 data-nosnippet>1225</a>can send a linking email for by hand.
 <a href=#1226 id=1226 data-nosnippet>1226</a>*/
-<a href=#1227 id=1227 data-nosnippet>1227</a></span><span class="attr">#[instrument(skip(pool))]
+<a href=#1227 id=1227 data-nosnippet>1227</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#1228 id=1228 data-nosnippet>1228</a>#[utoipa::path(
 <a href=#1229 id=1229 data-nosnippet>1229</a>    get,
 <a href=#1230 id=1230 data-nosnippet>1230</a>    path = <span class="string">"/account-linking/courses"</span>,
@@ -1278,7 +1278,7 @@
 <a href=#1278 id=1278 data-nosnippet>1278</a>
 <a href=#1279 id=1279 data-nosnippet>1279</a>Lists the rosters live. Stores nothing beyond the call log row every study registry call writes.
 <a href=#1280 id=1280 data-nosnippet>1280</a>*/
-<a href=#1281 id=1281 data-nosnippet>1281</a></span><span class="attr">#[instrument(skip(pool, app_conf, suotar_client))]
+<a href=#1281 id=1281 data-nosnippet>1281</a></span><span class="attr">#[instrument(skip_all, fields(course_id = <span class="question-mark">?</span>course_id))]
 <a href=#1282 id=1282 data-nosnippet>1282</a>#[utoipa::path(
 <a href=#1283 id=1283 data-nosnippet>1283</a>    get,
 <a href=#1284 id=1284 data-nosnippet>1284</a>    path = <span class="string">"/account-linking/courses/{course_id}/unlinked-enrolees"</span>,
@@ -1331,7 +1331,7 @@
 <a href=#1331 id=1331 data-nosnippet>1331</a>
 <a href=#1332 id=1332 data-nosnippet>1332</a>Lists the rosters live. Stores nothing beyond the call log row every study registry call writes.
 <a href=#1333 id=1333 data-nosnippet>1333</a>*/
-<a href=#1334 id=1334 data-nosnippet>1334</a></span><span class="attr">#[instrument(skip(pool, app_conf, suotar_client))]
+<a href=#1334 id=1334 data-nosnippet>1334</a></span><span class="attr">#[instrument(skip_all, fields(course_or_target_id = <span class="question-mark">?</span>course_or_target_id))]
 <a href=#1335 id=1335 data-nosnippet>1335</a>#[utoipa::path(
 <a href=#1336 id=1336 data-nosnippet>1336</a>    get,
 <a href=#1337 id=1337 data-nosnippet>1337</a>    path = <span class="string">"/account-linking/courses/{course_or_target_id}/enrolees"</span>,
@@ -1502,7 +1502,7 @@
 <a href=#1502 id=1502 data-nosnippet>1502</a>The preview a manual link is gated on. Writes nothing but the call log row every study registry call
 <a href=#1503 id=1503 data-nosnippet>1503</a>writes.
 <a href=#1504 id=1504 data-nosnippet>1504</a>*/
-<a href=#1505 id=1505 data-nosnippet>1505</a></span><span class="attr">#[instrument(skip(pool, payload, suotar_client))]
+<a href=#1505 id=1505 data-nosnippet>1505</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#1506 id=1506 data-nosnippet>1506</a>#[utoipa::path(
 <a href=#1507 id=1507 data-nosnippet>1507</a>    post,
 <a href=#1508 id=1508 data-nosnippet>1508</a>    path = <span class="string">"/account-linking/resolve-person"</span>,
@@ -1626,7 +1626,7 @@
 <a href=#1626 id=1626 data-nosnippet>1626</a>stands in for proof of mailbox control, so the link is marked `admin_manual` forever, carries the
 <a href=#1627 id=1627 data-nosnippet>1627</a>reason and names the admin.
 <a href=#1628 id=1628 data-nosnippet>1628</a>*/
-<a href=#1629 id=1629 data-nosnippet>1629</a></span><span class="attr">#[instrument(skip(pool, payload, suotar_client))]
+<a href=#1629 id=1629 data-nosnippet>1629</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#1630 id=1630 data-nosnippet>1630</a>#[utoipa::path(
 <a href=#1631 id=1631 data-nosnippet>1631</a>    post,
 <a href=#1632 id=1632 data-nosnippet>1632</a>    path = <span class="string">"/account-linking/manual-link"</span>,
@@ -2074,7 +2074,7 @@
 <a href=#2074 id=2074 data-nosnippet>2074</a>
 <a href=#2075 id=2075 data-nosnippet>2075</a>An `address` search covers every status, so a mail is found whatever became of it.
 <a href=#2076 id=2076 data-nosnippet>2076</a>*/
-<a href=#2077 id=2077 data-nosnippet>2077</a></span><span class="attr">#[instrument(skip(pool, query))]
+<a href=#2077 id=2077 data-nosnippet>2077</a></span><span class="attr">#[instrument(skip_all)]
 <a href=#2078 id=2078 data-nosnippet>2078</a>#[utoipa::path(
 <a href=#2079 id=2079 data-nosnippet>2079</a>    get,
 <a href=#2080 id=2080 data-nosnippet>2080</a>    path = <span class="string">"/account-linking/emails"</span>,

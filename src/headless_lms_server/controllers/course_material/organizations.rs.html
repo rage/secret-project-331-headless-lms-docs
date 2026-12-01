@@ -24,7 +24,7 @@
 <a href=#24 id=24 data-nosnippet>24</a>        (status = <span class="number">200</span>, description = <span class="string">"Organization"</span>, body = Organization)
 <a href=#25 id=25 data-nosnippet>25</a>    )
 <a href=#26 id=26 data-nosnippet>26</a>)]
-<a href=#27 id=27 data-nosnippet>27</a>#[instrument(skip(pool, file_store, app_conf))]
+<a href=#27 id=27 data-nosnippet>27</a>#[instrument(skip_all, fields(organization_id = <span class="question-mark">?</span>organization_id))]
 <a href=#28 id=28 data-nosnippet>28</a></span><span class="kw">async fn </span>get_organization(
 <a href=#29 id=29 data-nosnippet>29</a>    organization_id: web::Path&lt;Uuid&gt;,
 <a href=#30 id=30 data-nosnippet>30</a>    pool: web::Data&lt;PgPool&gt;,
