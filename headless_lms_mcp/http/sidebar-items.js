@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"constant":["MAX_REQUEST_BYTES"],"fn":["accepts_event_stream","configure","finished","handle","has_progress_token","into_actix","request_state_key","sse_event"],"mod":["auth"],"struct":["McpEndpoint"]};
+window.SIDEBAR_ITEMS = {"fn":["accepts_event_stream","configure","configure_upload_links","finished","handle","has_progress_token","into_actix","read_capped","request_state_key","sse_event","too_large","upload_refused","upload_with_link"],"mod":["auth"],"struct":["McpEndpoint"]};

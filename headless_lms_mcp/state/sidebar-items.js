@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"constant":["SCHEMA_CACHE_TTL"],"struct":["ExerciseServiceClients","McpState"],"type":["ServiceInfoFetcher"]};
+window.SIDEBAR_ITEMS = {"constant":["SCHEMA_CACHE_TTL"],"struct":["ExerciseServiceClients","McpState","PrivateSpecSchema"],"trait":["ExerciseRepositoryRules"],"type":["CachedSchema","ServiceInfoFetcher"]};

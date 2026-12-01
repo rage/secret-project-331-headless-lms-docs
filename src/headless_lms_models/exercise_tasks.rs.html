@@ -457,145 +457,190 @@
 <a href=#457 id=457 data-nosnippet>457</a>    <span class="prelude-val">Ok</span>(exercise_tasks)
 <a href=#458 id=458 data-nosnippet>458</a>}
 <a href=#459 id=459 data-nosnippet>459</a>
-<a href=#460 id=460 data-nosnippet>460</a><span class="kw">pub async fn </span>delete_exercise_tasks_by_slide_ids(
-<a href=#461 id=461 data-nosnippet>461</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
-<a href=#462 id=462 data-nosnippet>462</a>    exercise_slide_ids: <span class="kw-2">&amp;</span>[Uuid],
-<a href=#463 id=463 data-nosnippet>463</a>) -&gt; ModelResult&lt;Vec&lt;Uuid&gt;&gt; {
-<a href=#464 id=464 data-nosnippet>464</a>    <span class="kw">let </span>deleted_ids = <span class="macro">sqlx::query!</span>(
-<a href=#465 id=465 data-nosnippet>465</a>        <span class="string">"
-<a href=#466 id=466 data-nosnippet>466</a>UPDATE exercise_tasks
-<a href=#467 id=467 data-nosnippet>467</a>SET deleted_at = now()
-<a href=#468 id=468 data-nosnippet>468</a>WHERE exercise_slide_id = ANY($1)
-<a href=#469 id=469 data-nosnippet>469</a>AND deleted_at IS NULL
-<a href=#470 id=470 data-nosnippet>470</a>RETURNING id;
-<a href=#471 id=471 data-nosnippet>471</a>        "</span>,
-<a href=#472 id=472 data-nosnippet>472</a>        <span class="kw-2">&amp;</span>exercise_slide_ids,
-<a href=#473 id=473 data-nosnippet>473</a>    )
-<a href=#474 id=474 data-nosnippet>474</a>    .fetch_all(conn)
-<a href=#475 id=475 data-nosnippet>475</a>    .<span class="kw">await</span><span class="question-mark">?
-<a href=#476 id=476 data-nosnippet>476</a>    </span>.into_iter()
-<a href=#477 id=477 data-nosnippet>477</a>    .map(|x| x.id)
-<a href=#478 id=478 data-nosnippet>478</a>    .collect();
-<a href=#479 id=479 data-nosnippet>479</a>    <span class="prelude-val">Ok</span>(deleted_ids)
-<a href=#480 id=480 data-nosnippet>480</a>}
-<a href=#481 id=481 data-nosnippet>481</a>
-<a href=#482 id=482 data-nosnippet>482</a><span class="kw">pub async fn </span>get_exercise_task_model_solution_spec_by_id(
-<a href=#483 id=483 data-nosnippet>483</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
-<a href=#484 id=484 data-nosnippet>484</a>    exercise_task_id: Uuid,
-<a href=#485 id=485 data-nosnippet>485</a>) -&gt; ModelResult&lt;<span class="prelude-ty">Option</span>&lt;serde_json::Value&gt;&gt; {
-<a href=#486 id=486 data-nosnippet>486</a>    <span class="kw">let </span>exercise_task = <span class="macro">sqlx::query_as!</span>(
-<a href=#487 id=487 data-nosnippet>487</a>        ExerciseTask,
-<a href=#488 id=488 data-nosnippet>488</a>        <span class="string">"
-<a href=#489 id=489 data-nosnippet>489</a>SELECT *
-<a href=#490 id=490 data-nosnippet>490</a>FROM exercise_tasks et
-<a href=#491 id=491 data-nosnippet>491</a>WHERE et.id = $1;
-<a href=#492 id=492 data-nosnippet>492</a>    "</span>,
-<a href=#493 id=493 data-nosnippet>493</a>        exercise_task_id
-<a href=#494 id=494 data-nosnippet>494</a>    )
-<a href=#495 id=495 data-nosnippet>495</a>    .fetch_one(conn)
-<a href=#496 id=496 data-nosnippet>496</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#497 id=497 data-nosnippet>497</a>    <span class="prelude-val">Ok</span>(exercise_task.model_solution_spec)
-<a href=#498 id=498 data-nosnippet>498</a>}
-<a href=#499 id=499 data-nosnippet>499</a>
-<a href=#500 id=500 data-nosnippet>500</a><span class="kw">pub async fn </span>get_all_exercise_tas_by_exercise_slide_submission_id(
-<a href=#501 id=501 data-nosnippet>501</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
-<a href=#502 id=502 data-nosnippet>502</a>    exercise_slide_submission_id: Uuid,
-<a href=#503 id=503 data-nosnippet>503</a>) -&gt; ModelResult&lt;Vec&lt;ExerciseTaskGrading&gt;&gt; {
-<a href=#504 id=504 data-nosnippet>504</a>    <span class="kw">let </span>res = <span class="macro">sqlx::query_as!</span>(
-<a href=#505 id=505 data-nosnippet>505</a>        ExerciseTaskGrading,
-<a href=#506 id=506 data-nosnippet>506</a>        <span class="string">r#"
-<a href=#507 id=507 data-nosnippet>507</a>SELECT id,
-<a href=#508 id=508 data-nosnippet>508</a>created_at,
-<a href=#509 id=509 data-nosnippet>509</a>updated_at,
-<a href=#510 id=510 data-nosnippet>510</a>exercise_task_submission_id,
-<a href=#511 id=511 data-nosnippet>511</a>course_id,
-<a href=#512 id=512 data-nosnippet>512</a>exam_id,
-<a href=#513 id=513 data-nosnippet>513</a>exercise_id,
-<a href=#514 id=514 data-nosnippet>514</a>exercise_task_id,
-<a href=#515 id=515 data-nosnippet>515</a>grading_priority,
-<a href=#516 id=516 data-nosnippet>516</a>score_given,
-<a href=#517 id=517 data-nosnippet>517</a>grading_progress,
-<a href=#518 id=518 data-nosnippet>518</a>unscaled_score_given,
-<a href=#519 id=519 data-nosnippet>519</a>unscaled_score_maximum,
-<a href=#520 id=520 data-nosnippet>520</a>grading_started_at,
-<a href=#521 id=521 data-nosnippet>521</a>grading_completed_at,
-<a href=#522 id=522 data-nosnippet>522</a>feedback_json,
-<a href=#523 id=523 data-nosnippet>523</a>feedback_text,
-<a href=#524 id=524 data-nosnippet>524</a>deleted_at
-<a href=#525 id=525 data-nosnippet>525</a>FROM exercise_task_gradings
-<a href=#526 id=526 data-nosnippet>526</a>WHERE deleted_at IS NULL
-<a href=#527 id=527 data-nosnippet>527</a>  AND exercise_task_submission_id IN (
-<a href=#528 id=528 data-nosnippet>528</a>    SELECT id
-<a href=#529 id=529 data-nosnippet>529</a>    FROM exercise_task_submissions
-<a href=#530 id=530 data-nosnippet>530</a>    WHERE exercise_slide_submission_id = $1
-<a href=#531 id=531 data-nosnippet>531</a>  )
-<a href=#532 id=532 data-nosnippet>532</a>"#</span>,
-<a href=#533 id=533 data-nosnippet>533</a>        exercise_slide_submission_id
-<a href=#534 id=534 data-nosnippet>534</a>    )
-<a href=#535 id=535 data-nosnippet>535</a>    .fetch_all(<span class="kw-2">&amp;mut *</span>conn)
-<a href=#536 id=536 data-nosnippet>536</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#537 id=537 data-nosnippet>537</a>    <span class="prelude-val">Ok</span>(res)
-<a href=#538 id=538 data-nosnippet>538</a>}
-<a href=#539 id=539 data-nosnippet>539</a>
-<a href=#540 id=540 data-nosnippet>540</a><span class="kw">pub async fn </span>get_all_exercise_tasks_by_module_and_exercise_type(
-<a href=#541 id=541 data-nosnippet>541</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
-<a href=#542 id=542 data-nosnippet>542</a>    exercise_type: <span class="kw-2">&amp;</span>str,
-<a href=#543 id=543 data-nosnippet>543</a>    module_id: Uuid,
-<a href=#544 id=544 data-nosnippet>544</a>) -&gt; ModelResult&lt;Vec&lt;CustomViewExerciseTaskSpec&gt;&gt; {
-<a href=#545 id=545 data-nosnippet>545</a>    <span class="kw">let </span>res: Vec&lt;CustomViewExerciseTaskSpec&gt; = <span class="macro">sqlx::query_as!</span>(
-<a href=#546 id=546 data-nosnippet>546</a>        CustomViewExerciseTaskSpec,
-<a href=#547 id=547 data-nosnippet>547</a>        <span class="string">r#"
-<a href=#548 id=548 data-nosnippet>548</a>    SELECT distinct (et.id),
-<a href=#549 id=549 data-nosnippet>549</a>        et.public_spec,
-<a href=#550 id=550 data-nosnippet>550</a>        et.order_number
-<a href=#551 id=551 data-nosnippet>551</a>    FROM exercise_tasks et
-<a href=#552 id=552 data-nosnippet>552</a>    JOIN exercise_slides es ON es.id = et.exercise_slide_id
-<a href=#553 id=553 data-nosnippet>553</a>    JOIN exercises e ON es.exercise_id = e.id JOIN chapters c ON e.chapter_id = c.id
-<a href=#554 id=554 data-nosnippet>554</a>    WHERE et.exercise_type = $1 AND c.course_module_id = $2
-<a href=#555 id=555 data-nosnippet>555</a>      AND et.deleted_at IS NULL
-<a href=#556 id=556 data-nosnippet>556</a>      AND es.deleted_at IS NULL
-<a href=#557 id=557 data-nosnippet>557</a>      AND e.deleted_at IS NULL
-<a href=#558 id=558 data-nosnippet>558</a>      AND c.deleted_at IS NULL;
-<a href=#559 id=559 data-nosnippet>559</a>        "#</span>,
-<a href=#560 id=560 data-nosnippet>560</a>        exercise_type,
-<a href=#561 id=561 data-nosnippet>561</a>        module_id
-<a href=#562 id=562 data-nosnippet>562</a>    )
-<a href=#563 id=563 data-nosnippet>563</a>    .fetch_all(conn)
-<a href=#564 id=564 data-nosnippet>564</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#565 id=565 data-nosnippet>565</a>    <span class="prelude-val">Ok</span>(res)
-<a href=#566 id=566 data-nosnippet>566</a>}
-<a href=#567 id=567 data-nosnippet>567</a>
-<a href=#568 id=568 data-nosnippet>568</a><span class="kw">pub fn </span>stream_course_exercise_tasks(
-<a href=#569 id=569 data-nosnippet>569</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
-<a href=#570 id=570 data-nosnippet>570</a>    course_id: Uuid,
-<a href=#571 id=571 data-nosnippet>571</a>) -&gt; <span class="kw">impl </span>Stream&lt;Item = sqlx::Result&lt;ExerciseTaskSpec&gt;&gt; + <span class="lifetime">'_ </span>{
-<a href=#572 id=572 data-nosnippet>572</a>    <span class="macro">sqlx::query_as!</span>(
-<a href=#573 id=573 data-nosnippet>573</a>        ExerciseTaskSpec,
-<a href=#574 id=574 data-nosnippet>574</a>        <span class="string">r#"
-<a href=#575 id=575 data-nosnippet>575</a>        SELECT distinct (t.id),
-<a href=#576 id=576 data-nosnippet>576</a>        t.created_at,
-<a href=#577 id=577 data-nosnippet>577</a>        t.updated_at,
-<a href=#578 id=578 data-nosnippet>578</a>        t.exercise_type,
-<a href=#579 id=579 data-nosnippet>579</a>        t.private_spec,
-<a href=#580 id=580 data-nosnippet>580</a>        e.name as exercise_name,
-<a href=#581 id=581 data-nosnippet>581</a>        mod.id as course_module_id,
-<a href=#582 id=582 data-nosnippet>582</a>        mod.name as course_module_name
-<a href=#583 id=583 data-nosnippet>583</a>      FROM exercise_tasks t
-<a href=#584 id=584 data-nosnippet>584</a>      JOIN exercise_slides s
-<a href=#585 id=585 data-nosnippet>585</a>        ON s.id = t.exercise_slide_id
-<a href=#586 id=586 data-nosnippet>586</a>      JOIN exercises e
-<a href=#587 id=587 data-nosnippet>587</a>        ON s.exercise_id = e.id
-<a href=#588 id=588 data-nosnippet>588</a>      JOIN chapters ch ON e.chapter_id = ch.id
-<a href=#589 id=589 data-nosnippet>589</a>      JOIN course_modules mod ON mod.id = ch.course_module_id
-<a href=#590 id=590 data-nosnippet>590</a>        WHERE e.course_id = $1
-<a href=#591 id=591 data-nosnippet>591</a>        AND e.deleted_at IS NULL
-<a href=#592 id=592 data-nosnippet>592</a>        AND s.deleted_at IS NULL
-<a href=#593 id=593 data-nosnippet>593</a>        AND t.deleted_at IS NULL
-<a href=#594 id=594 data-nosnippet>594</a>        AND ch.deleted_at IS NULL
-<a href=#595 id=595 data-nosnippet>595</a>        AND mod.deleted_at IS NULL;
-<a href=#596 id=596 data-nosnippet>596</a>        "#</span>,
-<a href=#597 id=597 data-nosnippet>597</a>        course_id
-<a href=#598 id=598 data-nosnippet>598</a>    )
-<a href=#599 id=599 data-nosnippet>599</a>    .fetch(conn)
-<a href=#600 id=600 data-nosnippet>600</a>}
+<a href=#460 id=460 data-nosnippet>460</a><span class="doccomment">/// A live task with what risk compares of it.
+<a href=#461 id=461 data-nosnippet>461</a></span><span class="attr">#[derive(Debug, Clone)]
+<a href=#462 id=462 data-nosnippet>462</a></span><span class="kw">pub struct </span>ExerciseTaskLayoutRow {
+<a href=#463 id=463 data-nosnippet>463</a>    <span class="kw">pub </span>exercise_id: Uuid,
+<a href=#464 id=464 data-nosnippet>464</a>    <span class="kw">pub </span>exercise_slide_id: Uuid,
+<a href=#465 id=465 data-nosnippet>465</a>    <span class="kw">pub </span>id: Uuid,
+<a href=#466 id=466 data-nosnippet>466</a>    <span class="kw">pub </span>exercise_type: String,
+<a href=#467 id=467 data-nosnippet>467</a>    <span class="kw">pub </span>private_spec: <span class="prelude-ty">Option</span>&lt;serde_json::Value&gt;,
+<a href=#468 id=468 data-nosnippet>468</a>    <span class="kw">pub </span>repository_exercise_id: <span class="prelude-ty">Option</span>&lt;Uuid&gt;,
+<a href=#469 id=469 data-nosnippet>469</a>}
+<a href=#470 id=470 data-nosnippet>470</a>
+<a href=#471 id=471 data-nosnippet>471</a><span class="doccomment">/// The live tasks of the course's exercises, in slide and task order within each exercise.
+<a href=#472 id=472 data-nosnippet>472</a></span><span class="kw">pub async fn </span>get_layout_rows_by_course_id(
+<a href=#473 id=473 data-nosnippet>473</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
+<a href=#474 id=474 data-nosnippet>474</a>    course_id: Uuid,
+<a href=#475 id=475 data-nosnippet>475</a>) -&gt; ModelResult&lt;Vec&lt;ExerciseTaskLayoutRow&gt;&gt; {
+<a href=#476 id=476 data-nosnippet>476</a>    <span class="kw">let </span>tasks = <span class="macro">sqlx::query_as!</span>(
+<a href=#477 id=477 data-nosnippet>477</a>        ExerciseTaskLayoutRow,
+<a href=#478 id=478 data-nosnippet>478</a>        <span class="string">"
+<a href=#479 id=479 data-nosnippet>479</a>SELECT s.exercise_id,
+<a href=#480 id=480 data-nosnippet>480</a>  t.exercise_slide_id,
+<a href=#481 id=481 data-nosnippet>481</a>  t.id,
+<a href=#482 id=482 data-nosnippet>482</a>  t.exercise_type,
+<a href=#483 id=483 data-nosnippet>483</a>  t.private_spec,
+<a href=#484 id=484 data-nosnippet>484</a>  t.repository_exercise_id
+<a href=#485 id=485 data-nosnippet>485</a>FROM exercise_tasks t
+<a href=#486 id=486 data-nosnippet>486</a>  JOIN exercise_slides s ON s.id = t.exercise_slide_id
+<a href=#487 id=487 data-nosnippet>487</a>  JOIN exercises e ON e.id = s.exercise_id
+<a href=#488 id=488 data-nosnippet>488</a>WHERE e.course_id = $1
+<a href=#489 id=489 data-nosnippet>489</a>  AND e.deleted_at IS NULL
+<a href=#490 id=490 data-nosnippet>490</a>  AND s.deleted_at IS NULL
+<a href=#491 id=491 data-nosnippet>491</a>  AND t.deleted_at IS NULL
+<a href=#492 id=492 data-nosnippet>492</a>ORDER BY s.exercise_id,
+<a href=#493 id=493 data-nosnippet>493</a>  s.order_number,
+<a href=#494 id=494 data-nosnippet>494</a>  s.id,
+<a href=#495 id=495 data-nosnippet>495</a>  t.order_number,
+<a href=#496 id=496 data-nosnippet>496</a>  t.id
+<a href=#497 id=497 data-nosnippet>497</a>"</span>,
+<a href=#498 id=498 data-nosnippet>498</a>        course_id
+<a href=#499 id=499 data-nosnippet>499</a>    )
+<a href=#500 id=500 data-nosnippet>500</a>    .fetch_all(conn)
+<a href=#501 id=501 data-nosnippet>501</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#502 id=502 data-nosnippet>502</a>    <span class="prelude-val">Ok</span>(tasks)
+<a href=#503 id=503 data-nosnippet>503</a>}
+<a href=#504 id=504 data-nosnippet>504</a>
+<a href=#505 id=505 data-nosnippet>505</a><span class="kw">pub async fn </span>delete_exercise_tasks_by_slide_ids(
+<a href=#506 id=506 data-nosnippet>506</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
+<a href=#507 id=507 data-nosnippet>507</a>    exercise_slide_ids: <span class="kw-2">&amp;</span>[Uuid],
+<a href=#508 id=508 data-nosnippet>508</a>) -&gt; ModelResult&lt;Vec&lt;Uuid&gt;&gt; {
+<a href=#509 id=509 data-nosnippet>509</a>    <span class="kw">let </span>deleted_ids = <span class="macro">sqlx::query!</span>(
+<a href=#510 id=510 data-nosnippet>510</a>        <span class="string">"
+<a href=#511 id=511 data-nosnippet>511</a>UPDATE exercise_tasks
+<a href=#512 id=512 data-nosnippet>512</a>SET deleted_at = now()
+<a href=#513 id=513 data-nosnippet>513</a>WHERE exercise_slide_id = ANY($1)
+<a href=#514 id=514 data-nosnippet>514</a>AND deleted_at IS NULL
+<a href=#515 id=515 data-nosnippet>515</a>RETURNING id;
+<a href=#516 id=516 data-nosnippet>516</a>        "</span>,
+<a href=#517 id=517 data-nosnippet>517</a>        <span class="kw-2">&amp;</span>exercise_slide_ids,
+<a href=#518 id=518 data-nosnippet>518</a>    )
+<a href=#519 id=519 data-nosnippet>519</a>    .fetch_all(conn)
+<a href=#520 id=520 data-nosnippet>520</a>    .<span class="kw">await</span><span class="question-mark">?
+<a href=#521 id=521 data-nosnippet>521</a>    </span>.into_iter()
+<a href=#522 id=522 data-nosnippet>522</a>    .map(|x| x.id)
+<a href=#523 id=523 data-nosnippet>523</a>    .collect();
+<a href=#524 id=524 data-nosnippet>524</a>    <span class="prelude-val">Ok</span>(deleted_ids)
+<a href=#525 id=525 data-nosnippet>525</a>}
+<a href=#526 id=526 data-nosnippet>526</a>
+<a href=#527 id=527 data-nosnippet>527</a><span class="kw">pub async fn </span>get_exercise_task_model_solution_spec_by_id(
+<a href=#528 id=528 data-nosnippet>528</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
+<a href=#529 id=529 data-nosnippet>529</a>    exercise_task_id: Uuid,
+<a href=#530 id=530 data-nosnippet>530</a>) -&gt; ModelResult&lt;<span class="prelude-ty">Option</span>&lt;serde_json::Value&gt;&gt; {
+<a href=#531 id=531 data-nosnippet>531</a>    <span class="kw">let </span>exercise_task = <span class="macro">sqlx::query_as!</span>(
+<a href=#532 id=532 data-nosnippet>532</a>        ExerciseTask,
+<a href=#533 id=533 data-nosnippet>533</a>        <span class="string">"
+<a href=#534 id=534 data-nosnippet>534</a>SELECT *
+<a href=#535 id=535 data-nosnippet>535</a>FROM exercise_tasks et
+<a href=#536 id=536 data-nosnippet>536</a>WHERE et.id = $1;
+<a href=#537 id=537 data-nosnippet>537</a>    "</span>,
+<a href=#538 id=538 data-nosnippet>538</a>        exercise_task_id
+<a href=#539 id=539 data-nosnippet>539</a>    )
+<a href=#540 id=540 data-nosnippet>540</a>    .fetch_one(conn)
+<a href=#541 id=541 data-nosnippet>541</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#542 id=542 data-nosnippet>542</a>    <span class="prelude-val">Ok</span>(exercise_task.model_solution_spec)
+<a href=#543 id=543 data-nosnippet>543</a>}
+<a href=#544 id=544 data-nosnippet>544</a>
+<a href=#545 id=545 data-nosnippet>545</a><span class="kw">pub async fn </span>get_all_exercise_tas_by_exercise_slide_submission_id(
+<a href=#546 id=546 data-nosnippet>546</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
+<a href=#547 id=547 data-nosnippet>547</a>    exercise_slide_submission_id: Uuid,
+<a href=#548 id=548 data-nosnippet>548</a>) -&gt; ModelResult&lt;Vec&lt;ExerciseTaskGrading&gt;&gt; {
+<a href=#549 id=549 data-nosnippet>549</a>    <span class="kw">let </span>res = <span class="macro">sqlx::query_as!</span>(
+<a href=#550 id=550 data-nosnippet>550</a>        ExerciseTaskGrading,
+<a href=#551 id=551 data-nosnippet>551</a>        <span class="string">r#"
+<a href=#552 id=552 data-nosnippet>552</a>SELECT id,
+<a href=#553 id=553 data-nosnippet>553</a>created_at,
+<a href=#554 id=554 data-nosnippet>554</a>updated_at,
+<a href=#555 id=555 data-nosnippet>555</a>exercise_task_submission_id,
+<a href=#556 id=556 data-nosnippet>556</a>course_id,
+<a href=#557 id=557 data-nosnippet>557</a>exam_id,
+<a href=#558 id=558 data-nosnippet>558</a>exercise_id,
+<a href=#559 id=559 data-nosnippet>559</a>exercise_task_id,
+<a href=#560 id=560 data-nosnippet>560</a>grading_priority,
+<a href=#561 id=561 data-nosnippet>561</a>score_given,
+<a href=#562 id=562 data-nosnippet>562</a>grading_progress,
+<a href=#563 id=563 data-nosnippet>563</a>unscaled_score_given,
+<a href=#564 id=564 data-nosnippet>564</a>unscaled_score_maximum,
+<a href=#565 id=565 data-nosnippet>565</a>grading_started_at,
+<a href=#566 id=566 data-nosnippet>566</a>grading_completed_at,
+<a href=#567 id=567 data-nosnippet>567</a>feedback_json,
+<a href=#568 id=568 data-nosnippet>568</a>feedback_text,
+<a href=#569 id=569 data-nosnippet>569</a>deleted_at
+<a href=#570 id=570 data-nosnippet>570</a>FROM exercise_task_gradings
+<a href=#571 id=571 data-nosnippet>571</a>WHERE deleted_at IS NULL
+<a href=#572 id=572 data-nosnippet>572</a>  AND exercise_task_submission_id IN (
+<a href=#573 id=573 data-nosnippet>573</a>    SELECT id
+<a href=#574 id=574 data-nosnippet>574</a>    FROM exercise_task_submissions
+<a href=#575 id=575 data-nosnippet>575</a>    WHERE exercise_slide_submission_id = $1
+<a href=#576 id=576 data-nosnippet>576</a>  )
+<a href=#577 id=577 data-nosnippet>577</a>"#</span>,
+<a href=#578 id=578 data-nosnippet>578</a>        exercise_slide_submission_id
+<a href=#579 id=579 data-nosnippet>579</a>    )
+<a href=#580 id=580 data-nosnippet>580</a>    .fetch_all(<span class="kw-2">&amp;mut *</span>conn)
+<a href=#581 id=581 data-nosnippet>581</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#582 id=582 data-nosnippet>582</a>    <span class="prelude-val">Ok</span>(res)
+<a href=#583 id=583 data-nosnippet>583</a>}
+<a href=#584 id=584 data-nosnippet>584</a>
+<a href=#585 id=585 data-nosnippet>585</a><span class="kw">pub async fn </span>get_all_exercise_tasks_by_module_and_exercise_type(
+<a href=#586 id=586 data-nosnippet>586</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
+<a href=#587 id=587 data-nosnippet>587</a>    exercise_type: <span class="kw-2">&amp;</span>str,
+<a href=#588 id=588 data-nosnippet>588</a>    module_id: Uuid,
+<a href=#589 id=589 data-nosnippet>589</a>) -&gt; ModelResult&lt;Vec&lt;CustomViewExerciseTaskSpec&gt;&gt; {
+<a href=#590 id=590 data-nosnippet>590</a>    <span class="kw">let </span>res: Vec&lt;CustomViewExerciseTaskSpec&gt; = <span class="macro">sqlx::query_as!</span>(
+<a href=#591 id=591 data-nosnippet>591</a>        CustomViewExerciseTaskSpec,
+<a href=#592 id=592 data-nosnippet>592</a>        <span class="string">r#"
+<a href=#593 id=593 data-nosnippet>593</a>    SELECT distinct (et.id),
+<a href=#594 id=594 data-nosnippet>594</a>        et.public_spec,
+<a href=#595 id=595 data-nosnippet>595</a>        et.order_number
+<a href=#596 id=596 data-nosnippet>596</a>    FROM exercise_tasks et
+<a href=#597 id=597 data-nosnippet>597</a>    JOIN exercise_slides es ON es.id = et.exercise_slide_id
+<a href=#598 id=598 data-nosnippet>598</a>    JOIN exercises e ON es.exercise_id = e.id JOIN chapters c ON e.chapter_id = c.id
+<a href=#599 id=599 data-nosnippet>599</a>    WHERE et.exercise_type = $1 AND c.course_module_id = $2
+<a href=#600 id=600 data-nosnippet>600</a>      AND et.deleted_at IS NULL
+<a href=#601 id=601 data-nosnippet>601</a>      AND es.deleted_at IS NULL
+<a href=#602 id=602 data-nosnippet>602</a>      AND e.deleted_at IS NULL
+<a href=#603 id=603 data-nosnippet>603</a>      AND c.deleted_at IS NULL;
+<a href=#604 id=604 data-nosnippet>604</a>        "#</span>,
+<a href=#605 id=605 data-nosnippet>605</a>        exercise_type,
+<a href=#606 id=606 data-nosnippet>606</a>        module_id
+<a href=#607 id=607 data-nosnippet>607</a>    )
+<a href=#608 id=608 data-nosnippet>608</a>    .fetch_all(conn)
+<a href=#609 id=609 data-nosnippet>609</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#610 id=610 data-nosnippet>610</a>    <span class="prelude-val">Ok</span>(res)
+<a href=#611 id=611 data-nosnippet>611</a>}
+<a href=#612 id=612 data-nosnippet>612</a>
+<a href=#613 id=613 data-nosnippet>613</a><span class="kw">pub fn </span>stream_course_exercise_tasks(
+<a href=#614 id=614 data-nosnippet>614</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
+<a href=#615 id=615 data-nosnippet>615</a>    course_id: Uuid,
+<a href=#616 id=616 data-nosnippet>616</a>) -&gt; <span class="kw">impl </span>Stream&lt;Item = sqlx::Result&lt;ExerciseTaskSpec&gt;&gt; + <span class="lifetime">'_ </span>{
+<a href=#617 id=617 data-nosnippet>617</a>    <span class="macro">sqlx::query_as!</span>(
+<a href=#618 id=618 data-nosnippet>618</a>        ExerciseTaskSpec,
+<a href=#619 id=619 data-nosnippet>619</a>        <span class="string">r#"
+<a href=#620 id=620 data-nosnippet>620</a>        SELECT distinct (t.id),
+<a href=#621 id=621 data-nosnippet>621</a>        t.created_at,
+<a href=#622 id=622 data-nosnippet>622</a>        t.updated_at,
+<a href=#623 id=623 data-nosnippet>623</a>        t.exercise_type,
+<a href=#624 id=624 data-nosnippet>624</a>        t.private_spec,
+<a href=#625 id=625 data-nosnippet>625</a>        e.name as exercise_name,
+<a href=#626 id=626 data-nosnippet>626</a>        mod.id as course_module_id,
+<a href=#627 id=627 data-nosnippet>627</a>        mod.name as course_module_name
+<a href=#628 id=628 data-nosnippet>628</a>      FROM exercise_tasks t
+<a href=#629 id=629 data-nosnippet>629</a>      JOIN exercise_slides s
+<a href=#630 id=630 data-nosnippet>630</a>        ON s.id = t.exercise_slide_id
+<a href=#631 id=631 data-nosnippet>631</a>      JOIN exercises e
+<a href=#632 id=632 data-nosnippet>632</a>        ON s.exercise_id = e.id
+<a href=#633 id=633 data-nosnippet>633</a>      JOIN chapters ch ON e.chapter_id = ch.id
+<a href=#634 id=634 data-nosnippet>634</a>      JOIN course_modules mod ON mod.id = ch.course_module_id
+<a href=#635 id=635 data-nosnippet>635</a>        WHERE e.course_id = $1
+<a href=#636 id=636 data-nosnippet>636</a>        AND e.deleted_at IS NULL
+<a href=#637 id=637 data-nosnippet>637</a>        AND s.deleted_at IS NULL
+<a href=#638 id=638 data-nosnippet>638</a>        AND t.deleted_at IS NULL
+<a href=#639 id=639 data-nosnippet>639</a>        AND ch.deleted_at IS NULL
+<a href=#640 id=640 data-nosnippet>640</a>        AND mod.deleted_at IS NULL;
+<a href=#641 id=641 data-nosnippet>641</a>        "#</span>,
+<a href=#642 id=642 data-nosnippet>642</a>        course_id
+<a href=#643 id=643 data-nosnippet>643</a>    )
+<a href=#644 id=644 data-nosnippet>644</a>    .fetch(conn)
+<a href=#645 id=645 data-nosnippet>645</a>}
 </code></pre></div></section></main></body></html>

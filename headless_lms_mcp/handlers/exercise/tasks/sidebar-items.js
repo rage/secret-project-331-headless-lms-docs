@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["BROWSER_PLUGIN"],"fn":["course_repository_exercise","op_error","rebuilt_repository_spec","repository_service_slug","repository_spec","schema_errors","set_task_spec","spec_repository_exercise_id"],"struct":["PatchExerciseTasks","TaskEdit","TaskSummary","TasksSummary"]};

@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["block_validator","build_mcp_endpoint","unconfigured"]};
+window.SIDEBAR_ITEMS = {"fn":["block_validator","build_mcp_endpoint","unconfigured"],"struct":["ServerRepositoryRules"]};

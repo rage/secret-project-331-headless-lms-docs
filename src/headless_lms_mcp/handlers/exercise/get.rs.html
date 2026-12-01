@@ -205,31 +205,34 @@
 <a href=#205 id=205 data-nosnippet>205</a>            <span class="string">"name"</span>: exercise.name,
 <a href=#206 id=206 data-nosnippet>206</a>            <span class="string">"page"</span>: page_id,
 <a href=#207 id=207 data-nosnippet>207</a>            <span class="string">"deadline"</span>: ExerciseDeadline::of(<span class="kw-2">&amp;</span>view.staged, exercise_id),
-<a href=#208 id=208 data-nosnippet>208</a>            <span class="string">"tasks"</span>: exercise.tasks.iter().map(|task| <span class="macro">json!</span>({
-<a href=#209 id=209 data-nosnippet>209</a>                <span class="string">"id"</span>: task.id,
-<a href=#210 id=210 data-nosnippet>210</a>                <span class="string">"exercise_type"</span>: task.exercise_type,
-<a href=#211 id=211 data-nosnippet>211</a>                <span class="string">"path"</span>: <span class="macro">format!</span>(<span class="string">"/tasks/{}"</span>, task.id),
-<a href=#212 id=212 data-nosnippet>212</a>                <span class="string">"specs_path"</span>: <span class="macro">format!</span>(<span class="string">"/tasks/{}/specs"</span>, task.id),
-<a href=#213 id=213 data-nosnippet>213</a>            })).collect::&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;(),
-<a href=#214 id=214 data-nosnippet>214</a>            <span class="string">"reviews"</span>: {
-<a href=#215 id=215 data-nosnippet>215</a>                <span class="string">"needs_peer_review"</span>: exercise.needs_peer_review,
-<a href=#216 id=216 data-nosnippet>216</a>                <span class="string">"needs_self_review"</span>: exercise.needs_self_review,
-<a href=#217 id=217 data-nosnippet>217</a>                <span class="string">"config"</span>: exercise.review_config.kind().map_or(<span class="macro">json!</span>(<span class="string">"unset"</span>), |kind| <span class="macro">json!</span>(kind)),
-<a href=#218 id=218 data-nosnippet>218</a>                <span class="string">"course_default_settings"</span>: (exercise.review_config == ExerciseReviewConfig::CourseDefault)
-<a href=#219 id=219 data-nosnippet>219</a>                    .then_some(<span class="string">"get_course_settings shows them as default_peer_review"</span>),
-<a href=#220 id=220 data-nosnippet>220</a>                <span class="string">"path"</span>: review_path,
-<a href=#221 id=221 data-nosnippet>221</a>            },
-<a href=#222 id=222 data-nosnippet>222</a>            <span class="string">"read_only"</span>: full_exercise.map(|e| read_only_settings(e, own_config, question_count)),
-<a href=#223 id=223 data-nosnippet>223</a>            <span class="string">"has_staged_changes"</span>: view.staged_row(headless_lms_models::library::entity_snapshots::EntityKey::new(headless_lms_models::library::entity_snapshots::ContentEntityType::Page, page_id)).is_some(),
-<a href=#224 id=224 data-nosnippet>224</a>        });
-<a href=#225 id=225 data-nosnippet>225</a>        <span class="kw">if </span>has_submissions {
-<a href=#226 id=226 data-nosnippet>226</a>            summary[<span class="string">"has_submissions"</span>] = <span class="macro">json!</span>(<span class="bool-val">true</span>);
-<a href=#227 id=227 data-nosnippet>227</a>        }
-<a href=#228 id=228 data-nosnippet>228</a>        <span class="prelude-val">Ok</span>(ToolResult::success(<span class="macro">json!</span>({
-<a href=#229 id=229 data-nosnippet>229</a>            <span class="string">"exercise"</span>: summary,
-<a href=#230 id=230 data-nosnippet>230</a>            <span class="string">"reads"</span>: reads,
-<a href=#231 id=231 data-nosnippet>231</a>        }))
-<a href=#232 id=232 data-nosnippet>232</a>        .into())
-<a href=#233 id=233 data-nosnippet>233</a>    }
-<a href=#234 id=234 data-nosnippet>234</a>}
+<a href=#208 id=208 data-nosnippet>208</a>            <span class="string">"slides"</span>: exercise.slides,
+<a href=#209 id=209 data-nosnippet>209</a>            <span class="string">"tasks"</span>: exercise.tasks.iter().map(|task| <span class="macro">json!</span>({
+<a href=#210 id=210 data-nosnippet>210</a>                <span class="string">"id"</span>: task.id,
+<a href=#211 id=211 data-nosnippet>211</a>                <span class="string">"slide"</span>: task.slide_id,
+<a href=#212 id=212 data-nosnippet>212</a>                <span class="string">"exercise_type"</span>: task.exercise_type,
+<a href=#213 id=213 data-nosnippet>213</a>                <span class="string">"repository_exercise_id"</span>: task.repository_exercise_id,
+<a href=#214 id=214 data-nosnippet>214</a>                <span class="string">"path"</span>: <span class="macro">format!</span>(<span class="string">"/tasks/{}"</span>, task.id),
+<a href=#215 id=215 data-nosnippet>215</a>                <span class="string">"specs_path"</span>: <span class="macro">format!</span>(<span class="string">"/tasks/{}/specs"</span>, task.id),
+<a href=#216 id=216 data-nosnippet>216</a>            })).collect::&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;(),
+<a href=#217 id=217 data-nosnippet>217</a>            <span class="string">"reviews"</span>: {
+<a href=#218 id=218 data-nosnippet>218</a>                <span class="string">"needs_peer_review"</span>: exercise.needs_peer_review,
+<a href=#219 id=219 data-nosnippet>219</a>                <span class="string">"needs_self_review"</span>: exercise.needs_self_review,
+<a href=#220 id=220 data-nosnippet>220</a>                <span class="string">"config"</span>: exercise.review_config.kind().map_or(<span class="macro">json!</span>(<span class="string">"unset"</span>), |kind| <span class="macro">json!</span>(kind)),
+<a href=#221 id=221 data-nosnippet>221</a>                <span class="string">"course_default_settings"</span>: (exercise.review_config == ExerciseReviewConfig::CourseDefault)
+<a href=#222 id=222 data-nosnippet>222</a>                    .then_some(<span class="string">"get_course_settings shows them as default_peer_review"</span>),
+<a href=#223 id=223 data-nosnippet>223</a>                <span class="string">"path"</span>: review_path,
+<a href=#224 id=224 data-nosnippet>224</a>            },
+<a href=#225 id=225 data-nosnippet>225</a>            <span class="string">"read_only"</span>: full_exercise.map(|e| read_only_settings(e, own_config, question_count)),
+<a href=#226 id=226 data-nosnippet>226</a>            <span class="string">"has_staged_changes"</span>: view.staged_row(headless_lms_models::library::entity_snapshots::EntityKey::new(headless_lms_models::library::entity_snapshots::ContentEntityType::Page, page_id)).is_some(),
+<a href=#227 id=227 data-nosnippet>227</a>        });
+<a href=#228 id=228 data-nosnippet>228</a>        <span class="kw">if </span>has_submissions {
+<a href=#229 id=229 data-nosnippet>229</a>            summary[<span class="string">"has_submissions"</span>] = <span class="macro">json!</span>(<span class="bool-val">true</span>);
+<a href=#230 id=230 data-nosnippet>230</a>        }
+<a href=#231 id=231 data-nosnippet>231</a>        <span class="prelude-val">Ok</span>(ToolResult::success(<span class="macro">json!</span>({
+<a href=#232 id=232 data-nosnippet>232</a>            <span class="string">"exercise"</span>: summary,
+<a href=#233 id=233 data-nosnippet>233</a>            <span class="string">"reads"</span>: reads,
+<a href=#234 id=234 data-nosnippet>234</a>        }))
+<a href=#235 id=235 data-nosnippet>235</a>        .into())
+<a href=#236 id=236 data-nosnippet>236</a>    }
+<a href=#237 id=237 data-nosnippet>237</a>}
 </code></pre></div></section></main></body></html>

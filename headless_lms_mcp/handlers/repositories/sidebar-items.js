@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["IMMEDIATE","SYNC_QUEUED"],"fn":["non_blank","plugin","repository_of_course","repository_summary"],"struct":["GetExerciseRepositories","ManageExerciseRepository"]};

@@ -366,194 +366,229 @@
 <a href=#366 id=366 data-nosnippet>366</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;Value, RpcError&gt; {
 <a href=#367 id=367 data-nosnippet>367</a>        <span class="kw">let </span>name = tool.definition.name;
 <a href=#368 id=368 data-nosnippet>368</a>        <span class="kw">if </span>!principal.has_scope(tool.definition.scope) {
-<a href=#369 id=369 data-nosnippet>369</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="self">self</span>.insufficient_scope(principal, tool.definition.scope));
-<a href=#370 id=370 data-nosnippet>370</a>        }
-<a href=#371 id=371 data-nosnippet>371</a>        <span class="kw">let </span><span class="kw-2">mut </span>arguments = <span class="kw">match </span>params.remove(<span class="string">"arguments"</span>) {
-<a href=#372 id=372 data-nosnippet>372</a>            <span class="prelude-val">None </span>| <span class="prelude-val">Some</span>(Value::Null) =&gt; Map::new(),
-<a href=#373 id=373 data-nosnippet>373</a>            <span class="prelude-val">Some</span>(Value::Object(arguments)) =&gt; arguments,
-<a href=#374 id=374 data-nosnippet>374</a>            <span class="prelude-val">Some</span>(<span class="kw">_</span>) =&gt; {
-<a href=#375 id=375 data-nosnippet>375</a>                <span class="kw">return </span><span class="prelude-val">Err</span>(RpcError::tool_call(
-<a href=#376 id=376 data-nosnippet>376</a>                    ErrorCode::INVALID_PARAMS,
-<a href=#377 id=377 data-nosnippet>377</a>                    <span class="string">"arguments must be an object"</span>,
-<a href=#378 id=378 data-nosnippet>378</a>                ));
-<a href=#379 id=379 data-nosnippet>379</a>            }
-<a href=#380 id=380 data-nosnippet>380</a>        };
-<a href=#381 id=381 data-nosnippet>381</a>        <span class="kw">let </span>skill_version = arguments.remove(<span class="string">"skill_version"</span>);
-<a href=#382 id=382 data-nosnippet>382</a>        <span class="kw">let </span>skill_version = skill_version.as_ref().and_then(Value::as_str);
-<a href=#383 id=383 data-nosnippet>383</a>        <span class="kw">if </span>skill_version.is_none() &amp;&amp; tool.definition.requires_skill {
-<a href=#384 id=384 data-nosnippet>384</a>            <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="self">self</span>.tool_result(ToolError::from(hints::skill_missing()).into_result()));
-<a href=#385 id=385 data-nosnippet>385</a>        }
-<a href=#386 id=386 data-nosnippet>386</a>        <span class="kw">let </span>skill_hint = <span class="kw">match </span>hints::skill_version(skill_version) {
-<a href=#387 id=387 data-nosnippet>387</a>            <span class="prelude-val">Ok</span>(hint) =&gt; hint,
-<a href=#388 id=388 data-nosnippet>388</a>            <span class="prelude-val">Err</span>(outdated) =&gt; {
-<a href=#389 id=389 data-nosnippet>389</a>                <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="self">self</span>.tool_result(ToolError::from(outdated).into_result()));
-<a href=#390 id=390 data-nosnippet>390</a>            }
-<a href=#391 id=391 data-nosnippet>391</a>        };
-<a href=#392 id=392 data-nosnippet>392</a>        <span class="kw">let </span>binding = confirmation_binding(principal, name, <span class="kw-2">&amp;</span>arguments)<span class="question-mark">?</span>;
-<a href=#393 id=393 data-nosnippet>393</a>        <span class="kw">let </span>retry = <span class="kw">match </span>params.remove(<span class="string">"requestState"</span>) {
-<a href=#394 id=394 data-nosnippet>394</a>            <span class="prelude-val">Some</span>(Value::String(sealed)) =&gt; <span class="prelude-val">Some</span>(<span class="self">self</span>.open_request_state(
-<a href=#395 id=395 data-nosnippet>395</a>                <span class="kw-2">&amp;</span>sealed,
-<a href=#396 id=396 data-nosnippet>396</a>                binding.as_bytes(),
-<a href=#397 id=397 data-nosnippet>397</a>                params.remove(<span class="string">"inputResponses"</span>),
-<a href=#398 id=398 data-nosnippet>398</a>            )<span class="question-mark">?</span>),
-<a href=#399 id=399 data-nosnippet>399</a>            <span class="kw">_ </span>=&gt; <span class="prelude-val">None</span>,
-<a href=#400 id=400 data-nosnippet>400</a>        };
-<a href=#401 id=401 data-nosnippet>401</a>        <span class="kw">let </span>sealing_binding = tool
-<a href=#402 id=402 data-nosnippet>402</a>            .handler
-<a href=#403 id=403 data-nosnippet>403</a>            .asks_for_confirmation()
-<a href=#404 id=404 data-nosnippet>404</a>            .then_some(binding.as_str());
-<a href=#405 id=405 data-nosnippet>405</a>        <span class="kw">let </span>ctx = RequestContext {
-<a href=#406 id=406 data-nosnippet>406</a>            principal: principal.clone(),
-<a href=#407 id=407 data-nosnippet>407</a>            client,
-<a href=#408 id=408 data-nosnippet>408</a>            tool_name: name,
-<a href=#409 id=409 data-nosnippet>409</a>            retry,
-<a href=#410 id=410 data-nosnippet>410</a>            progress,
-<a href=#411 id=411 data-nosnippet>411</a>        };
-<a href=#412 id=412 data-nosnippet>412</a>        <span class="kw">match </span>tool.handler.call_with_json(state, <span class="kw-2">&amp;</span>ctx, arguments).<span class="kw">await </span>{
-<a href=#413 id=413 data-nosnippet>413</a>            <span class="prelude-val">Ok</span>(ToolOutcome::Complete(result)) =&gt; {
-<a href=#414 id=414 data-nosnippet>414</a>                <span class="prelude-val">Ok</span>(<span class="self">self</span>.tool_result(result.with_hints(skill_hint)))
-<a href=#415 id=415 data-nosnippet>415</a>            }
-<a href=#416 id=416 data-nosnippet>416</a>            <span class="prelude-val">Ok</span>(ToolOutcome::NeedsConfirmation(request)) =&gt; {
-<a href=#417 id=417 data-nosnippet>417</a>                <span class="prelude-val">Ok</span>(<span class="self">self</span>.confirmation(<span class="kw-2">&amp;</span>ctx, request, sealing_binding, skill_hint))
-<a href=#418 id=418 data-nosnippet>418</a>            }
-<a href=#419 id=419 data-nosnippet>419</a>            <span class="prelude-val">Err</span>(ToolError::InsufficientScope { required }) =&gt; {
-<a href=#420 id=420 data-nosnippet>420</a>                <span class="prelude-val">Err</span>(<span class="self">self</span>.insufficient_scope(principal, required))
-<a href=#421 id=421 data-nosnippet>421</a>            }
-<a href=#422 id=422 data-nosnippet>422</a>            <span class="prelude-val">Err</span>(ToolError::Internal(message)) =&gt; {
-<a href=#423 id=423 data-nosnippet>423</a>                <span class="macro">tracing::error!</span>(tool = %ctx.tool_name, %message, <span class="string">"MCP tool failed"</span>);
-<a href=#424 id=424 data-nosnippet>424</a>                <span class="prelude-val">Err</span>(RpcError::internal())
-<a href=#425 id=425 data-nosnippet>425</a>            }
-<a href=#426 id=426 data-nosnippet>426</a>            <span class="prelude-val">Err</span>(error) =&gt; <span class="prelude-val">Ok</span>(<span class="self">self</span>.tool_result(error.into_result().with_hints(skill_hint))),
-<a href=#427 id=427 data-nosnippet>427</a>        }
-<a href=#428 id=428 data-nosnippet>428</a>    }
-<a href=#429 id=429 data-nosnippet>429</a>
-<a href=#430 id=430 data-nosnippet>430</a>    <span class="doccomment">/// The 403 for a missing scope. Its challenge asks for the scopes the token has as well, since
-<a href=#431 id=431 data-nosnippet>431</a>    /// a client stepping up requests exactly the challenged scopes and would lose the others.
-<a href=#432 id=432 data-nosnippet>432</a>    </span><span class="kw">fn </span>insufficient_scope(<span class="kw-2">&amp;</span><span class="self">self</span>, principal: <span class="kw-2">&amp;</span>McpPrincipal, required: McpScope) -&gt; RpcError {
-<a href=#433 id=433 data-nosnippet>433</a>        <span class="kw">let </span>scope = required.as_str();
-<a href=#434 id=434 data-nosnippet>434</a>        <span class="kw">let </span><span class="kw-2">mut </span>error = RpcError::unauthorized(<span class="macro">format!</span>(
-<a href=#435 id=435 data-nosnippet>435</a>            <span class="string">"This needs the {scope} scope, which the agent's sign-in doesn't include"
-<a href=#436 id=436 data-nosnippet>436</a>        </span>))
-<a href=#437 id=437 data-nosnippet>437</a>        .with_data(<span class="macro">json!</span>({<span class="string">"required_scope"</span>: scope}));
-<a href=#438 id=438 data-nosnippet>438</a>        <span class="kw">let </span>challenged: Vec&lt;<span class="kw-2">&amp;</span>str&gt; = McpScope::ALL
-<a href=#439 id=439 data-nosnippet>439</a>            .into_iter()
-<a href=#440 id=440 data-nosnippet>440</a>            .filter(|s| <span class="kw-2">*</span>s == required || principal.has_scope(<span class="kw-2">*</span>s))
-<a href=#441 id=441 data-nosnippet>441</a>            .map(McpScope::as_str)
-<a href=#442 id=442 data-nosnippet>442</a>            .collect();
-<a href=#443 id=443 data-nosnippet>443</a>        error.headers.push((
-<a href=#444 id=444 data-nosnippet>444</a>            <span class="string">"WWW-Authenticate"</span>.into(),
-<a href=#445 id=445 data-nosnippet>445</a>            www_authenticate_challenge(
-<a href=#446 id=446 data-nosnippet>446</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.config.resource_metadata_url,
-<a href=#447 id=447 data-nosnippet>447</a>                <span class="kw-2">&amp;</span>challenged.join(<span class="string">" "</span>),
-<a href=#448 id=448 data-nosnippet>448</a>                <span class="prelude-val">Some</span>((
-<a href=#449 id=449 data-nosnippet>449</a>                    <span class="string">"insufficient_scope"</span>,
-<a href=#450 id=450 data-nosnippet>450</a>                    <span class="string">"the token lacks a scope this tool needs"</span>,
-<a href=#451 id=451 data-nosnippet>451</a>                )),
-<a href=#452 id=452 data-nosnippet>452</a>            ),
-<a href=#453 id=453 data-nosnippet>453</a>        ));
-<a href=#454 id=454 data-nosnippet>454</a>        error
-<a href=#455 id=455 data-nosnippet>455</a>    }
-<a href=#456 id=456 data-nosnippet>456</a>
-<a href=#457 id=457 data-nosnippet>457</a>    <span class="kw">fn </span>tool_result(<span class="kw-2">&amp;</span><span class="self">self</span>, result: ToolResult) -&gt; Value {
-<a href=#458 id=458 data-nosnippet>458</a>        <span class="kw">let </span>structured = result.structured_content();
-<a href=#459 id=459 data-nosnippet>459</a>        <span class="kw">let </span>content = <span class="macro">vec!</span>[ContentBlock::text(structured.to_string())];
-<a href=#460 id=460 data-nosnippet>460</a>        <span class="kw">let </span><span class="kw-2">mut </span>call_result = <span class="kw">if </span>result.is_error {
-<a href=#461 id=461 data-nosnippet>461</a>            CallToolResult::error(content)
-<a href=#462 id=462 data-nosnippet>462</a>        } <span class="kw">else </span>{
-<a href=#463 id=463 data-nosnippet>463</a>            CallToolResult::success(content)
-<a href=#464 id=464 data-nosnippet>464</a>        };
-<a href=#465 id=465 data-nosnippet>465</a>        call_result.structured_content = <span class="prelude-val">Some</span>(structured);
-<a href=#466 id=466 data-nosnippet>466</a>        call_result.meta = <span class="prelude-val">Some</span>(<span class="self">self</span>.server_info_meta());
-<a href=#467 id=467 data-nosnippet>467</a>        to_json(<span class="kw-2">&amp;</span>call_result)
-<a href=#468 id=468 data-nosnippet>468</a>    }
-<a href=#469 id=469 data-nosnippet>469</a>
-<a href=#470 id=470 data-nosnippet>470</a>    <span class="doccomment">/// `binding` is `None` when the handler doesn't declare that it asks for confirmation; the
-<a href=#471 id=471 data-nosnippet>471</a>    /// text fallback is then the only safe answer.
-<a href=#472 id=472 data-nosnippet>472</a>    </span><span class="kw">fn </span>confirmation(
-<a href=#473 id=473 data-nosnippet>473</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
-<a href=#474 id=474 data-nosnippet>474</a>        ctx: <span class="kw-2">&amp;</span>RequestContext,
-<a href=#475 id=475 data-nosnippet>475</a>        request: ConfirmationRequest,
-<a href=#476 id=476 data-nosnippet>476</a>        binding: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>str&gt;,
-<a href=#477 id=477 data-nosnippet>477</a>        skill_hint: <span class="prelude-ty">Option</span>&lt;hints::Hint&gt;,
-<a href=#478 id=478 data-nosnippet>478</a>    ) -&gt; Value {
-<a href=#479 id=479 data-nosnippet>479</a>        <span class="kw">let </span>is_usable =
-<a href=#480 id=480 data-nosnippet>480</a>            ctx.client.supports_url_elicitation() &amp;&amp; ctx.client.can_use_input_required();
-<a href=#481 id=481 data-nosnippet>481</a>        <span class="kw">let </span>(<span class="bool-val">true</span>, <span class="prelude-val">Some</span>(binding)) = (is_usable, binding) <span class="kw">else </span>{
-<a href=#482 id=482 data-nosnippet>482</a>            <span class="kw">return </span><span class="self">self</span>.tool_result(request.fallback.with_hints(skill_hint));
-<a href=#483 id=483 data-nosnippet>483</a>        };
-<a href=#484 id=484 data-nosnippet>484</a>        <span class="kw">let </span>options = SealOptions::new()
-<a href=#485 id=485 data-nosnippet>485</a>            .associated_data(binding.as_bytes())
-<a href=#486 id=486 data-nosnippet>486</a>            .ttl(CONFIRMATION_TTL);
-<a href=#487 id=487 data-nosnippet>487</a>        <span class="comment">// The confirmation is bound through the associated data; the state itself carries nothing.
-<a href=#488 id=488 data-nosnippet>488</a>        </span><span class="kw">let </span>sealed = <span class="self">self</span>.config.request_state_codec.seal_with(<span class="kw-2">&amp;</span>[], <span class="kw-2">&amp;</span>options);
-<a href=#489 id=489 data-nosnippet>489</a>        <span class="kw">let </span>elicitation = ElicitRequest::new(ElicitRequestParams::UrlElicitationParams {
-<a href=#490 id=490 data-nosnippet>490</a>            meta: <span class="prelude-val">None</span>,
-<a href=#491 id=491 data-nosnippet>491</a>            message: request.message,
-<a href=#492 id=492 data-nosnippet>492</a>            url: request.url,
-<a href=#493 id=493 data-nosnippet>493</a>            elicitation_id: request.elicitation_id,
-<a href=#494 id=494 data-nosnippet>494</a>        });
-<a href=#495 id=495 data-nosnippet>495</a>        <span class="kw">let </span>input_requests = InputRequests::from([(
-<a href=#496 id=496 data-nosnippet>496</a>            CONFIRMATION_KEY.to_string(),
-<a href=#497 id=497 data-nosnippet>497</a>            InputRequest::Elicitation(elicitation),
-<a href=#498 id=498 data-nosnippet>498</a>        )]);
-<a href=#499 id=499 data-nosnippet>499</a>        to_json(
-<a href=#500 id=500 data-nosnippet>500</a>            <span class="kw-2">&amp;</span>InputRequiredResult::new(<span class="prelude-val">Some</span>(input_requests), <span class="prelude-val">Some</span>(sealed))
-<a href=#501 id=501 data-nosnippet>501</a>                .with_meta(<span class="self">self</span>.server_info_meta()),
-<a href=#502 id=502 data-nosnippet>502</a>        )
+<a href=#369 id=369 data-nosnippet>369</a>            <span class="macro">tracing::info!</span>(
+<a href=#370 id=370 data-nosnippet>370</a>                tool = name,
+<a href=#371 id=371 data-nosnippet>371</a>                code = <span class="string">"insufficient_scope"</span>,
+<a href=#372 id=372 data-nosnippet>372</a>                <span class="string">"MCP tool call failed"
+<a href=#373 id=373 data-nosnippet>373</a>            </span>);
+<a href=#374 id=374 data-nosnippet>374</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="self">self</span>.insufficient_scope(principal, tool.definition.scope));
+<a href=#375 id=375 data-nosnippet>375</a>        }
+<a href=#376 id=376 data-nosnippet>376</a>        <span class="kw">if </span>tool.definition.is_admin_only &amp;&amp; !principal.is_global_admin {
+<a href=#377 id=377 data-nosnippet>377</a>            <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="self">self</span>.failed(
+<a href=#378 id=378 data-nosnippet>378</a>                name,
+<a href=#379 id=379 data-nosnippet>379</a>                ToolError::Forbidden {
+<a href=#380 id=380 data-nosnippet>380</a>                    message: <span class="macro">format!</span>(<span class="string">"{name} is only for global admins"</span>),
+<a href=#381 id=381 data-nosnippet>381</a>                }
+<a href=#382 id=382 data-nosnippet>382</a>                .into_result(),
+<a href=#383 id=383 data-nosnippet>383</a>            ));
+<a href=#384 id=384 data-nosnippet>384</a>        }
+<a href=#385 id=385 data-nosnippet>385</a>        <span class="kw">let </span><span class="kw-2">mut </span>arguments = <span class="kw">match </span>params.remove(<span class="string">"arguments"</span>) {
+<a href=#386 id=386 data-nosnippet>386</a>            <span class="prelude-val">None </span>| <span class="prelude-val">Some</span>(Value::Null) =&gt; Map::new(),
+<a href=#387 id=387 data-nosnippet>387</a>            <span class="prelude-val">Some</span>(Value::Object(arguments)) =&gt; arguments,
+<a href=#388 id=388 data-nosnippet>388</a>            <span class="prelude-val">Some</span>(<span class="kw">_</span>) =&gt; {
+<a href=#389 id=389 data-nosnippet>389</a>                <span class="kw">return </span><span class="prelude-val">Err</span>(RpcError::tool_call(
+<a href=#390 id=390 data-nosnippet>390</a>                    ErrorCode::INVALID_PARAMS,
+<a href=#391 id=391 data-nosnippet>391</a>                    <span class="string">"arguments must be an object"</span>,
+<a href=#392 id=392 data-nosnippet>392</a>                ));
+<a href=#393 id=393 data-nosnippet>393</a>            }
+<a href=#394 id=394 data-nosnippet>394</a>        };
+<a href=#395 id=395 data-nosnippet>395</a>        <span class="kw">let </span>skill_version = arguments.remove(<span class="string">"skill_version"</span>);
+<a href=#396 id=396 data-nosnippet>396</a>        <span class="kw">let </span>skill_version = skill_version.as_ref().and_then(Value::as_str);
+<a href=#397 id=397 data-nosnippet>397</a>        <span class="kw">if </span>skill_version.is_none() &amp;&amp; tool.definition.requires_skill {
+<a href=#398 id=398 data-nosnippet>398</a>            <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="self">self</span>.failed(name, ToolError::from(hints::skill_missing()).into_result()));
+<a href=#399 id=399 data-nosnippet>399</a>        }
+<a href=#400 id=400 data-nosnippet>400</a>        <span class="kw">let </span>skill_hint = <span class="kw">match </span>hints::skill_version(skill_version) {
+<a href=#401 id=401 data-nosnippet>401</a>            <span class="prelude-val">Ok</span>(hint) =&gt; hint,
+<a href=#402 id=402 data-nosnippet>402</a>            <span class="prelude-val">Err</span>(outdated) =&gt; {
+<a href=#403 id=403 data-nosnippet>403</a>                <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="self">self</span>.failed(name, ToolError::from(outdated).into_result()));
+<a href=#404 id=404 data-nosnippet>404</a>            }
+<a href=#405 id=405 data-nosnippet>405</a>        };
+<a href=#406 id=406 data-nosnippet>406</a>        <span class="kw">let </span>binding = confirmation_binding(principal, name, <span class="kw-2">&amp;</span>arguments)<span class="question-mark">?</span>;
+<a href=#407 id=407 data-nosnippet>407</a>        <span class="kw">let </span>retry = <span class="kw">match </span>params.remove(<span class="string">"requestState"</span>) {
+<a href=#408 id=408 data-nosnippet>408</a>            <span class="prelude-val">Some</span>(Value::String(sealed)) =&gt; <span class="prelude-val">Some</span>(<span class="self">self</span>.open_request_state(
+<a href=#409 id=409 data-nosnippet>409</a>                <span class="kw-2">&amp;</span>sealed,
+<a href=#410 id=410 data-nosnippet>410</a>                binding.as_bytes(),
+<a href=#411 id=411 data-nosnippet>411</a>                params.remove(<span class="string">"inputResponses"</span>),
+<a href=#412 id=412 data-nosnippet>412</a>            )<span class="question-mark">?</span>),
+<a href=#413 id=413 data-nosnippet>413</a>            <span class="kw">_ </span>=&gt; <span class="prelude-val">None</span>,
+<a href=#414 id=414 data-nosnippet>414</a>        };
+<a href=#415 id=415 data-nosnippet>415</a>        <span class="kw">let </span>sealing_binding = tool
+<a href=#416 id=416 data-nosnippet>416</a>            .handler
+<a href=#417 id=417 data-nosnippet>417</a>            .asks_for_confirmation()
+<a href=#418 id=418 data-nosnippet>418</a>            .then_some(binding.as_str());
+<a href=#419 id=419 data-nosnippet>419</a>        <span class="kw">let </span>ctx = RequestContext {
+<a href=#420 id=420 data-nosnippet>420</a>            principal: principal.clone(),
+<a href=#421 id=421 data-nosnippet>421</a>            client,
+<a href=#422 id=422 data-nosnippet>422</a>            tool_name: name,
+<a href=#423 id=423 data-nosnippet>423</a>            retry,
+<a href=#424 id=424 data-nosnippet>424</a>            progress,
+<a href=#425 id=425 data-nosnippet>425</a>        };
+<a href=#426 id=426 data-nosnippet>426</a>        <span class="kw">match </span>tool.handler.call_with_json(state, <span class="kw-2">&amp;</span>ctx, arguments).<span class="kw">await </span>{
+<a href=#427 id=427 data-nosnippet>427</a>            <span class="prelude-val">Ok</span>(ToolOutcome::Complete(result)) <span class="kw">if </span>result.is_error =&gt; {
+<a href=#428 id=428 data-nosnippet>428</a>                <span class="prelude-val">Ok</span>(<span class="self">self</span>.failed(name, result.with_hints(skill_hint)))
+<a href=#429 id=429 data-nosnippet>429</a>            }
+<a href=#430 id=430 data-nosnippet>430</a>            <span class="prelude-val">Ok</span>(ToolOutcome::Complete(result)) =&gt; {
+<a href=#431 id=431 data-nosnippet>431</a>                <span class="prelude-val">Ok</span>(<span class="self">self</span>.tool_result(result.with_hints(skill_hint)))
+<a href=#432 id=432 data-nosnippet>432</a>            }
+<a href=#433 id=433 data-nosnippet>433</a>            <span class="prelude-val">Ok</span>(ToolOutcome::NeedsConfirmation(request)) =&gt; {
+<a href=#434 id=434 data-nosnippet>434</a>                <span class="prelude-val">Ok</span>(<span class="self">self</span>.confirmation(<span class="kw-2">&amp;</span>ctx, request, sealing_binding, skill_hint))
+<a href=#435 id=435 data-nosnippet>435</a>            }
+<a href=#436 id=436 data-nosnippet>436</a>            <span class="prelude-val">Err</span>(ToolError::InsufficientScope { required }) =&gt; {
+<a href=#437 id=437 data-nosnippet>437</a>                <span class="macro">tracing::info!</span>(
+<a href=#438 id=438 data-nosnippet>438</a>                    tool = name,
+<a href=#439 id=439 data-nosnippet>439</a>                    code = <span class="string">"insufficient_scope"</span>,
+<a href=#440 id=440 data-nosnippet>440</a>                    <span class="string">"MCP tool call failed"
+<a href=#441 id=441 data-nosnippet>441</a>                </span>);
+<a href=#442 id=442 data-nosnippet>442</a>                <span class="prelude-val">Err</span>(<span class="self">self</span>.insufficient_scope(principal, required))
+<a href=#443 id=443 data-nosnippet>443</a>            }
+<a href=#444 id=444 data-nosnippet>444</a>            <span class="prelude-val">Err</span>(ToolError::Internal(message)) =&gt; {
+<a href=#445 id=445 data-nosnippet>445</a>                <span class="macro">tracing::error!</span>(tool = %ctx.tool_name, %message, <span class="string">"MCP tool failed"</span>);
+<a href=#446 id=446 data-nosnippet>446</a>                <span class="prelude-val">Err</span>(RpcError::internal())
+<a href=#447 id=447 data-nosnippet>447</a>            }
+<a href=#448 id=448 data-nosnippet>448</a>            <span class="prelude-val">Err</span>(error) =&gt; <span class="prelude-val">Ok</span>(<span class="self">self</span>.failed(name, error.into_result().with_hints(skill_hint))),
+<a href=#449 id=449 data-nosnippet>449</a>        }
+<a href=#450 id=450 data-nosnippet>450</a>    }
+<a href=#451 id=451 data-nosnippet>451</a>
+<a href=#452 id=452 data-nosnippet>452</a>    <span class="doccomment">/// The 403 for a missing scope. Its challenge asks for the scopes the token has as well, since
+<a href=#453 id=453 data-nosnippet>453</a>    /// a client stepping up requests exactly the challenged scopes and would lose the others.
+<a href=#454 id=454 data-nosnippet>454</a>    </span><span class="kw">fn </span>insufficient_scope(<span class="kw-2">&amp;</span><span class="self">self</span>, principal: <span class="kw-2">&amp;</span>McpPrincipal, required: McpScope) -&gt; RpcError {
+<a href=#455 id=455 data-nosnippet>455</a>        <span class="kw">let </span>scope = required.as_str();
+<a href=#456 id=456 data-nosnippet>456</a>        <span class="kw">let </span><span class="kw-2">mut </span>error = RpcError::unauthorized(<span class="macro">format!</span>(
+<a href=#457 id=457 data-nosnippet>457</a>            <span class="string">"This needs the {scope} scope, which the agent's sign-in doesn't include"
+<a href=#458 id=458 data-nosnippet>458</a>        </span>))
+<a href=#459 id=459 data-nosnippet>459</a>        .with_data(<span class="macro">json!</span>({<span class="string">"required_scope"</span>: scope}));
+<a href=#460 id=460 data-nosnippet>460</a>        <span class="kw">let </span>challenged: Vec&lt;<span class="kw-2">&amp;</span>str&gt; = McpScope::ALL
+<a href=#461 id=461 data-nosnippet>461</a>            .into_iter()
+<a href=#462 id=462 data-nosnippet>462</a>            .filter(|s| <span class="kw-2">*</span>s == required || principal.has_scope(<span class="kw-2">*</span>s))
+<a href=#463 id=463 data-nosnippet>463</a>            .map(McpScope::as_str)
+<a href=#464 id=464 data-nosnippet>464</a>            .collect();
+<a href=#465 id=465 data-nosnippet>465</a>        error.headers.push((
+<a href=#466 id=466 data-nosnippet>466</a>            <span class="string">"WWW-Authenticate"</span>.into(),
+<a href=#467 id=467 data-nosnippet>467</a>            www_authenticate_challenge(
+<a href=#468 id=468 data-nosnippet>468</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.config.resource_metadata_url,
+<a href=#469 id=469 data-nosnippet>469</a>                <span class="kw-2">&amp;</span>challenged.join(<span class="string">" "</span>),
+<a href=#470 id=470 data-nosnippet>470</a>                <span class="prelude-val">Some</span>((
+<a href=#471 id=471 data-nosnippet>471</a>                    <span class="string">"insufficient_scope"</span>,
+<a href=#472 id=472 data-nosnippet>472</a>                    <span class="string">"the token lacks a scope this tool needs"</span>,
+<a href=#473 id=473 data-nosnippet>473</a>                )),
+<a href=#474 id=474 data-nosnippet>474</a>            ),
+<a href=#475 id=475 data-nosnippet>475</a>        ));
+<a href=#476 id=476 data-nosnippet>476</a>        error
+<a href=#477 id=477 data-nosnippet>477</a>    }
+<a href=#478 id=478 data-nosnippet>478</a>
+<a href=#479 id=479 data-nosnippet>479</a>    <span class="doccomment">/// [`Self::tool_result`] of a failed call, logged by tool and error code only: arguments can
+<a href=#480 id=480 data-nosnippet>480</a>    /// hold course content and file data.
+<a href=#481 id=481 data-nosnippet>481</a>    </span><span class="kw">fn </span>failed(<span class="kw-2">&amp;</span><span class="self">self</span>, tool: <span class="kw-2">&amp;</span>str, result: ToolResult) -&gt; Value {
+<a href=#482 id=482 data-nosnippet>482</a>        <span class="kw">let </span>code = result
+<a href=#483 id=483 data-nosnippet>483</a>            .structured
+<a href=#484 id=484 data-nosnippet>484</a>            .get(<span class="string">"error"</span>)
+<a href=#485 id=485 data-nosnippet>485</a>            .and_then(|error| error.get(<span class="string">"code"</span>))
+<a href=#486 id=486 data-nosnippet>486</a>            .and_then(Value::as_str)
+<a href=#487 id=487 data-nosnippet>487</a>            .unwrap_or(<span class="string">"unknown"</span>);
+<a href=#488 id=488 data-nosnippet>488</a>        <span class="macro">tracing::info!</span>(tool, code, <span class="string">"MCP tool call failed"</span>);
+<a href=#489 id=489 data-nosnippet>489</a>        <span class="self">self</span>.tool_result(result)
+<a href=#490 id=490 data-nosnippet>490</a>    }
+<a href=#491 id=491 data-nosnippet>491</a>
+<a href=#492 id=492 data-nosnippet>492</a>    <span class="kw">fn </span>tool_result(<span class="kw-2">&amp;</span><span class="self">self</span>, result: ToolResult) -&gt; Value {
+<a href=#493 id=493 data-nosnippet>493</a>        <span class="kw">let </span>structured = result.structured_content();
+<a href=#494 id=494 data-nosnippet>494</a>        <span class="kw">let </span>content = <span class="macro">vec!</span>[ContentBlock::text(structured.to_string())];
+<a href=#495 id=495 data-nosnippet>495</a>        <span class="kw">let </span><span class="kw-2">mut </span>call_result = <span class="kw">if </span>result.is_error {
+<a href=#496 id=496 data-nosnippet>496</a>            CallToolResult::error(content)
+<a href=#497 id=497 data-nosnippet>497</a>        } <span class="kw">else </span>{
+<a href=#498 id=498 data-nosnippet>498</a>            CallToolResult::success(content)
+<a href=#499 id=499 data-nosnippet>499</a>        };
+<a href=#500 id=500 data-nosnippet>500</a>        call_result.structured_content = <span class="prelude-val">Some</span>(structured);
+<a href=#501 id=501 data-nosnippet>501</a>        call_result.meta = <span class="prelude-val">Some</span>(<span class="self">self</span>.server_info_meta());
+<a href=#502 id=502 data-nosnippet>502</a>        to_json(<span class="kw-2">&amp;</span>call_result)
 <a href=#503 id=503 data-nosnippet>503</a>    }
 <a href=#504 id=504 data-nosnippet>504</a>
-<a href=#505 id=505 data-nosnippet>505</a>    <span class="kw">fn </span>open_request_state(
-<a href=#506 id=506 data-nosnippet>506</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
-<a href=#507 id=507 data-nosnippet>507</a>        sealed: <span class="kw-2">&amp;</span>str,
-<a href=#508 id=508 data-nosnippet>508</a>        associated_data: <span class="kw-2">&amp;</span>[u8],
-<a href=#509 id=509 data-nosnippet>509</a>        responses: <span class="prelude-ty">Option</span>&lt;Value&gt;,
-<a href=#510 id=510 data-nosnippet>510</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;RetryState, RpcError&gt; {
-<a href=#511 id=511 data-nosnippet>511</a>        <span class="kw">let </span>invalid = || {
-<a href=#512 id=512 data-nosnippet>512</a>            RpcError::tool_call(
-<a href=#513 id=513 data-nosnippet>513</a>                error_codes::INVALID_REQUEST_STATE,
-<a href=#514 id=514 data-nosnippet>514</a>                <span class="string">"requestState is invalid or expired; repeat the call without it"</span>,
-<a href=#515 id=515 data-nosnippet>515</a>            )
-<a href=#516 id=516 data-nosnippet>516</a>        };
-<a href=#517 id=517 data-nosnippet>517</a>        <span class="self">self</span>.config
-<a href=#518 id=518 data-nosnippet>518</a>            .request_state_codec
-<a href=#519 id=519 data-nosnippet>519</a>            .open_with(sealed, associated_data)
-<a href=#520 id=520 data-nosnippet>520</a>            .map_err(|<span class="kw">_</span>| invalid())<span class="question-mark">?</span>;
-<a href=#521 id=521 data-nosnippet>521</a>        <span class="kw">let </span>input_responses = <span class="kw">match </span>responses {
-<a href=#522 id=522 data-nosnippet>522</a>            <span class="prelude-val">Some</span>(Value::Object(responses)) =&gt; responses,
-<a href=#523 id=523 data-nosnippet>523</a>            <span class="kw">_ </span>=&gt; Map::new(),
-<a href=#524 id=524 data-nosnippet>524</a>        };
-<a href=#525 id=525 data-nosnippet>525</a>        <span class="prelude-val">Ok</span>(RetryState { input_responses })
-<a href=#526 id=526 data-nosnippet>526</a>    }
-<a href=#527 id=527 data-nosnippet>527</a>}
-<a href=#528 id=528 data-nosnippet>528</a>
-<a href=#529 id=529 data-nosnippet>529</a><span class="doccomment">/// Binds a confirmation to the user, the tool and its exact arguments, so a sealed state can't
-<a href=#530 id=530 data-nosnippet>530</a>/// be replayed by someone else or for another change.
-<a href=#531 id=531 data-nosnippet>531</a></span><span class="kw">fn </span>confirmation_binding(
-<a href=#532 id=532 data-nosnippet>532</a>    principal: <span class="kw-2">&amp;</span>McpPrincipal,
-<a href=#533 id=533 data-nosnippet>533</a>    tool: <span class="kw-2">&amp;</span>str,
-<a href=#534 id=534 data-nosnippet>534</a>    arguments: <span class="kw-2">&amp;</span>Map&lt;String, Value&gt;,
-<a href=#535 id=535 data-nosnippet>535</a>) -&gt; <span class="prelude-ty">Result</span>&lt;String, RpcError&gt; {
-<a href=#536 id=536 data-nosnippet>536</a>    <span class="comment">// Canonical because serde_json's `Map` keeps keys sorted (the `preserve_order` feature is off).
-<a href=#537 id=537 data-nosnippet>537</a>    </span><span class="kw">let </span>arguments = serde_json::to_vec(arguments).map_err(|error| {
-<a href=#538 id=538 data-nosnippet>538</a>        <span class="macro">tracing::error!</span>(%tool, %error, <span class="string">"MCP tool arguments didn't serialize"</span>);
-<a href=#539 id=539 data-nosnippet>539</a>        RpcError::internal()
-<a href=#540 id=540 data-nosnippet>540</a>    })<span class="question-mark">?</span>;
-<a href=#541 id=541 data-nosnippet>541</a>    <span class="prelude-val">Ok</span>(stable_digest(<span class="kw-2">&amp;</span>[
-<a href=#542 id=542 data-nosnippet>542</a>        principal.actor.user_id.as_bytes(),
-<a href=#543 id=543 data-nosnippet>543</a>        tool.as_bytes(),
-<a href=#544 id=544 data-nosnippet>544</a>        <span class="kw-2">&amp;</span>arguments,
-<a href=#545 id=545 data-nosnippet>545</a>    ]))
-<a href=#546 id=546 data-nosnippet>546</a>}
-<a href=#547 id=547 data-nosnippet>547</a>
-<a href=#548 id=548 data-nosnippet>548</a><span class="doccomment">/// A protocol value as JSON; one that doesn't serialize is logged and becomes `null`.
-<a href=#549 id=549 data-nosnippet>549</a></span><span class="kw">fn </span>to_json(value: <span class="kw-2">&amp;</span><span class="kw">impl </span>Serialize) -&gt; Value {
-<a href=#550 id=550 data-nosnippet>550</a>    serde_json::to_value(value).unwrap_or_else(|error| {
-<a href=#551 id=551 data-nosnippet>551</a>        <span class="macro">tracing::error!</span>(%error, <span class="string">"an MCP protocol value didn't serialize"</span>);
-<a href=#552 id=552 data-nosnippet>552</a>        Value::Null
-<a href=#553 id=553 data-nosnippet>553</a>    })
-<a href=#554 id=554 data-nosnippet>554</a>}
-<a href=#555 id=555 data-nosnippet>555</a>
-<a href=#556 id=556 data-nosnippet>556</a><span class="attr">#[cfg(test)]
-<a href=#557 id=557 data-nosnippet>557</a>#[path = <span class="string">"dispatch_tests.rs"</span>]
-<a href=#558 id=558 data-nosnippet>558</a></span><span class="kw">mod </span>tests;
+<a href=#505 id=505 data-nosnippet>505</a>    <span class="doccomment">/// `binding` is `None` when the handler doesn't declare that it asks for confirmation; the
+<a href=#506 id=506 data-nosnippet>506</a>    /// text fallback is then the only safe answer.
+<a href=#507 id=507 data-nosnippet>507</a>    </span><span class="kw">fn </span>confirmation(
+<a href=#508 id=508 data-nosnippet>508</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
+<a href=#509 id=509 data-nosnippet>509</a>        ctx: <span class="kw-2">&amp;</span>RequestContext,
+<a href=#510 id=510 data-nosnippet>510</a>        request: ConfirmationRequest,
+<a href=#511 id=511 data-nosnippet>511</a>        binding: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>str&gt;,
+<a href=#512 id=512 data-nosnippet>512</a>        skill_hint: <span class="prelude-ty">Option</span>&lt;hints::Hint&gt;,
+<a href=#513 id=513 data-nosnippet>513</a>    ) -&gt; Value {
+<a href=#514 id=514 data-nosnippet>514</a>        <span class="kw">let </span>is_usable =
+<a href=#515 id=515 data-nosnippet>515</a>            ctx.client.supports_url_elicitation() &amp;&amp; ctx.client.can_use_input_required();
+<a href=#516 id=516 data-nosnippet>516</a>        <span class="kw">let </span>(<span class="bool-val">true</span>, <span class="prelude-val">Some</span>(binding)) = (is_usable, binding) <span class="kw">else </span>{
+<a href=#517 id=517 data-nosnippet>517</a>            <span class="kw">return </span><span class="self">self</span>.tool_result(request.fallback.with_hints(skill_hint));
+<a href=#518 id=518 data-nosnippet>518</a>        };
+<a href=#519 id=519 data-nosnippet>519</a>        <span class="kw">let </span>options = SealOptions::new()
+<a href=#520 id=520 data-nosnippet>520</a>            .associated_data(binding.as_bytes())
+<a href=#521 id=521 data-nosnippet>521</a>            .ttl(CONFIRMATION_TTL);
+<a href=#522 id=522 data-nosnippet>522</a>        <span class="comment">// The confirmation is bound through the associated data; the state itself carries nothing.
+<a href=#523 id=523 data-nosnippet>523</a>        </span><span class="kw">let </span>sealed = <span class="self">self</span>.config.request_state_codec.seal_with(<span class="kw-2">&amp;</span>[], <span class="kw-2">&amp;</span>options);
+<a href=#524 id=524 data-nosnippet>524</a>        <span class="kw">let </span>elicitation = ElicitRequest::new(ElicitRequestParams::UrlElicitationParams {
+<a href=#525 id=525 data-nosnippet>525</a>            meta: <span class="prelude-val">None</span>,
+<a href=#526 id=526 data-nosnippet>526</a>            message: request.message,
+<a href=#527 id=527 data-nosnippet>527</a>            url: request.url,
+<a href=#528 id=528 data-nosnippet>528</a>            elicitation_id: request.elicitation_id,
+<a href=#529 id=529 data-nosnippet>529</a>        });
+<a href=#530 id=530 data-nosnippet>530</a>        <span class="kw">let </span>input_requests = InputRequests::from([(
+<a href=#531 id=531 data-nosnippet>531</a>            CONFIRMATION_KEY.to_string(),
+<a href=#532 id=532 data-nosnippet>532</a>            InputRequest::Elicitation(elicitation),
+<a href=#533 id=533 data-nosnippet>533</a>        )]);
+<a href=#534 id=534 data-nosnippet>534</a>        to_json(
+<a href=#535 id=535 data-nosnippet>535</a>            <span class="kw-2">&amp;</span>InputRequiredResult::new(<span class="prelude-val">Some</span>(input_requests), <span class="prelude-val">Some</span>(sealed))
+<a href=#536 id=536 data-nosnippet>536</a>                .with_meta(<span class="self">self</span>.server_info_meta()),
+<a href=#537 id=537 data-nosnippet>537</a>        )
+<a href=#538 id=538 data-nosnippet>538</a>    }
+<a href=#539 id=539 data-nosnippet>539</a>
+<a href=#540 id=540 data-nosnippet>540</a>    <span class="kw">fn </span>open_request_state(
+<a href=#541 id=541 data-nosnippet>541</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
+<a href=#542 id=542 data-nosnippet>542</a>        sealed: <span class="kw-2">&amp;</span>str,
+<a href=#543 id=543 data-nosnippet>543</a>        associated_data: <span class="kw-2">&amp;</span>[u8],
+<a href=#544 id=544 data-nosnippet>544</a>        responses: <span class="prelude-ty">Option</span>&lt;Value&gt;,
+<a href=#545 id=545 data-nosnippet>545</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;RetryState, RpcError&gt; {
+<a href=#546 id=546 data-nosnippet>546</a>        <span class="kw">let </span>invalid = || {
+<a href=#547 id=547 data-nosnippet>547</a>            RpcError::tool_call(
+<a href=#548 id=548 data-nosnippet>548</a>                error_codes::INVALID_REQUEST_STATE,
+<a href=#549 id=549 data-nosnippet>549</a>                <span class="string">"requestState is invalid or expired; repeat the call without it"</span>,
+<a href=#550 id=550 data-nosnippet>550</a>            )
+<a href=#551 id=551 data-nosnippet>551</a>        };
+<a href=#552 id=552 data-nosnippet>552</a>        <span class="self">self</span>.config
+<a href=#553 id=553 data-nosnippet>553</a>            .request_state_codec
+<a href=#554 id=554 data-nosnippet>554</a>            .open_with(sealed, associated_data)
+<a href=#555 id=555 data-nosnippet>555</a>            .map_err(|<span class="kw">_</span>| invalid())<span class="question-mark">?</span>;
+<a href=#556 id=556 data-nosnippet>556</a>        <span class="kw">let </span>input_responses = <span class="kw">match </span>responses {
+<a href=#557 id=557 data-nosnippet>557</a>            <span class="prelude-val">Some</span>(Value::Object(responses)) =&gt; responses,
+<a href=#558 id=558 data-nosnippet>558</a>            <span class="kw">_ </span>=&gt; Map::new(),
+<a href=#559 id=559 data-nosnippet>559</a>        };
+<a href=#560 id=560 data-nosnippet>560</a>        <span class="prelude-val">Ok</span>(RetryState { input_responses })
+<a href=#561 id=561 data-nosnippet>561</a>    }
+<a href=#562 id=562 data-nosnippet>562</a>}
+<a href=#563 id=563 data-nosnippet>563</a>
+<a href=#564 id=564 data-nosnippet>564</a><span class="doccomment">/// Binds a confirmation to the user, the tool and its exact arguments, so a sealed state can't
+<a href=#565 id=565 data-nosnippet>565</a>/// be replayed by someone else or for another change.
+<a href=#566 id=566 data-nosnippet>566</a></span><span class="kw">fn </span>confirmation_binding(
+<a href=#567 id=567 data-nosnippet>567</a>    principal: <span class="kw-2">&amp;</span>McpPrincipal,
+<a href=#568 id=568 data-nosnippet>568</a>    tool: <span class="kw-2">&amp;</span>str,
+<a href=#569 id=569 data-nosnippet>569</a>    arguments: <span class="kw-2">&amp;</span>Map&lt;String, Value&gt;,
+<a href=#570 id=570 data-nosnippet>570</a>) -&gt; <span class="prelude-ty">Result</span>&lt;String, RpcError&gt; {
+<a href=#571 id=571 data-nosnippet>571</a>    <span class="comment">// Canonical because serde_json's `Map` keeps keys sorted (the `preserve_order` feature is off).
+<a href=#572 id=572 data-nosnippet>572</a>    </span><span class="kw">let </span>arguments = serde_json::to_vec(arguments).map_err(|error| {
+<a href=#573 id=573 data-nosnippet>573</a>        <span class="macro">tracing::error!</span>(%tool, %error, <span class="string">"MCP tool arguments didn't serialize"</span>);
+<a href=#574 id=574 data-nosnippet>574</a>        RpcError::internal()
+<a href=#575 id=575 data-nosnippet>575</a>    })<span class="question-mark">?</span>;
+<a href=#576 id=576 data-nosnippet>576</a>    <span class="prelude-val">Ok</span>(stable_digest(<span class="kw-2">&amp;</span>[
+<a href=#577 id=577 data-nosnippet>577</a>        principal.actor.user_id.as_bytes(),
+<a href=#578 id=578 data-nosnippet>578</a>        tool.as_bytes(),
+<a href=#579 id=579 data-nosnippet>579</a>        <span class="kw-2">&amp;</span>arguments,
+<a href=#580 id=580 data-nosnippet>580</a>    ]))
+<a href=#581 id=581 data-nosnippet>581</a>}
+<a href=#582 id=582 data-nosnippet>582</a>
+<a href=#583 id=583 data-nosnippet>583</a><span class="doccomment">/// A protocol value as JSON; one that doesn't serialize is logged and becomes `null`.
+<a href=#584 id=584 data-nosnippet>584</a></span><span class="kw">fn </span>to_json(value: <span class="kw-2">&amp;</span><span class="kw">impl </span>Serialize) -&gt; Value {
+<a href=#585 id=585 data-nosnippet>585</a>    serde_json::to_value(value).unwrap_or_else(|error| {
+<a href=#586 id=586 data-nosnippet>586</a>        <span class="macro">tracing::error!</span>(%error, <span class="string">"an MCP protocol value didn't serialize"</span>);
+<a href=#587 id=587 data-nosnippet>587</a>        Value::Null
+<a href=#588 id=588 data-nosnippet>588</a>    })
+<a href=#589 id=589 data-nosnippet>589</a>}
+<a href=#590 id=590 data-nosnippet>590</a>
+<a href=#591 id=591 data-nosnippet>591</a><span class="attr">#[cfg(test)]
+<a href=#592 id=592 data-nosnippet>592</a>#[path = <span class="string">"dispatch_tests.rs"</span>]
+<a href=#593 id=593 data-nosnippet>593</a></span><span class="kw">mod </span>tests;
 </code></pre></div></section></main></body></html>

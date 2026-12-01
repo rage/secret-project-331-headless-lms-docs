@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"struct":["Guide"]};
+window.SIDEBAR_ITEMS = {"fn":["types_with_schema"],"struct":["Guide"]};

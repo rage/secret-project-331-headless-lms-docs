@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["decode"],"struct":["UploadFile"]};
+window.SIDEBAR_ITEMS = {"constant":["UPLOAD_LINK_LIFETIME_MINUTES","UPLOAD_LINK_ROUTE"],"fn":["canonical_image_mime","course_media_path","heif_refused","is_heif","new_upload","payload","size_limit","stored_file","storing_failed","top_level","upload_with_link"],"struct":["NamedFile","StartFileUpload","UploadLink","UploadLinkClaim","UploadLinkError"]};

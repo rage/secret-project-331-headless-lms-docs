@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["backdate","delete_and_fetch_path","get_details_by_path","get_many","insert","insert_with_id","store_and_insert"],"struct":["FileUploadRef","NewUpload","StoredFileDetails"]};
+window.SIDEBAR_ITEMS = {"enum":["StoreOnceOutcome"],"fn":["backdate","delete_and_fetch_path","get_details_by_path","get_many","insert","insert_with_id","store_and_insert","store_and_insert_once"],"struct":["FileUploadRef","NewUpload","StoredFileDetails"]};

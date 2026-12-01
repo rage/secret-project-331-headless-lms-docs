@@ -248,97 +248,203 @@
 <a href=#248 id=248 data-nosnippet>248</a>
 <a href=#249 id=249 data-nosnippet>249</a><span class="attr">#[derive(Debug, Deserialize, JsonSchema)]
 <a href=#250 id=250 data-nosnippet>250</a>#[serde(deny_unknown_fields)]
-<a href=#251 id=251 data-nosnippet>251</a></span><span class="kw">pub struct </span>UploadFileArgs {
+<a href=#251 id=251 data-nosnippet>251</a></span><span class="kw">pub struct </span>StartFileUploadArgs {
 <a href=#252 id=252 data-nosnippet>252</a>    <span class="attr">#[schemars(extend(<span class="string">"x-mcp-header" </span>= <span class="string">"Course"</span>))]
 <a href=#253 id=253 data-nosnippet>253</a>    </span><span class="kw">pub </span>course: IdArgument,
-<a href=#254 id=254 data-nosnippet>254</a>    <span class="doccomment">/// File name with extension, e.g. diagram.png.
+<a href=#254 id=254 data-nosnippet>254</a>    <span class="doccomment">/// File name with an extension that matches the content, e.g. diagram.png.
 <a href=#255 id=255 data-nosnippet>255</a>    </span><span class="kw">pub </span>file_name: String,
-<a href=#256 id=256 data-nosnippet>256</a>    <span class="doccomment">/// The file's bytes, base64-encoded.
-<a href=#257 id=257 data-nosnippet>257</a>    </span><span class="kw">pub </span>content_base64: String,
-<a href=#258 id=258 data-nosnippet>258</a>}
-<a href=#259 id=259 data-nosnippet>259</a>
-<a href=#260 id=260 data-nosnippet>260</a><span class="attr">#[derive(Debug, Deserialize, JsonSchema)]
-<a href=#261 id=261 data-nosnippet>261</a>#[serde(deny_unknown_fields)]
-<a href=#262 id=262 data-nosnippet>262</a></span><span class="kw">pub struct </span>ListChangesetsArgs {
-<a href=#263 id=263 data-nosnippet>263</a>    <span class="doccomment">/// Limit to one course.
-<a href=#264 id=264 data-nosnippet>264</a>    </span><span class="attr">#[schemars(extend(<span class="string">"x-mcp-header" </span>= <span class="string">"Course"</span>))]
-<a href=#265 id=265 data-nosnippet>265</a>    </span><span class="kw">pub </span>course: <span class="prelude-ty">Option</span>&lt;IdArgument&gt;,
-<a href=#266 id=266 data-nosnippet>266</a>}
-<a href=#267 id=267 data-nosnippet>267</a>
-<a href=#268 id=268 data-nosnippet>268</a><span class="attr">#[derive(Debug, Deserialize, JsonSchema)]
-<a href=#269 id=269 data-nosnippet>269</a>#[serde(deny_unknown_fields)]
-<a href=#270 id=270 data-nosnippet>270</a></span><span class="kw">pub struct </span>PublishChangesetArgs {
-<a href=#271 id=271 data-nosnippet>271</a>    <span class="attr">#[schemars(extend(<span class="string">"x-mcp-header" </span>= <span class="string">"Course"</span>))]
-<a href=#272 id=272 data-nosnippet>272</a>    </span><span class="kw">pub </span>course: IdArgument,
-<a href=#273 id=273 data-nosnippet>273</a>    <span class="doccomment">/// Changeset id from list_changesets or a write result.
-<a href=#274 id=274 data-nosnippet>274</a>    </span><span class="kw">pub </span>changeset: IdArgument,
-<a href=#275 id=275 data-nosnippet>275</a>    <span class="doccomment">/// The changeset revision you last saw (changeset_revision of your last write result, or list_changesets); if it changed since, nothing is published.
-<a href=#276 id=276 data-nosnippet>276</a>    </span><span class="kw">pub </span>revision: i32,
-<a href=#277 id=277 data-nosnippet>277</a>}
-<a href=#278 id=278 data-nosnippet>278</a>
-<a href=#279 id=279 data-nosnippet>279</a><span class="attr">#[derive(Debug, Deserialize, JsonSchema)]
-<a href=#280 id=280 data-nosnippet>280</a>#[serde(deny_unknown_fields)]
-<a href=#281 id=281 data-nosnippet>281</a></span><span class="kw">pub struct </span>DiscardChangesetArgs {
-<a href=#282 id=282 data-nosnippet>282</a>    <span class="attr">#[schemars(extend(<span class="string">"x-mcp-header" </span>= <span class="string">"Course"</span>))]
-<a href=#283 id=283 data-nosnippet>283</a>    </span><span class="kw">pub </span>course: IdArgument,
-<a href=#284 id=284 data-nosnippet>284</a>    <span class="doccomment">/// Changeset id from list_changesets or a write result.
-<a href=#285 id=285 data-nosnippet>285</a>    </span><span class="kw">pub </span>changeset: IdArgument,
-<a href=#286 id=286 data-nosnippet>286</a>    <span class="doccomment">/// Entity ids to drop, e.g. those a publish_conflict lists; the rest stays staged. Omit to drop everything.
-<a href=#287 id=287 data-nosnippet>287</a>    </span><span class="kw">pub </span>entities: <span class="prelude-ty">Option</span>&lt;Vec&lt;IdArgument&gt;&gt;,
-<a href=#288 id=288 data-nosnippet>288</a>    <span class="doccomment">/// The changeset revision you last saw (changeset_revision of a write result, or list_changesets); if it changed since, nothing is dropped.
-<a href=#289 id=289 data-nosnippet>289</a>    </span><span class="kw">pub </span>revision: <span class="prelude-ty">Option</span>&lt;i32&gt;,
-<a href=#290 id=290 data-nosnippet>290</a>}
-<a href=#291 id=291 data-nosnippet>291</a>
-<a href=#292 id=292 data-nosnippet>292</a><span class="attr">#[derive(Debug, Deserialize, JsonSchema)]
-<a href=#293 id=293 data-nosnippet>293</a>#[serde(deny_unknown_fields)]
-<a href=#294 id=294 data-nosnippet>294</a></span><span class="kw">pub struct </span>GetPreviewLinkArgs {
-<a href=#295 id=295 data-nosnippet>295</a>    <span class="attr">#[schemars(extend(<span class="string">"x-mcp-header" </span>= <span class="string">"Course"</span>))]
-<a href=#296 id=296 data-nosnippet>296</a>    </span><span class="kw">pub </span>course: IdArgument,
-<a href=#297 id=297 data-nosnippet>297</a>    <span class="doccomment">/// One page; its link comes back as `url`. Give this or `pages`, or neither for one link to the whole changeset (all pages of the course when nothing is staged).
-<a href=#298 id=298 data-nosnippet>298</a>    </span><span class="kw">pub </span>page: <span class="prelude-ty">Option</span>&lt;IdArgument&gt;,
-<a href=#299 id=299 data-nosnippet>299</a>    <span class="doccomment">/// Several pages; their links come back in `previews`, one per page. Give this or `page`, or neither for one link to the whole changeset (all pages of the course when nothing is staged).
-<a href=#300 id=300 data-nosnippet>300</a>    </span><span class="kw">pub </span>pages: <span class="prelude-ty">Option</span>&lt;Vec&lt;IdArgument&gt;&gt;,
-<a href=#301 id=301 data-nosnippet>301</a>}
-<a href=#302 id=302 data-nosnippet>302</a>
-<a href=#303 id=303 data-nosnippet>303</a><span class="attr">#[derive(Debug, Deserialize, JsonSchema)]
-<a href=#304 id=304 data-nosnippet>304</a>#[serde(deny_unknown_fields)]
-<a href=#305 id=305 data-nosnippet>305</a></span><span class="kw">pub struct </span>GetHistoryArgs {
-<a href=#306 id=306 data-nosnippet>306</a>    <span class="attr">#[schemars(extend(<span class="string">"x-mcp-header" </span>= <span class="string">"Course"</span>))]
-<a href=#307 id=307 data-nosnippet>307</a>    </span><span class="kw">pub </span>course: IdArgument,
-<a href=#308 id=308 data-nosnippet>308</a>    <span class="doccomment">/// A page, chapter, module, term or reference id; none lists the whole course.
-<a href=#309 id=309 data-nosnippet>309</a>    </span><span class="kw">pub </span>entity: <span class="prelude-ty">Option</span>&lt;IdArgument&gt;,
-<a href=#310 id=310 data-nosnippet>310</a>    <span class="kw">pub </span>limit: <span class="prelude-ty">Option</span>&lt;u32&gt;,
-<a href=#311 id=311 data-nosnippet>311</a>}
-<a href=#312 id=312 data-nosnippet>312</a>
-<a href=#313 id=313 data-nosnippet>313</a><span class="attr">#[derive(Debug, Deserialize, JsonSchema)]
-<a href=#314 id=314 data-nosnippet>314</a>#[serde(deny_unknown_fields)]
-<a href=#315 id=315 data-nosnippet>315</a></span><span class="kw">pub struct </span>RevertChangeArgs {
-<a href=#316 id=316 data-nosnippet>316</a>    <span class="attr">#[schemars(extend(<span class="string">"x-mcp-header" </span>= <span class="string">"Course"</span>))]
-<a href=#317 id=317 data-nosnippet>317</a>    </span><span class="kw">pub </span>course: IdArgument,
-<a href=#318 id=318 data-nosnippet>318</a>    <span class="doccomment">/// The write call's id from get_history.
-<a href=#319 id=319 data-nosnippet>319</a>    </span><span class="kw">pub </span>call: IdArgument,
-<a href=#320 id=320 data-nosnippet>320</a>    <span class="attr">#[serde(default)]
-<a href=#321 id=321 data-nosnippet>321</a>    </span><span class="kw">pub </span>dry_run: bool,
-<a href=#322 id=322 data-nosnippet>322</a>}
-<a href=#323 id=323 data-nosnippet>323</a>
-<a href=#324 id=324 data-nosnippet>324</a><span class="attr">#[derive(Debug, Deserialize, JsonSchema)]
-<a href=#325 id=325 data-nosnippet>325</a>#[serde(deny_unknown_fields)]
-<a href=#326 id=326 data-nosnippet>326</a></span><span class="kw">pub struct </span>ReadPublicCourseArgs {
-<a href=#327 id=327 data-nosnippet>327</a>    <span class="doccomment">/// A courses.mooc.fi course or page URL, /org/&lt;organization&gt;/courses/&lt;course&gt;/&lt;page path&gt;. Or give course_slug.
-<a href=#328 id=328 data-nosnippet>328</a>    </span><span class="kw">pub </span>url: <span class="prelude-ty">Option</span>&lt;String&gt;,
-<a href=#329 id=329 data-nosnippet>329</a>    <span class="doccomment">/// The course's slug, instead of url.
-<a href=#330 id=330 data-nosnippet>330</a>    </span><span class="kw">pub </span>course_slug: <span class="prelude-ty">Option</span>&lt;String&gt;,
-<a href=#331 id=331 data-nosnippet>331</a>    <span class="doccomment">/// Page path in the course, e.g. /chapter-1/loops; / is the front page. Overrides the URL's page. None reads the outline.
-<a href=#332 id=332 data-nosnippet>332</a>    </span><span class="kw">pub </span>path: <span class="prelude-ty">Option</span>&lt;String&gt;,
-<a href=#333 id=333 data-nosnippet>333</a>    <span class="doccomment">/// Where to continue a long page or outline; next_offset of the previous result.
-<a href=#334 id=334 data-nosnippet>334</a>    </span><span class="kw">pub </span>offset: <span class="prelude-ty">Option</span>&lt;u32&gt;,
-<a href=#335 id=335 data-nosnippet>335</a>}
-<a href=#336 id=336 data-nosnippet>336</a>
-<a href=#337 id=337 data-nosnippet>337</a><span class="attr">#[derive(Debug, Deserialize, JsonSchema)]
-<a href=#338 id=338 data-nosnippet>338</a>#[serde(deny_unknown_fields)]
-<a href=#339 id=339 data-nosnippet>339</a></span><span class="kw">pub struct </span>GuideArgs {
-<a href=#340 id=340 data-nosnippet>340</a>    <span class="doccomment">/// e.g. ["core/paragraph", "moocfi/infobox"].
-<a href=#341 id=341 data-nosnippet>341</a>    </span><span class="kw">pub </span>block_types: <span class="prelude-ty">Option</span>&lt;Vec&lt;String&gt;&gt;,
-<a href=#342 id=342 data-nosnippet>342</a>    <span class="kw">pub </span>topics: <span class="prelude-ty">Option</span>&lt;Vec&lt;GuideTopic&gt;&gt;,
+<a href=#256 id=256 data-nosnippet>256</a>}
+<a href=#257 id=257 data-nosnippet>257</a>
+<a href=#258 id=258 data-nosnippet>258</a><span class="attr">#[derive(Debug, Deserialize, JsonSchema)]
+<a href=#259 id=259 data-nosnippet>259</a>#[serde(deny_unknown_fields)]
+<a href=#260 id=260 data-nosnippet>260</a></span><span class="kw">pub struct </span>ListChangesetsArgs {
+<a href=#261 id=261 data-nosnippet>261</a>    <span class="doccomment">/// Limit to one course.
+<a href=#262 id=262 data-nosnippet>262</a>    </span><span class="attr">#[schemars(extend(<span class="string">"x-mcp-header" </span>= <span class="string">"Course"</span>))]
+<a href=#263 id=263 data-nosnippet>263</a>    </span><span class="kw">pub </span>course: <span class="prelude-ty">Option</span>&lt;IdArgument&gt;,
+<a href=#264 id=264 data-nosnippet>264</a>}
+<a href=#265 id=265 data-nosnippet>265</a>
+<a href=#266 id=266 data-nosnippet>266</a><span class="attr">#[derive(Debug, Deserialize, JsonSchema)]
+<a href=#267 id=267 data-nosnippet>267</a>#[serde(deny_unknown_fields)]
+<a href=#268 id=268 data-nosnippet>268</a></span><span class="kw">pub struct </span>PublishChangesetArgs {
+<a href=#269 id=269 data-nosnippet>269</a>    <span class="attr">#[schemars(extend(<span class="string">"x-mcp-header" </span>= <span class="string">"Course"</span>))]
+<a href=#270 id=270 data-nosnippet>270</a>    </span><span class="kw">pub </span>course: IdArgument,
+<a href=#271 id=271 data-nosnippet>271</a>    <span class="doccomment">/// Changeset id from list_changesets or a write result.
+<a href=#272 id=272 data-nosnippet>272</a>    </span><span class="kw">pub </span>changeset: IdArgument,
+<a href=#273 id=273 data-nosnippet>273</a>    <span class="doccomment">/// The changeset revision you last saw (changeset_revision of your last write result, or list_changesets); if it changed since, nothing is published.
+<a href=#274 id=274 data-nosnippet>274</a>    </span><span class="kw">pub </span>revision: i32,
+<a href=#275 id=275 data-nosnippet>275</a>}
+<a href=#276 id=276 data-nosnippet>276</a>
+<a href=#277 id=277 data-nosnippet>277</a><span class="attr">#[derive(Debug, Deserialize, JsonSchema)]
+<a href=#278 id=278 data-nosnippet>278</a>#[serde(deny_unknown_fields)]
+<a href=#279 id=279 data-nosnippet>279</a></span><span class="kw">pub struct </span>DiscardChangesetArgs {
+<a href=#280 id=280 data-nosnippet>280</a>    <span class="attr">#[schemars(extend(<span class="string">"x-mcp-header" </span>= <span class="string">"Course"</span>))]
+<a href=#281 id=281 data-nosnippet>281</a>    </span><span class="kw">pub </span>course: IdArgument,
+<a href=#282 id=282 data-nosnippet>282</a>    <span class="doccomment">/// Changeset id from list_changesets or a write result.
+<a href=#283 id=283 data-nosnippet>283</a>    </span><span class="kw">pub </span>changeset: IdArgument,
+<a href=#284 id=284 data-nosnippet>284</a>    <span class="doccomment">/// Entity ids to drop, e.g. those a publish_conflict lists; the rest stays staged. Omit to drop everything.
+<a href=#285 id=285 data-nosnippet>285</a>    </span><span class="kw">pub </span>entities: <span class="prelude-ty">Option</span>&lt;Vec&lt;IdArgument&gt;&gt;,
+<a href=#286 id=286 data-nosnippet>286</a>    <span class="doccomment">/// The changeset revision you last saw (changeset_revision of a write result, or list_changesets); if it changed since, nothing is dropped.
+<a href=#287 id=287 data-nosnippet>287</a>    </span><span class="kw">pub </span>revision: <span class="prelude-ty">Option</span>&lt;i32&gt;,
+<a href=#288 id=288 data-nosnippet>288</a>}
+<a href=#289 id=289 data-nosnippet>289</a>
+<a href=#290 id=290 data-nosnippet>290</a><span class="attr">#[derive(Debug, Deserialize, JsonSchema)]
+<a href=#291 id=291 data-nosnippet>291</a>#[serde(deny_unknown_fields)]
+<a href=#292 id=292 data-nosnippet>292</a></span><span class="kw">pub struct </span>GetPreviewLinkArgs {
+<a href=#293 id=293 data-nosnippet>293</a>    <span class="attr">#[schemars(extend(<span class="string">"x-mcp-header" </span>= <span class="string">"Course"</span>))]
+<a href=#294 id=294 data-nosnippet>294</a>    </span><span class="kw">pub </span>course: IdArgument,
+<a href=#295 id=295 data-nosnippet>295</a>    <span class="doccomment">/// One page; its link comes back as `url`. Give this or `pages`, or neither for one link to the whole changeset (all pages of the course when nothing is staged).
+<a href=#296 id=296 data-nosnippet>296</a>    </span><span class="kw">pub </span>page: <span class="prelude-ty">Option</span>&lt;IdArgument&gt;,
+<a href=#297 id=297 data-nosnippet>297</a>    <span class="doccomment">/// Several pages; their links come back in `previews`, one per page. Give this or `page`, or neither for one link to the whole changeset (all pages of the course when nothing is staged).
+<a href=#298 id=298 data-nosnippet>298</a>    </span><span class="kw">pub </span>pages: <span class="prelude-ty">Option</span>&lt;Vec&lt;IdArgument&gt;&gt;,
+<a href=#299 id=299 data-nosnippet>299</a>}
+<a href=#300 id=300 data-nosnippet>300</a>
+<a href=#301 id=301 data-nosnippet>301</a><span class="attr">#[derive(Debug, Deserialize, JsonSchema)]
+<a href=#302 id=302 data-nosnippet>302</a>#[serde(deny_unknown_fields)]
+<a href=#303 id=303 data-nosnippet>303</a></span><span class="kw">pub struct </span>GetHistoryArgs {
+<a href=#304 id=304 data-nosnippet>304</a>    <span class="attr">#[schemars(extend(<span class="string">"x-mcp-header" </span>= <span class="string">"Course"</span>))]
+<a href=#305 id=305 data-nosnippet>305</a>    </span><span class="kw">pub </span>course: IdArgument,
+<a href=#306 id=306 data-nosnippet>306</a>    <span class="doccomment">/// A page, chapter, module, term or reference id; none lists the whole course.
+<a href=#307 id=307 data-nosnippet>307</a>    </span><span class="kw">pub </span>entity: <span class="prelude-ty">Option</span>&lt;IdArgument&gt;,
+<a href=#308 id=308 data-nosnippet>308</a>    <span class="kw">pub </span>limit: <span class="prelude-ty">Option</span>&lt;u32&gt;,
+<a href=#309 id=309 data-nosnippet>309</a>}
+<a href=#310 id=310 data-nosnippet>310</a>
+<a href=#311 id=311 data-nosnippet>311</a><span class="attr">#[derive(Debug, Deserialize, JsonSchema)]
+<a href=#312 id=312 data-nosnippet>312</a>#[serde(deny_unknown_fields)]
+<a href=#313 id=313 data-nosnippet>313</a></span><span class="kw">pub struct </span>RevertChangeArgs {
+<a href=#314 id=314 data-nosnippet>314</a>    <span class="attr">#[schemars(extend(<span class="string">"x-mcp-header" </span>= <span class="string">"Course"</span>))]
+<a href=#315 id=315 data-nosnippet>315</a>    </span><span class="kw">pub </span>course: IdArgument,
+<a href=#316 id=316 data-nosnippet>316</a>    <span class="doccomment">/// The write call's id from get_history.
+<a href=#317 id=317 data-nosnippet>317</a>    </span><span class="kw">pub </span>call: IdArgument,
+<a href=#318 id=318 data-nosnippet>318</a>    <span class="attr">#[serde(default)]
+<a href=#319 id=319 data-nosnippet>319</a>    </span><span class="kw">pub </span>dry_run: bool,
+<a href=#320 id=320 data-nosnippet>320</a>}
+<a href=#321 id=321 data-nosnippet>321</a>
+<a href=#322 id=322 data-nosnippet>322</a><span class="attr">#[derive(Debug, Deserialize, JsonSchema)]
+<a href=#323 id=323 data-nosnippet>323</a>#[serde(deny_unknown_fields)]
+<a href=#324 id=324 data-nosnippet>324</a></span><span class="kw">pub struct </span>ReadPublicCourseArgs {
+<a href=#325 id=325 data-nosnippet>325</a>    <span class="doccomment">/// A courses.mooc.fi course or page URL, /org/&lt;organization&gt;/courses/&lt;course&gt;/&lt;page path&gt;. Or give course_slug.
+<a href=#326 id=326 data-nosnippet>326</a>    </span><span class="kw">pub </span>url: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#327 id=327 data-nosnippet>327</a>    <span class="doccomment">/// The course's slug, instead of url.
+<a href=#328 id=328 data-nosnippet>328</a>    </span><span class="kw">pub </span>course_slug: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#329 id=329 data-nosnippet>329</a>    <span class="doccomment">/// Page path in the course, e.g. /chapter-1/loops; / is the front page. Overrides the URL's page. None reads the outline.
+<a href=#330 id=330 data-nosnippet>330</a>    </span><span class="kw">pub </span>path: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#331 id=331 data-nosnippet>331</a>    <span class="doccomment">/// Where to continue a long page or outline; next_offset of the previous result.
+<a href=#332 id=332 data-nosnippet>332</a>    </span><span class="kw">pub </span>offset: <span class="prelude-ty">Option</span>&lt;u32&gt;,
+<a href=#333 id=333 data-nosnippet>333</a>}
+<a href=#334 id=334 data-nosnippet>334</a>
+<a href=#335 id=335 data-nosnippet>335</a><span class="attr">#[derive(Debug, Deserialize, JsonSchema)]
+<a href=#336 id=336 data-nosnippet>336</a>#[serde(deny_unknown_fields)]
+<a href=#337 id=337 data-nosnippet>337</a></span><span class="kw">pub struct </span>GuideArgs {
+<a href=#338 id=338 data-nosnippet>338</a>    <span class="doccomment">/// e.g. ["core/paragraph", "moocfi/infobox"].
+<a href=#339 id=339 data-nosnippet>339</a>    </span><span class="kw">pub </span>block_types: <span class="prelude-ty">Option</span>&lt;Vec&lt;String&gt;&gt;,
+<a href=#340 id=340 data-nosnippet>340</a>    <span class="kw">pub </span>topics: <span class="prelude-ty">Option</span>&lt;Vec&lt;GuideTopic&gt;&gt;,
+<a href=#341 id=341 data-nosnippet>341</a>    <span class="doccomment">/// Global admins: exercise service slugs whose private spec schema to return, e.g. ["tmc"].
+<a href=#342 id=342 data-nosnippet>342</a>    </span><span class="kw">pub </span>exercise_types: <span class="prelude-ty">Option</span>&lt;Vec&lt;String&gt;&gt;,
 <a href=#343 id=343 data-nosnippet>343</a>}
+<a href=#344 id=344 data-nosnippet>344</a>
+<a href=#345 id=345 data-nosnippet>345</a><span class="attr">#[derive(Debug, Deserialize, JsonSchema)]
+<a href=#346 id=346 data-nosnippet>346</a>#[serde(deny_unknown_fields)]
+<a href=#347 id=347 data-nosnippet>347</a></span><span class="kw">pub struct </span>GetExerciseRepositoriesArgs {
+<a href=#348 id=348 data-nosnippet>348</a>    <span class="attr">#[schemars(extend(<span class="string">"x-mcp-header" </span>= <span class="string">"Course"</span>))]
+<a href=#349 id=349 data-nosnippet>349</a>    </span><span class="kw">pub </span>course: IdArgument,
+<a href=#350 id=350 data-nosnippet>350</a>    <span class="doccomment">/// List this repository's exercises; without it, only the repositories are listed.
+<a href=#351 id=351 data-nosnippet>351</a>    </span><span class="kw">pub </span>repository: <span class="prelude-ty">Option</span>&lt;IdArgument&gt;,
+<a href=#352 id=352 data-nosnippet>352</a>    <span class="doccomment">/// With repository: only exercises of this part, e.g. "part01".
+<a href=#353 id=353 data-nosnippet>353</a>    </span><span class="kw">pub </span>part: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#354 id=354 data-nosnippet>354</a>    <span class="doccomment">/// With repository: where to continue a long list; next_offset of the previous result.
+<a href=#355 id=355 data-nosnippet>355</a>    </span><span class="kw">pub </span>offset: <span class="prelude-ty">Option</span>&lt;u32&gt;,
+<a href=#356 id=356 data-nosnippet>356</a>}
+<a href=#357 id=357 data-nosnippet>357</a>
+<a href=#358 id=358 data-nosnippet>358</a><span class="doccomment">/// What `manage_exercise_repository` does.
+<a href=#359 id=359 data-nosnippet>359</a></span><span class="attr">#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+<a href=#360 id=360 data-nosnippet>360</a>#[serde(rename_all = <span class="string">"snake_case"</span>)]
+<a href=#361 id=361 data-nosnippet>361</a></span><span class="kw">pub enum </span>RepositoryAction {
+<a href=#362 id=362 data-nosnippet>362</a>    Add,
+<a href=#363 id=363 data-nosnippet>363</a>    Update,
+<a href=#364 id=364 data-nosnippet>364</a>    Sync,
+<a href=#365 id=365 data-nosnippet>365</a>    Delete,
+<a href=#366 id=366 data-nosnippet>366</a>}
+<a href=#367 id=367 data-nosnippet>367</a>
+<a href=#368 id=368 data-nosnippet>368</a><span class="attr">#[derive(Debug, Deserialize, JsonSchema)]
+<a href=#369 id=369 data-nosnippet>369</a>#[serde(deny_unknown_fields)]
+<a href=#370 id=370 data-nosnippet>370</a></span><span class="kw">pub struct </span>ManageExerciseRepositoryArgs {
+<a href=#371 id=371 data-nosnippet>371</a>    <span class="attr">#[schemars(extend(<span class="string">"x-mcp-header" </span>= <span class="string">"Course"</span>))]
+<a href=#372 id=372 data-nosnippet>372</a>    </span><span class="kw">pub </span>course: IdArgument,
+<a href=#373 id=373 data-nosnippet>373</a>    <span class="kw">pub </span>action: RepositoryAction,
+<a href=#374 id=374 data-nosnippet>374</a>    <span class="doccomment">/// The repository to update, sync or delete.
+<a href=#375 id=375 data-nosnippet>375</a>    </span><span class="kw">pub </span>repository: <span class="prelude-ty">Option</span>&lt;IdArgument&gt;,
+<a href=#376 id=376 data-nosnippet>376</a>    <span class="doccomment">/// Clone URL: https://, ssh:// or git@host:path. Required for add.
+<a href=#377 id=377 data-nosnippet>377</a>    </span><span class="kw">pub </span>url: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#378 id=378 data-nosnippet>378</a>    <span class="doccomment">/// Branch to sync; leave out for the default branch, null to clear it on update.
+<a href=#379 id=379 data-nosnippet>379</a>    </span><span class="attr">#[serde(default, deserialize_with = <span class="string">"present"</span>)]
+<a href=#380 id=380 data-nosnippet>380</a>    #[schemars(with = <span class="string">"Option&lt;String&gt;"</span>)]
+<a href=#381 id=381 data-nosnippet>381</a>    </span><span class="kw">pub </span>branch: <span class="prelude-ty">Option</span>&lt;<span class="prelude-ty">Option</span>&lt;String&gt;&gt;,
+<a href=#382 id=382 data-nosnippet>382</a>    <span class="doccomment">/// Generate a new deploy key pair; the result has the public key to add to the repository (read-only).
+<a href=#383 id=383 data-nosnippet>383</a>    </span><span class="attr">#[serde(default)]
+<a href=#384 id=384 data-nosnippet>384</a>    </span><span class="kw">pub </span>generate_deploy_key: bool,
+<a href=#385 id=385 data-nosnippet>385</a>    <span class="doccomment">/// delete: delete even though exercise tasks use the repository's exercises.
+<a href=#386 id=386 data-nosnippet>386</a>    </span><span class="attr">#[serde(default)]
+<a href=#387 id=387 data-nosnippet>387</a>    </span><span class="kw">pub </span>even_if_in_use: bool,
+<a href=#388 id=388 data-nosnippet>388</a>}
+<a href=#389 id=389 data-nosnippet>389</a>
+<a href=#390 id=390 data-nosnippet>390</a><span class="doccomment">/// An operation of `patch_exercise_tasks`.
+<a href=#391 id=391 data-nosnippet>391</a></span><span class="attr">#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+<a href=#392 id=392 data-nosnippet>392</a>#[serde(rename_all = <span class="string">"snake_case"</span>)]
+<a href=#393 id=393 data-nosnippet>393</a></span><span class="kw">pub enum </span>TaskOpKind {
+<a href=#394 id=394 data-nosnippet>394</a>    LinkRepositoryExercise,
+<a href=#395 id=395 data-nosnippet>395</a>    UnlinkRepositoryExercise,
+<a href=#396 id=396 data-nosnippet>396</a>    ReplaceTask,
+<a href=#397 id=397 data-nosnippet>397</a>    AddTask,
+<a href=#398 id=398 data-nosnippet>398</a>    RemoveTask,
+<a href=#399 id=399 data-nosnippet>399</a>    MoveTask,
+<a href=#400 id=400 data-nosnippet>400</a>    AddSlide,
+<a href=#401 id=401 data-nosnippet>401</a>    RemoveSlide,
+<a href=#402 id=402 data-nosnippet>402</a>}
+<a href=#403 id=403 data-nosnippet>403</a>
+<a href=#404 id=404 data-nosnippet>404</a><span class="doccomment">/// How students answer a TMC task.
+<a href=#405 id=405 data-nosnippet>405</a></span><span class="attr">#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+<a href=#406 id=406 data-nosnippet>406</a>#[serde(rename_all = <span class="string">"snake_case"</span>)]
+<a href=#407 id=407 data-nosnippet>407</a></span><span class="kw">pub enum </span>AnswerType {
+<a href=#408 id=408 data-nosnippet>408</a>    <span class="doccomment">/// Students download the exercise and submit from their own editor.
+<a href=#409 id=409 data-nosnippet>409</a>    </span>Editor,
+<a href=#410 id=410 data-nosnippet>410</a>    <span class="doccomment">/// Students solve it in the browser; Python exercises only.
+<a href=#411 id=411 data-nosnippet>411</a>    </span>Browser,
+<a href=#412 id=412 data-nosnippet>412</a>}
+<a href=#413 id=413 data-nosnippet>413</a>
+<a href=#414 id=414 data-nosnippet>414</a><span class="doccomment">/// One op; which fields it takes depends on `op`.
+<a href=#415 id=415 data-nosnippet>415</a></span><span class="attr">#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+<a href=#416 id=416 data-nosnippet>416</a>#[serde(deny_unknown_fields)]
+<a href=#417 id=417 data-nosnippet>417</a></span><span class="kw">pub struct </span>TaskOp {
+<a href=#418 id=418 data-nosnippet>418</a>    <span class="kw">pub </span>op: TaskOpKind,
+<a href=#419 id=419 data-nosnippet>419</a>    <span class="doccomment">/// Task id or $label.
+<a href=#420 id=420 data-nosnippet>420</a>    </span><span class="kw">pub </span>task: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#421 id=421 data-nosnippet>421</a>    <span class="doccomment">/// Slide id or $label: add_task's and move_task's target, remove_slide's slide.
+<a href=#422 id=422 data-nosnippet>422</a>    </span><span class="kw">pub </span>slide: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#423 id=423 data-nosnippet>423</a>    <span class="doccomment">/// Task or slide id or $label to put the new or moved item before; default: the end.
+<a href=#424 id=424 data-nosnippet>424</a>    </span><span class="kw">pub </span>before: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#425 id=425 data-nosnippet>425</a>    <span class="doccomment">/// Repository exercise id from get_exercise_repositories.
+<a href=#426 id=426 data-nosnippet>426</a>    </span><span class="kw">pub </span>repository_exercise: <span class="prelude-ty">Option</span>&lt;IdArgument&gt;,
+<a href=#427 id=427 data-nosnippet>427</a>    <span class="doccomment">/// With a repository exercise; default editor.
+<a href=#428 id=428 data-nosnippet>428</a>    </span><span class="kw">pub </span>answer_type: <span class="prelude-ty">Option</span>&lt;AnswerType&gt;,
+<a href=#429 id=429 data-nosnippet>429</a>    <span class="doccomment">/// Exercise service slug, e.g. quizzes; replace_task's and unlink_repository_exercise's target.
+<a href=#430 id=430 data-nosnippet>430</a>    </span><span class="kw">pub </span>exercise_type: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#431 id=431 data-nosnippet>431</a>    <span class="doccomment">/// The new private spec; checked against the service's schema when it serves one.
+<a href=#432 id=432 data-nosnippet>432</a>    </span><span class="kw">pub </span>private_spec: <span class="prelude-ty">Option</span>&lt;Value&gt;,
+<a href=#433 id=433 data-nosnippet>433</a>    <span class="doccomment">/// "$name" for the task or slide add_task or add_slide creates.
+<a href=#434 id=434 data-nosnippet>434</a>    </span><span class="kw">pub </span>label: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#435 id=435 data-nosnippet>435</a>}
+<a href=#436 id=436 data-nosnippet>436</a>
+<a href=#437 id=437 data-nosnippet>437</a><span class="doccomment">/// Serialized as the call's audit record, without the course the record has already.
+<a href=#438 id=438 data-nosnippet>438</a></span><span class="attr">#[derive(Debug, Serialize, Deserialize, JsonSchema)]
+<a href=#439 id=439 data-nosnippet>439</a>#[serde(deny_unknown_fields)]
+<a href=#440 id=440 data-nosnippet>440</a></span><span class="kw">pub struct </span>PatchExerciseTasksArgs {
+<a href=#441 id=441 data-nosnippet>441</a>    <span class="attr">#[schemars(extend(<span class="string">"x-mcp-header" </span>= <span class="string">"Course"</span>))]
+<a href=#442 id=442 data-nosnippet>442</a>    #[serde(skip_serializing)]
+<a href=#443 id=443 data-nosnippet>443</a>    </span><span class="kw">pub </span>course: IdArgument,
+<a href=#444 id=444 data-nosnippet>444</a>    <span class="kw">pub </span>exercise: IdArgument,
+<a href=#445 id=445 data-nosnippet>445</a>    <span class="doccomment">/// Applied in order; all or nothing.
+<a href=#446 id=446 data-nosnippet>446</a>    </span><span class="kw">pub </span>ops: Vec&lt;TaskOp&gt;,
+<a href=#447 id=447 data-nosnippet>447</a>    <span class="attr">#[serde(default)]
+<a href=#448 id=448 data-nosnippet>448</a>    </span><span class="kw">pub </span>dry_run: bool,
+<a href=#449 id=449 data-nosnippet>449</a>}
 </code></pre></div></section></main></body></html>

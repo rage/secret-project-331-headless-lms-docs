@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["registry"],"mod":["bulk","changesets","exercise","guide","history","patches","public_course","reads","uploads"]};
+window.SIDEBAR_ITEMS = {"fn":["registry"],"mod":["bulk","changesets","exercise","guide","history","patches","public_course","reads","repositories","uploads"]};

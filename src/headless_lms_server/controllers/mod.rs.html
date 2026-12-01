@@ -82,59 +82,75 @@
 <a href=#82 id=82 data-nosnippet>82</a>        .service(web::scope(<span class="string">"/health"</span>).configure(health::_add_routes))
 <a href=#83 id=83 data-nosnippet>83</a>        .service(web::scope(<span class="string">"/tmc-server"</span>).configure(tmc_server::_add_routes))
 <a href=#84 id=84 data-nosnippet>84</a>        .service(web::scope(<span class="string">"/moocfi"</span>).configure(moocfi::_add_routes))
-<a href=#85 id=85 data-nosnippet>85</a>        .service({
-<a href=#86 id=86 data-nosnippet>86</a>            <span class="kw">let </span>[per_grant, per_user] = mcp_rate_limits(app_conf.test_mode);
-<a href=#87 id=87 data-nosnippet>87</a>            <span class="comment">// Registered inside out: authentication runs first and gives the limits their key.
-<a href=#88 id=88 data-nosnippet>88</a>            </span>web::scope(<span class="string">"/mcp"</span>)
-<a href=#89 id=89 data-nosnippet>89</a>                .wrap(per_grant)
-<a href=#90 id=90 data-nosnippet>90</a>                .wrap(per_user)
-<a href=#91 id=91 data-nosnippet>91</a>                .wrap(actix_web::middleware::from_fn(
-<a href=#92 id=92 data-nosnippet>92</a>                    headless_lms_mcp::http::auth::authenticate,
-<a href=#93 id=93 data-nosnippet>93</a>                ))
-<a href=#94 id=94 data-nosnippet>94</a>                .configure(headless_lms_mcp::http::configure)
-<a href=#95 id=95 data-nosnippet>95</a>        })
-<a href=#96 id=96 data-nosnippet>96</a>        .default_service(web::to(not_found));
-<a href=#97 id=97 data-nosnippet>97</a>    <span class="kw">if </span>app_conf.test_chatbot &amp;&amp; app_conf.test_mode {
-<a href=#98 id=98 data-nosnippet>98</a>        cfg.service(web::scope(<span class="string">"/mock-azure"</span>).configure(mock_azure::_add_routes))
-<a href=#99 id=99 data-nosnippet>99</a>            .service(
-<a href=#100 id=100 data-nosnippet>100</a>                web::scope(<span class="string">"/mock-document-storage"</span>).configure(mock_document_storage::_add_routes),
-<a href=#101 id=101 data-nosnippet>101</a>            );
-<a href=#102 id=102 data-nosnippet>102</a>    }
-<a href=#103 id=103 data-nosnippet>103</a>    <span class="kw">if </span>app_conf.test_sisu &amp;&amp; app_conf.test_mode {
-<a href=#104 id=104 data-nosnippet>104</a>        cfg.service(web::scope(<span class="string">"/mock-sisu"</span>).configure(mock_sisu::_add_routes));
-<a href=#105 id=105 data-nosnippet>105</a>    }
-<a href=#106 id=106 data-nosnippet>106</a>    <span class="kw">if </span>app_conf.test_suotar &amp;&amp; app_conf.test_mode {
-<a href=#107 id=107 data-nosnippet>107</a>        cfg.service(mock_suotar::scope());
+<a href=#85 id=85 data-nosnippet>85</a>        <span class="comment">// Signed upload links are their own credential. Must match the MCP crate's UPLOAD_LINK_ROUTE.
+<a href=#86 id=86 data-nosnippet>86</a>        </span>.service(
+<a href=#87 id=87 data-nosnippet>87</a>            web::scope(<span class="string">"/mcp-uploads"</span>)
+<a href=#88 id=88 data-nosnippet>88</a>                .wrap(mcp_upload_rate_limit(app_conf.test_mode))
+<a href=#89 id=89 data-nosnippet>89</a>                .configure(headless_lms_mcp::http::configure_upload_links),
+<a href=#90 id=90 data-nosnippet>90</a>        )
+<a href=#91 id=91 data-nosnippet>91</a>        .service({
+<a href=#92 id=92 data-nosnippet>92</a>            <span class="kw">let </span>[per_grant, per_user] = mcp_rate_limits(app_conf.test_mode);
+<a href=#93 id=93 data-nosnippet>93</a>            <span class="comment">// Registered inside out: authentication runs first and gives the limits their key.
+<a href=#94 id=94 data-nosnippet>94</a>            </span>web::scope(<span class="string">"/mcp"</span>)
+<a href=#95 id=95 data-nosnippet>95</a>                .wrap(per_grant)
+<a href=#96 id=96 data-nosnippet>96</a>                .wrap(per_user)
+<a href=#97 id=97 data-nosnippet>97</a>                .wrap(actix_web::middleware::from_fn(
+<a href=#98 id=98 data-nosnippet>98</a>                    headless_lms_mcp::http::auth::authenticate,
+<a href=#99 id=99 data-nosnippet>99</a>                ))
+<a href=#100 id=100 data-nosnippet>100</a>                .configure(headless_lms_mcp::http::configure)
+<a href=#101 id=101 data-nosnippet>101</a>        })
+<a href=#102 id=102 data-nosnippet>102</a>        .default_service(web::to(not_found));
+<a href=#103 id=103 data-nosnippet>103</a>    <span class="kw">if </span>app_conf.test_chatbot &amp;&amp; app_conf.test_mode {
+<a href=#104 id=104 data-nosnippet>104</a>        cfg.service(web::scope(<span class="string">"/mock-azure"</span>).configure(mock_azure::_add_routes))
+<a href=#105 id=105 data-nosnippet>105</a>            .service(
+<a href=#106 id=106 data-nosnippet>106</a>                web::scope(<span class="string">"/mock-document-storage"</span>).configure(mock_document_storage::_add_routes),
+<a href=#107 id=107 data-nosnippet>107</a>            );
 <a href=#108 id=108 data-nosnippet>108</a>    }
-<a href=#109 id=109 data-nosnippet>109</a>    <span class="kw">if </span>app_conf.test_moocfi &amp;&amp; app_conf.test_mode {
-<a href=#110 id=110 data-nosnippet>110</a>        cfg.service(web::scope(<span class="string">"/mock-moocfi"</span>).configure(mock_moocfi::_add_routes));
+<a href=#109 id=109 data-nosnippet>109</a>    <span class="kw">if </span>app_conf.test_sisu &amp;&amp; app_conf.test_mode {
+<a href=#110 id=110 data-nosnippet>110</a>        cfg.service(web::scope(<span class="string">"/mock-sisu"</span>).configure(mock_sisu::_add_routes));
 <a href=#111 id=111 data-nosnippet>111</a>    }
-<a href=#112 id=112 data-nosnippet>112</a>}
-<a href=#113 id=113 data-nosnippet>113</a>
-<a href=#114 id=114 data-nosnippet>114</a><span class="doccomment">/// The MCP server's limits, per grant and per user. A user's grants together get twice what one
-<a href=#115 id=115 data-nosnippet>115</a>/// grant does, so one runaway agent cannot use up the quota of the user's other agent.
-<a href=#116 id=116 data-nosnippet>116</a></span><span class="kw">fn </span>mcp_rate_limits(test_mode: bool) -&gt; [RateLimit; <span class="number">2</span>] {
-<a href=#117 id=117 data-nosnippet>117</a>    <span class="kw">let </span>multiplier = <span class="kw">if </span>test_mode { <span class="number">100 </span>} <span class="kw">else </span>{ <span class="number">1 </span>};
-<a href=#118 id=118 data-nosnippet>118</a>    <span class="kw">let </span>limit = |per_minute: u64, per_hour: u64, key| {
-<a href=#119 id=119 data-nosnippet>119</a>        RateLimit::new(RateLimitConfig {
-<a href=#120 id=120 data-nosnippet>120</a>            per_minute: <span class="prelude-val">Some</span>(per_minute * multiplier),
-<a href=#121 id=121 data-nosnippet>121</a>            per_hour: <span class="prelude-val">Some</span>(per_hour * multiplier),
-<a href=#122 id=122 data-nosnippet>122</a>            ..Default::default()
-<a href=#123 id=123 data-nosnippet>123</a>        })
-<a href=#124 id=124 data-nosnippet>124</a>        .keyed_by(key)
-<a href=#125 id=125 data-nosnippet>125</a>    };
-<a href=#126 id=126 data-nosnippet>126</a>    [
-<a href=#127 id=127 data-nosnippet>127</a>        limit(<span class="number">120</span>, <span class="number">3000</span>, RateLimitKey::Grant),
-<a href=#128 id=128 data-nosnippet>128</a>        limit(<span class="number">240</span>, <span class="number">6000</span>, RateLimitKey::User),
-<a href=#129 id=129 data-nosnippet>129</a>    ]
-<a href=#130 id=130 data-nosnippet>130</a>}
-<a href=#131 id=131 data-nosnippet>131</a>
-<a href=#132 id=132 data-nosnippet>132</a><span class="kw">async fn </span>not_found(req: HttpRequest) -&gt; HttpResponse {
-<a href=#133 id=133 data-nosnippet>133</a>    ControllerError::new(
-<a href=#134 id=134 data-nosnippet>134</a>        ControllerErrorType::NotFound,
-<a href=#135 id=135 data-nosnippet>135</a>        <span class="macro">format!</span>(<span class="string">"No handler found for route '{}'"</span>, req.path()),
-<a href=#136 id=136 data-nosnippet>136</a>        <span class="prelude-val">None</span>,
-<a href=#137 id=137 data-nosnippet>137</a>    )
-<a href=#138 id=138 data-nosnippet>138</a>    .error_response()
-<a href=#139 id=139 data-nosnippet>139</a>}
+<a href=#112 id=112 data-nosnippet>112</a>    <span class="kw">if </span>app_conf.test_suotar &amp;&amp; app_conf.test_mode {
+<a href=#113 id=113 data-nosnippet>113</a>        cfg.service(mock_suotar::scope());
+<a href=#114 id=114 data-nosnippet>114</a>    }
+<a href=#115 id=115 data-nosnippet>115</a>    <span class="kw">if </span>app_conf.test_moocfi &amp;&amp; app_conf.test_mode {
+<a href=#116 id=116 data-nosnippet>116</a>        cfg.service(web::scope(<span class="string">"/mock-moocfi"</span>).configure(mock_moocfi::_add_routes));
+<a href=#117 id=117 data-nosnippet>117</a>    }
+<a href=#118 id=118 data-nosnippet>118</a>}
+<a href=#119 id=119 data-nosnippet>119</a>
+<a href=#120 id=120 data-nosnippet>120</a><span class="doccomment">/// The MCP server's limits, per grant and per user. A user's grants together get twice what one
+<a href=#121 id=121 data-nosnippet>121</a>/// grant does, so one runaway agent cannot use up the quota of the user's other agent.
+<a href=#122 id=122 data-nosnippet>122</a></span><span class="kw">fn </span>mcp_rate_limits(test_mode: bool) -&gt; [RateLimit; <span class="number">2</span>] {
+<a href=#123 id=123 data-nosnippet>123</a>    <span class="kw">let </span>multiplier = <span class="kw">if </span>test_mode { <span class="number">100 </span>} <span class="kw">else </span>{ <span class="number">1 </span>};
+<a href=#124 id=124 data-nosnippet>124</a>    <span class="kw">let </span>limit = |per_minute: u64, per_hour: u64, key| {
+<a href=#125 id=125 data-nosnippet>125</a>        RateLimit::new(RateLimitConfig {
+<a href=#126 id=126 data-nosnippet>126</a>            per_minute: <span class="prelude-val">Some</span>(per_minute * multiplier),
+<a href=#127 id=127 data-nosnippet>127</a>            per_hour: <span class="prelude-val">Some</span>(per_hour * multiplier),
+<a href=#128 id=128 data-nosnippet>128</a>            ..Default::default()
+<a href=#129 id=129 data-nosnippet>129</a>        })
+<a href=#130 id=130 data-nosnippet>130</a>        .keyed_by(key)
+<a href=#131 id=131 data-nosnippet>131</a>    };
+<a href=#132 id=132 data-nosnippet>132</a>    [
+<a href=#133 id=133 data-nosnippet>133</a>        limit(<span class="number">120</span>, <span class="number">3000</span>, RateLimitKey::Grant),
+<a href=#134 id=134 data-nosnippet>134</a>        limit(<span class="number">240</span>, <span class="number">6000</span>, RateLimitKey::User),
+<a href=#135 id=135 data-nosnippet>135</a>    ]
+<a href=#136 id=136 data-nosnippet>136</a>}
+<a href=#137 id=137 data-nosnippet>137</a>
+<a href=#138 id=138 data-nosnippet>138</a><span class="doccomment">/// Per client IP: upload links carry no user until their token is read.
+<a href=#139 id=139 data-nosnippet>139</a></span><span class="kw">fn </span>mcp_upload_rate_limit(test_mode: bool) -&gt; RateLimit {
+<a href=#140 id=140 data-nosnippet>140</a>    <span class="kw">let </span>multiplier = <span class="kw">if </span>test_mode { <span class="number">100 </span>} <span class="kw">else </span>{ <span class="number">1 </span>};
+<a href=#141 id=141 data-nosnippet>141</a>    RateLimit::new(RateLimitConfig {
+<a href=#142 id=142 data-nosnippet>142</a>        per_minute: <span class="prelude-val">Some</span>(<span class="number">30 </span>* multiplier),
+<a href=#143 id=143 data-nosnippet>143</a>        per_hour: <span class="prelude-val">Some</span>(<span class="number">300 </span>* multiplier),
+<a href=#144 id=144 data-nosnippet>144</a>        ..Default::default()
+<a href=#145 id=145 data-nosnippet>145</a>    })
+<a href=#146 id=146 data-nosnippet>146</a>}
+<a href=#147 id=147 data-nosnippet>147</a>
+<a href=#148 id=148 data-nosnippet>148</a><span class="kw">async fn </span>not_found(req: HttpRequest) -&gt; HttpResponse {
+<a href=#149 id=149 data-nosnippet>149</a>    ControllerError::new(
+<a href=#150 id=150 data-nosnippet>150</a>        ControllerErrorType::NotFound,
+<a href=#151 id=151 data-nosnippet>151</a>        <span class="macro">format!</span>(<span class="string">"No handler found for route '{}'"</span>, req.path()),
+<a href=#152 id=152 data-nosnippet>152</a>        <span class="prelude-val">None</span>,
+<a href=#153 id=153 data-nosnippet>153</a>    )
+<a href=#154 id=154 data-nosnippet>154</a>    .error_response()
+<a href=#155 id=155 data-nosnippet>155</a>}
 </code></pre></div></section></main></body></html>
