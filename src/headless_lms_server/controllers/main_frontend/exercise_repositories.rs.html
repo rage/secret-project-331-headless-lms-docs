@@ -226,7 +226,7 @@
 <a href=#226 id=226 data-nosnippet>226</a>) -&gt; ControllerResult&lt;web::Json&lt;bool&gt;&gt; {
 <a href=#227 id=227 data-nosnippet>227</a>    <span class="kw">let </span><span class="kw-2">mut </span>conn = pool.acquire().<span class="kw">await</span><span class="question-mark">?</span>;
 <a href=#228 id=228 data-nosnippet>228</a>    <span class="kw">let </span>token = authorize_repository_edit(<span class="kw-2">&amp;mut </span>conn, <span class="kw-2">*</span>id, <span class="prelude-val">Some</span>(user.id)).<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#229 id=229 data-nosnippet>229</a>    models::exercise_repositories::request_sync(<span class="kw-2">&amp;mut </span>conn, <span class="kw-2">*</span>id).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#229 id=229 data-nosnippet>229</a>    models::exercise_repositories::request_sync(<span class="kw-2">&amp;mut </span>conn, <span class="kw-2">*</span>id, <span class="bool-val">false</span>).<span class="kw">await</span><span class="question-mark">?</span>;
 <a href=#230 id=230 data-nosnippet>230</a>    token.authorized_ok(web::Json(<span class="bool-val">true</span>))
 <a href=#231 id=231 data-nosnippet>231</a>}
 <a href=#232 id=232 data-nosnippet>232</a>

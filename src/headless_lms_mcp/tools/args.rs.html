@@ -385,66 +385,69 @@
 <a href=#385 id=385 data-nosnippet>385</a>    <span class="doccomment">/// delete: delete even though exercise tasks use the repository's exercises.
 <a href=#386 id=386 data-nosnippet>386</a>    </span><span class="attr">#[serde(default)]
 <a href=#387 id=387 data-nosnippet>387</a>    </span><span class="kw">pub </span>even_if_in_use: bool,
-<a href=#388 id=388 data-nosnippet>388</a>}
-<a href=#389 id=389 data-nosnippet>389</a>
-<a href=#390 id=390 data-nosnippet>390</a><span class="doccomment">/// An operation of `patch_exercise_tasks`.
-<a href=#391 id=391 data-nosnippet>391</a></span><span class="attr">#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-<a href=#392 id=392 data-nosnippet>392</a>#[serde(rename_all = <span class="string">"snake_case"</span>)]
-<a href=#393 id=393 data-nosnippet>393</a></span><span class="kw">pub enum </span>TaskOpKind {
-<a href=#394 id=394 data-nosnippet>394</a>    LinkRepositoryExercise,
-<a href=#395 id=395 data-nosnippet>395</a>    UnlinkRepositoryExercise,
-<a href=#396 id=396 data-nosnippet>396</a>    ReplaceTask,
-<a href=#397 id=397 data-nosnippet>397</a>    AddTask,
-<a href=#398 id=398 data-nosnippet>398</a>    RemoveTask,
-<a href=#399 id=399 data-nosnippet>399</a>    MoveTask,
-<a href=#400 id=400 data-nosnippet>400</a>    AddSlide,
-<a href=#401 id=401 data-nosnippet>401</a>    RemoveSlide,
-<a href=#402 id=402 data-nosnippet>402</a>}
-<a href=#403 id=403 data-nosnippet>403</a>
-<a href=#404 id=404 data-nosnippet>404</a><span class="doccomment">/// How students answer a TMC task.
-<a href=#405 id=405 data-nosnippet>405</a></span><span class="attr">#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-<a href=#406 id=406 data-nosnippet>406</a>#[serde(rename_all = <span class="string">"snake_case"</span>)]
-<a href=#407 id=407 data-nosnippet>407</a></span><span class="kw">pub enum </span>AnswerType {
-<a href=#408 id=408 data-nosnippet>408</a>    <span class="doccomment">/// Students download the exercise and submit from their own editor.
-<a href=#409 id=409 data-nosnippet>409</a>    </span>Editor,
-<a href=#410 id=410 data-nosnippet>410</a>    <span class="doccomment">/// Students solve it in the browser; Python exercises only.
-<a href=#411 id=411 data-nosnippet>411</a>    </span>Browser,
-<a href=#412 id=412 data-nosnippet>412</a>}
-<a href=#413 id=413 data-nosnippet>413</a>
-<a href=#414 id=414 data-nosnippet>414</a><span class="doccomment">/// One op; which fields it takes depends on `op`.
-<a href=#415 id=415 data-nosnippet>415</a></span><span class="attr">#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
-<a href=#416 id=416 data-nosnippet>416</a>#[serde(deny_unknown_fields)]
-<a href=#417 id=417 data-nosnippet>417</a></span><span class="kw">pub struct </span>TaskOp {
-<a href=#418 id=418 data-nosnippet>418</a>    <span class="kw">pub </span>op: TaskOpKind,
-<a href=#419 id=419 data-nosnippet>419</a>    <span class="doccomment">/// Task id or $label.
-<a href=#420 id=420 data-nosnippet>420</a>    </span><span class="kw">pub </span>task: <span class="prelude-ty">Option</span>&lt;String&gt;,
-<a href=#421 id=421 data-nosnippet>421</a>    <span class="doccomment">/// Slide id or $label: add_task's and move_task's target, remove_slide's slide.
-<a href=#422 id=422 data-nosnippet>422</a>    </span><span class="kw">pub </span>slide: <span class="prelude-ty">Option</span>&lt;String&gt;,
-<a href=#423 id=423 data-nosnippet>423</a>    <span class="doccomment">/// Task or slide id or $label to put the new or moved item before; default: the end.
-<a href=#424 id=424 data-nosnippet>424</a>    </span><span class="kw">pub </span>before: <span class="prelude-ty">Option</span>&lt;String&gt;,
-<a href=#425 id=425 data-nosnippet>425</a>    <span class="doccomment">/// Repository exercise id from get_exercise_repositories.
-<a href=#426 id=426 data-nosnippet>426</a>    </span><span class="kw">pub </span>repository_exercise: <span class="prelude-ty">Option</span>&lt;IdArgument&gt;,
-<a href=#427 id=427 data-nosnippet>427</a>    <span class="doccomment">/// With a repository exercise; default editor.
-<a href=#428 id=428 data-nosnippet>428</a>    </span><span class="kw">pub </span>answer_type: <span class="prelude-ty">Option</span>&lt;AnswerType&gt;,
-<a href=#429 id=429 data-nosnippet>429</a>    <span class="doccomment">/// Exercise service slug, e.g. quizzes; replace_task's and unlink_repository_exercise's target.
-<a href=#430 id=430 data-nosnippet>430</a>    </span><span class="kw">pub </span>exercise_type: <span class="prelude-ty">Option</span>&lt;String&gt;,
-<a href=#431 id=431 data-nosnippet>431</a>    <span class="doccomment">/// The new private spec; checked against the service's schema when it serves one.
-<a href=#432 id=432 data-nosnippet>432</a>    </span><span class="kw">pub </span>private_spec: <span class="prelude-ty">Option</span>&lt;Value&gt;,
-<a href=#433 id=433 data-nosnippet>433</a>    <span class="doccomment">/// "$name" for the task or slide add_task or add_slide creates.
-<a href=#434 id=434 data-nosnippet>434</a>    </span><span class="kw">pub </span>label: <span class="prelude-ty">Option</span>&lt;String&gt;,
-<a href=#435 id=435 data-nosnippet>435</a>}
-<a href=#436 id=436 data-nosnippet>436</a>
-<a href=#437 id=437 data-nosnippet>437</a><span class="doccomment">/// Serialized as the call's audit record, without the course the record has already.
-<a href=#438 id=438 data-nosnippet>438</a></span><span class="attr">#[derive(Debug, Serialize, Deserialize, JsonSchema)]
-<a href=#439 id=439 data-nosnippet>439</a>#[serde(deny_unknown_fields)]
-<a href=#440 id=440 data-nosnippet>440</a></span><span class="kw">pub struct </span>PatchExerciseTasksArgs {
-<a href=#441 id=441 data-nosnippet>441</a>    <span class="attr">#[schemars(extend(<span class="string">"x-mcp-header" </span>= <span class="string">"Course"</span>))]
-<a href=#442 id=442 data-nosnippet>442</a>    #[serde(skip_serializing)]
-<a href=#443 id=443 data-nosnippet>443</a>    </span><span class="kw">pub </span>course: IdArgument,
-<a href=#444 id=444 data-nosnippet>444</a>    <span class="kw">pub </span>exercise: IdArgument,
-<a href=#445 id=445 data-nosnippet>445</a>    <span class="doccomment">/// Applied in order; all or nothing.
-<a href=#446 id=446 data-nosnippet>446</a>    </span><span class="kw">pub </span>ops: Vec&lt;TaskOp&gt;,
-<a href=#447 id=447 data-nosnippet>447</a>    <span class="attr">#[serde(default)]
-<a href=#448 id=448 data-nosnippet>448</a>    </span><span class="kw">pub </span>dry_run: bool,
-<a href=#449 id=449 data-nosnippet>449</a>}
+<a href=#388 id=388 data-nosnippet>388</a>    <span class="doccomment">/// sync: re-derive the specs of every task using the repository's exercises, not only those whose exercise changed.
+<a href=#389 id=389 data-nosnippet>389</a>    </span><span class="attr">#[serde(default)]
+<a href=#390 id=390 data-nosnippet>390</a>    </span><span class="kw">pub </span>refresh_specs: bool,
+<a href=#391 id=391 data-nosnippet>391</a>}
+<a href=#392 id=392 data-nosnippet>392</a>
+<a href=#393 id=393 data-nosnippet>393</a><span class="doccomment">/// An operation of `patch_exercise_tasks`.
+<a href=#394 id=394 data-nosnippet>394</a></span><span class="attr">#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+<a href=#395 id=395 data-nosnippet>395</a>#[serde(rename_all = <span class="string">"snake_case"</span>)]
+<a href=#396 id=396 data-nosnippet>396</a></span><span class="kw">pub enum </span>TaskOpKind {
+<a href=#397 id=397 data-nosnippet>397</a>    LinkRepositoryExercise,
+<a href=#398 id=398 data-nosnippet>398</a>    UnlinkRepositoryExercise,
+<a href=#399 id=399 data-nosnippet>399</a>    ReplaceTask,
+<a href=#400 id=400 data-nosnippet>400</a>    AddTask,
+<a href=#401 id=401 data-nosnippet>401</a>    RemoveTask,
+<a href=#402 id=402 data-nosnippet>402</a>    MoveTask,
+<a href=#403 id=403 data-nosnippet>403</a>    AddSlide,
+<a href=#404 id=404 data-nosnippet>404</a>    RemoveSlide,
+<a href=#405 id=405 data-nosnippet>405</a>}
+<a href=#406 id=406 data-nosnippet>406</a>
+<a href=#407 id=407 data-nosnippet>407</a><span class="doccomment">/// How students answer a TMC task.
+<a href=#408 id=408 data-nosnippet>408</a></span><span class="attr">#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+<a href=#409 id=409 data-nosnippet>409</a>#[serde(rename_all = <span class="string">"snake_case"</span>)]
+<a href=#410 id=410 data-nosnippet>410</a></span><span class="kw">pub enum </span>AnswerType {
+<a href=#411 id=411 data-nosnippet>411</a>    <span class="doccomment">/// Students download the exercise and submit from their own editor.
+<a href=#412 id=412 data-nosnippet>412</a>    </span>Editor,
+<a href=#413 id=413 data-nosnippet>413</a>    <span class="doccomment">/// Students solve it in the browser; Python exercises only.
+<a href=#414 id=414 data-nosnippet>414</a>    </span>Browser,
+<a href=#415 id=415 data-nosnippet>415</a>}
+<a href=#416 id=416 data-nosnippet>416</a>
+<a href=#417 id=417 data-nosnippet>417</a><span class="doccomment">/// One op; which fields it takes depends on `op`.
+<a href=#418 id=418 data-nosnippet>418</a></span><span class="attr">#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+<a href=#419 id=419 data-nosnippet>419</a>#[serde(deny_unknown_fields)]
+<a href=#420 id=420 data-nosnippet>420</a></span><span class="kw">pub struct </span>TaskOp {
+<a href=#421 id=421 data-nosnippet>421</a>    <span class="kw">pub </span>op: TaskOpKind,
+<a href=#422 id=422 data-nosnippet>422</a>    <span class="doccomment">/// Task id or $label.
+<a href=#423 id=423 data-nosnippet>423</a>    </span><span class="kw">pub </span>task: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#424 id=424 data-nosnippet>424</a>    <span class="doccomment">/// Slide id or $label: add_task's and move_task's target, remove_slide's slide.
+<a href=#425 id=425 data-nosnippet>425</a>    </span><span class="kw">pub </span>slide: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#426 id=426 data-nosnippet>426</a>    <span class="doccomment">/// Task or slide id or $label to put the new or moved item before; default: the end.
+<a href=#427 id=427 data-nosnippet>427</a>    </span><span class="kw">pub </span>before: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#428 id=428 data-nosnippet>428</a>    <span class="doccomment">/// Repository exercise id from get_exercise_repositories.
+<a href=#429 id=429 data-nosnippet>429</a>    </span><span class="kw">pub </span>repository_exercise: <span class="prelude-ty">Option</span>&lt;IdArgument&gt;,
+<a href=#430 id=430 data-nosnippet>430</a>    <span class="doccomment">/// With a repository exercise; default editor.
+<a href=#431 id=431 data-nosnippet>431</a>    </span><span class="kw">pub </span>answer_type: <span class="prelude-ty">Option</span>&lt;AnswerType&gt;,
+<a href=#432 id=432 data-nosnippet>432</a>    <span class="doccomment">/// Exercise service slug, e.g. quizzes; replace_task's and unlink_repository_exercise's target.
+<a href=#433 id=433 data-nosnippet>433</a>    </span><span class="kw">pub </span>exercise_type: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#434 id=434 data-nosnippet>434</a>    <span class="doccomment">/// The new private spec; checked against the service's schema when it serves one.
+<a href=#435 id=435 data-nosnippet>435</a>    </span><span class="kw">pub </span>private_spec: <span class="prelude-ty">Option</span>&lt;Value&gt;,
+<a href=#436 id=436 data-nosnippet>436</a>    <span class="doccomment">/// "$name" for the task or slide add_task or add_slide creates.
+<a href=#437 id=437 data-nosnippet>437</a>    </span><span class="kw">pub </span>label: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#438 id=438 data-nosnippet>438</a>}
+<a href=#439 id=439 data-nosnippet>439</a>
+<a href=#440 id=440 data-nosnippet>440</a><span class="doccomment">/// Serialized as the call's audit record, without the course the record has already.
+<a href=#441 id=441 data-nosnippet>441</a></span><span class="attr">#[derive(Debug, Serialize, Deserialize, JsonSchema)]
+<a href=#442 id=442 data-nosnippet>442</a>#[serde(deny_unknown_fields)]
+<a href=#443 id=443 data-nosnippet>443</a></span><span class="kw">pub struct </span>PatchExerciseTasksArgs {
+<a href=#444 id=444 data-nosnippet>444</a>    <span class="attr">#[schemars(extend(<span class="string">"x-mcp-header" </span>= <span class="string">"Course"</span>))]
+<a href=#445 id=445 data-nosnippet>445</a>    #[serde(skip_serializing)]
+<a href=#446 id=446 data-nosnippet>446</a>    </span><span class="kw">pub </span>course: IdArgument,
+<a href=#447 id=447 data-nosnippet>447</a>    <span class="kw">pub </span>exercise: IdArgument,
+<a href=#448 id=448 data-nosnippet>448</a>    <span class="doccomment">/// Applied in order; all or nothing.
+<a href=#449 id=449 data-nosnippet>449</a>    </span><span class="kw">pub </span>ops: Vec&lt;TaskOp&gt;,
+<a href=#450 id=450 data-nosnippet>450</a>    <span class="attr">#[serde(default)]
+<a href=#451 id=451 data-nosnippet>451</a>    </span><span class="kw">pub </span>dry_run: bool,
+<a href=#452 id=452 data-nosnippet>452</a>}
 </code></pre></div></section></main></body></html>
