@@ -11,14 +11,14 @@
 <a href=#11 id=11 data-nosnippet>11</a>capability, and submit rejects a task whose service lacks it.
 <a href=#12 id=12 data-nosnippet>12</a>*/
 <a href=#13 id=13 data-nosnippet>13</a></span><span class="kw">use </span><span class="kw">crate</span>::controllers::helpers::file_uploading;
-<a href=#14 id=14 data-nosnippet>14</a><span class="kw">use </span><span class="kw">crate</span>::domain::error::{BadRequestReason, ForbiddenReason, bad_request_with_reason};
-<a href=#15 id=15 data-nosnippet>15</a><span class="kw">use </span><span class="kw">crate</span>::domain::exercise_services::token::UserFromOAuthToken;
-<a href=#16 id=16 data-nosnippet>16</a><span class="kw">use </span><span class="kw">crate</span>::domain::models_requests::{<span class="self">self</span>, JwtKey};
-<a href=#17 id=17 data-nosnippet>17</a><span class="kw">use </span><span class="kw">crate</span>::domain::rate_limit_middleware_builder::{EndpointLimiters, RateLimitConfig};
-<a href=#18 id=18 data-nosnippet>18</a><span class="kw">use </span><span class="kw">crate</span>::prelude::<span class="kw-2">*</span>;
-<a href=#19 id=19 data-nosnippet>19</a><span class="kw">use </span>actix_web::FromRequest;
-<a href=#20 id=20 data-nosnippet>20</a><span class="kw">use </span>exercise_services_api <span class="kw">as </span>api;
-<a href=#21 id=21 data-nosnippet>21</a><span class="kw">use </span>headless_lms_base::version::Version;
+<a href=#14 id=14 data-nosnippet>14</a><span class="kw">use </span><span class="kw">crate</span>::domain::exercise_services::token::UserFromOAuthToken;
+<a href=#15 id=15 data-nosnippet>15</a><span class="kw">use </span><span class="kw">crate</span>::domain::models_requests::{<span class="self">self</span>, JwtKey};
+<a href=#16 id=16 data-nosnippet>16</a><span class="kw">use </span><span class="kw">crate</span>::domain::rate_limit_middleware_builder::{EndpointLimiters, RateLimitConfig};
+<a href=#17 id=17 data-nosnippet>17</a><span class="kw">use </span><span class="kw">crate</span>::prelude::<span class="kw-2">*</span>;
+<a href=#18 id=18 data-nosnippet>18</a><span class="kw">use </span>actix_web::FromRequest;
+<a href=#19 id=19 data-nosnippet>19</a><span class="kw">use </span>exercise_services_api <span class="kw">as </span>api;
+<a href=#20 id=20 data-nosnippet>20</a><span class="kw">use </span>headless_lms_base::version::Version;
+<a href=#21 id=21 data-nosnippet>21</a><span class="kw">use </span>headless_lms_models::errors::MessageKey;
 <a href=#22 id=22 data-nosnippet>22</a><span class="kw">use </span>headless_lms_models::exercises::{ActivityProgress, GradingProgress};
 <a href=#23 id=23 data-nosnippet>23</a><span class="kw">use </span>headless_lms_models::user_exercise_states::{ReviewingStage, UserExerciseState};
 <a href=#24 id=24 data-nosnippet>24</a><span class="kw">use </span>headless_lms_utils::course_url::course_page_url;

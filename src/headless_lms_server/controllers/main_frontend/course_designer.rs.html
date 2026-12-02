@@ -6,20 +6,20 @@
 <a href=#6 id=6 data-nosnippet>6</a>
 <a href=#7 id=7 data-nosnippet>7</a><span class="kw">use </span>actix_web::HttpResponse;
 <a href=#8 id=8 data-nosnippet>8</a><span class="kw">use </span>chrono::NaiveDate;
-<a href=#9 id=9 data-nosnippet>9</a><span class="kw">use </span>models::application_task_default_language_models::{<span class="self">self</span>, ApplicationTask};
-<a href=#10 id=10 data-nosnippet>10</a><span class="kw">use </span>models::chatbot_configurations::CourseChatbotOption;
-<a href=#11 id=11 data-nosnippet>11</a><span class="kw">use </span>models::course_designer_plans::{
-<a href=#12 id=12 data-nosnippet>12</a>    CourseDesignerCourseSize, CourseDesignerPlan, CourseDesignerPlanDetails,
-<a href=#13 id=13 data-nosnippet>13</a>    CourseDesignerPlanMember, CourseDesignerPlanStageTask, CourseDesignerPlanSummary,
-<a href=#14 id=14 data-nosnippet>14</a>    CourseDesignerScheduleStageInput, CourseDesignerStage, CourseDesignerSupportPlan,
-<a href=#15 id=15 data-nosnippet>15</a>    PlanMemberWithDetails,
-<a href=#16 id=16 data-nosnippet>16</a>};
-<a href=#17 id=17 data-nosnippet>17</a><span class="kw">use </span>models::course_designer_stage_workspace::CourseDesignerStageWorkspace;
-<a href=#18 id=18 data-nosnippet>18</a><span class="kw">use </span>models::courses::Course;
-<a href=#19 id=19 data-nosnippet>19</a><span class="kw">use </span>models::library::course_designer::CourseFromPlanOptions;
-<a href=#20 id=20 data-nosnippet>20</a><span class="kw">use </span>utoipa::{OpenApi, ToSchema};
-<a href=#21 id=21 data-nosnippet>21</a>
-<a href=#22 id=22 data-nosnippet>22</a><span class="kw">use </span><span class="kw">crate</span>::domain::error::{BadRequestReason, bad_request_with_reason};
+<a href=#9 id=9 data-nosnippet>9</a><span class="kw">use </span>headless_lms_models::errors::MessageKey;
+<a href=#10 id=10 data-nosnippet>10</a><span class="kw">use </span>models::application_task_default_language_models::{<span class="self">self</span>, ApplicationTask};
+<a href=#11 id=11 data-nosnippet>11</a><span class="kw">use </span>models::chatbot_configurations::CourseChatbotOption;
+<a href=#12 id=12 data-nosnippet>12</a><span class="kw">use </span>models::course_designer_plans::{
+<a href=#13 id=13 data-nosnippet>13</a>    CourseDesignerCourseSize, CourseDesignerPlan, CourseDesignerPlanDetails,
+<a href=#14 id=14 data-nosnippet>14</a>    CourseDesignerPlanMember, CourseDesignerPlanStageTask, CourseDesignerPlanSummary,
+<a href=#15 id=15 data-nosnippet>15</a>    CourseDesignerScheduleStageInput, CourseDesignerStage, CourseDesignerSupportPlan,
+<a href=#16 id=16 data-nosnippet>16</a>    PlanMemberWithDetails,
+<a href=#17 id=17 data-nosnippet>17</a>};
+<a href=#18 id=18 data-nosnippet>18</a><span class="kw">use </span>models::course_designer_stage_workspace::CourseDesignerStageWorkspace;
+<a href=#19 id=19 data-nosnippet>19</a><span class="kw">use </span>models::courses::Course;
+<a href=#20 id=20 data-nosnippet>20</a><span class="kw">use </span>models::library::course_designer::CourseFromPlanOptions;
+<a href=#21 id=21 data-nosnippet>21</a><span class="kw">use </span>utoipa::{OpenApi, ToSchema};
+<a href=#22 id=22 data-nosnippet>22</a>
 <a href=#23 id=23 data-nosnippet>23</a><span class="kw">use </span><span class="kw">crate</span>::domain::models_requests::{<span class="self">self</span>, JwtKey};
 <a href=#24 id=24 data-nosnippet>24</a><span class="kw">use </span><span class="kw">crate</span>::prelude::<span class="kw-2">*</span>;
 <a href=#25 id=25 data-nosnippet>25</a>
@@ -868,92 +868,93 @@
 <a href=#868 id=868 data-nosnippet>868</a>    .<span class="kw">await
 <a href=#869 id=869 data-nosnippet>869</a>    </span>.map_err(|e| {
 <a href=#870 id=870 data-nosnippet>870</a>        <span class="macro">error!</span>(<span class="string">"Drafting a course from plan {} failed: {e}"</span>, <span class="kw-2">*</span>plan_id);
-<a href=#871 id=871 data-nosnippet>871</a>        bad_request_with_reason(
-<a href=#872 id=872 data-nosnippet>872</a>            BadRequestReason::CourseDraftingFailed,
-<a href=#873 id=873 data-nosnippet>873</a>            <span class="string">"Drafting the course with AI failed. Nothing was created; try again."</span>.to_string(),
+<a href=#871 id=871 data-nosnippet>871</a>        <span class="macro">controller_err!</span>(
+<a href=#872 id=872 data-nosnippet>872</a>            BadRequest,
+<a href=#873 id=873 data-nosnippet>873</a>            <span class="string">"Drafting the course with AI failed. Nothing was created; try again."</span>.to_string()
 <a href=#874 id=874 data-nosnippet>874</a>        )
-<a href=#875 id=875 data-nosnippet>875</a>    })<span class="question-mark">?</span>;
-<a href=#876 id=876 data-nosnippet>876</a>    <span class="kw">let </span><span class="kw-2">mut </span>conn = pool.acquire().<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#877 id=877 data-nosnippet>877</a>    <span class="kw">let </span>course = models::library::course_designer::create_course_from_plan(
-<a href=#878 id=878 data-nosnippet>878</a>        <span class="kw-2">&amp;mut </span>conn,
-<a href=#879 id=879 data-nosnippet>879</a>        app_conf.as_ref(),
-<a href=#880 id=880 data-nosnippet>880</a>        user.id,
-<a href=#881 id=881 data-nosnippet>881</a>        <span class="kw-2">&amp;</span>options,
-<a href=#882 id=882 data-nosnippet>882</a>        <span class="kw-2">&amp;</span>source,
-<a href=#883 id=883 data-nosnippet>883</a>        <span class="kw-2">&amp;</span>drafts,
-<a href=#884 id=884 data-nosnippet>884</a>        models_requests::make_spec_fetcher(
-<a href=#885 id=885 data-nosnippet>885</a>            app_conf.base_url.clone(),
-<a href=#886 id=886 data-nosnippet>886</a>            request_id.<span class="number">0</span>,
-<a href=#887 id=887 data-nosnippet>887</a>            Arc::clone(<span class="kw-2">&amp;</span>jwt_key),
-<a href=#888 id=888 data-nosnippet>888</a>        ),
-<a href=#889 id=889 data-nosnippet>889</a>        models_requests::fetch_service_info,
-<a href=#890 id=890 data-nosnippet>890</a>    )
-<a href=#891 id=891 data-nosnippet>891</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#892 id=892 data-nosnippet>892</a>    token.authorized_ok(web::Json(course))
-<a href=#893 id=893 data-nosnippet>893</a>}
-<a href=#894 id=894 data-nosnippet>894</a>
-<a href=#895 id=895 data-nosnippet>895</a><span class="doccomment">/// Routes of `/api/v0/main-frontend/course-plan-courses`, which has an ingress of its own
-<a href=#896 id=896 data-nosnippet>896</a>/// (`kubernetes/base/ingress-ai-suggestions.yml`).
-<a href=#897 id=897 data-nosnippet>897</a></span><span class="kw">pub fn </span>_add_course_creation_routes(cfg: <span class="kw-2">&amp;mut </span>ServiceConfig) {
-<a href=#898 id=898 data-nosnippet>898</a>    cfg.route(<span class="string">"/{plan_id}"</span>, web::post().to(post_create_course_from_plan));
-<a href=#899 id=899 data-nosnippet>899</a>}
-<a href=#900 id=900 data-nosnippet>900</a>
-<a href=#901 id=901 data-nosnippet>901</a><span class="kw">pub fn </span>_add_routes(cfg: <span class="kw-2">&amp;mut </span>ServiceConfig) {
-<a href=#902 id=902 data-nosnippet>902</a>    cfg.route(<span class="string">"/support/plans"</span>, web::get().to(get_support_plans))
-<a href=#903 id=903 data-nosnippet>903</a>        .route(
-<a href=#904 id=904 data-nosnippet>904</a>            <span class="string">"/support/assistant-chatbots"</span>,
-<a href=#905 id=905 data-nosnippet>905</a>            web::get().to(get_support_assistant_chatbots),
-<a href=#906 id=906 data-nosnippet>906</a>        )
-<a href=#907 id=907 data-nosnippet>907</a>        .route(<span class="string">""</span>, web::post().to(post_new_plan))
-<a href=#908 id=908 data-nosnippet>908</a>        .route(<span class="string">""</span>, web::get().to(get_plans))
-<a href=#909 id=909 data-nosnippet>909</a>        .route(<span class="string">"/{plan_id}"</span>, web::get().to(get_plan))
-<a href=#910 id=910 data-nosnippet>910</a>        .route(
-<a href=#911 id=911 data-nosnippet>911</a>            <span class="string">"/{plan_id}/schedule/suggestions"</span>,
-<a href=#912 id=912 data-nosnippet>912</a>            web::post().to(post_schedule_suggestion),
-<a href=#913 id=913 data-nosnippet>913</a>        )
-<a href=#914 id=914 data-nosnippet>914</a>        .route(<span class="string">"/{plan_id}/schedule"</span>, web::put().to(put_schedule))
-<a href=#915 id=915 data-nosnippet>915</a>        .route(
-<a href=#916 id=916 data-nosnippet>916</a>            <span class="string">"/{plan_id}/schedule/finalize"</span>,
-<a href=#917 id=917 data-nosnippet>917</a>            web::post().to(post_finalize_schedule),
-<a href=#918 id=918 data-nosnippet>918</a>        )
-<a href=#919 id=919 data-nosnippet>919</a>        .route(
-<a href=#920 id=920 data-nosnippet>920</a>            <span class="string">"/{plan_id}/stages/advance"</span>,
-<a href=#921 id=921 data-nosnippet>921</a>            web::post().to(post_advance_stage),
-<a href=#922 id=922 data-nosnippet>922</a>        )
-<a href=#923 id=923 data-nosnippet>923</a>        .route(
-<a href=#924 id=924 data-nosnippet>924</a>            <span class="string">"/{plan_id}/stages/{stage}/extend"</span>,
-<a href=#925 id=925 data-nosnippet>925</a>            web::post().to(post_extend_stage),
-<a href=#926 id=926 data-nosnippet>926</a>        )
-<a href=#927 id=927 data-nosnippet>927</a>        .route(
-<a href=#928 id=928 data-nosnippet>928</a>            <span class="string">"/{plan_id}/stages/{stage}/workspace"</span>,
-<a href=#929 id=929 data-nosnippet>929</a>            web::patch().to(patch_stage_workspace),
-<a href=#930 id=930 data-nosnippet>930</a>        )
-<a href=#931 id=931 data-nosnippet>931</a>        .route(
-<a href=#932 id=932 data-nosnippet>932</a>            <span class="string">"/{plan_id}/stages/{stage_id}/tasks"</span>,
-<a href=#933 id=933 data-nosnippet>933</a>            web::post().to(post_stage_task),
-<a href=#934 id=934 data-nosnippet>934</a>        )
-<a href=#935 id=935 data-nosnippet>935</a>        .route(<span class="string">"/{plan_id}/tasks/{task_id}"</span>, web::patch().to(patch_task))
-<a href=#936 id=936 data-nosnippet>936</a>        .route(<span class="string">"/{plan_id}/tasks/{task_id}"</span>, web::delete().to(delete_task))
-<a href=#937 id=937 data-nosnippet>937</a>        .route(<span class="string">"/{plan_id}/members"</span>, web::get().to(get_plan_members))
-<a href=#938 id=938 data-nosnippet>938</a>        .route(<span class="string">"/{plan_id}/members"</span>, web::post().to(post_plan_member))
-<a href=#939 id=939 data-nosnippet>939</a>        .route(
-<a href=#940 id=940 data-nosnippet>940</a>            <span class="string">"/{plan_id}/members/{user_id}"</span>,
-<a href=#941 id=941 data-nosnippet>941</a>            web::delete().to(delete_plan_member),
-<a href=#942 id=942 data-nosnippet>942</a>        )
-<a href=#943 id=943 data-nosnippet>943</a>        .route(<span class="string">"/{plan_id}/vision"</span>, web::put().to(put_great_mooc_vision))
-<a href=#944 id=944 data-nosnippet>944</a>        .route(
-<a href=#945 id=945 data-nosnippet>945</a>            <span class="string">"/{plan_id}/tasks/{task_id}/assignee"</span>,
-<a href=#946 id=946 data-nosnippet>946</a>            web::put().to(put_task_assignee),
-<a href=#947 id=947 data-nosnippet>947</a>        )
-<a href=#948 id=948 data-nosnippet>948</a>        .route(
-<a href=#949 id=949 data-nosnippet>949</a>            <span class="string">"/{plan_id}/schedule/adjustment"</span>,
-<a href=#950 id=950 data-nosnippet>950</a>            web::put().to(put_schedule_adjustment),
-<a href=#951 id=951 data-nosnippet>951</a>        )
-<a href=#952 id=952 data-nosnippet>952</a>        .route(<span class="string">"/{plan_id}/archive"</span>, web::post().to(post_archive_plan))
-<a href=#953 id=953 data-nosnippet>953</a>        .route(<span class="string">"/{plan_id}/unarchive"</span>, web::post().to(post_unarchive_plan))
-<a href=#954 id=954 data-nosnippet>954</a>        .route(
-<a href=#955 id=955 data-nosnippet>955</a>            <span class="string">"/{plan_id}/weekly-digest-subscription"</span>,
-<a href=#956 id=956 data-nosnippet>956</a>            web::put().to(put_weekly_digest_subscription),
-<a href=#957 id=957 data-nosnippet>957</a>        );
-<a href=#958 id=958 data-nosnippet>958</a>}
+<a href=#875 id=875 data-nosnippet>875</a>        .with_message_key(MessageKey::CourseDraftingFailed)
+<a href=#876 id=876 data-nosnippet>876</a>    })<span class="question-mark">?</span>;
+<a href=#877 id=877 data-nosnippet>877</a>    <span class="kw">let </span><span class="kw-2">mut </span>conn = pool.acquire().<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#878 id=878 data-nosnippet>878</a>    <span class="kw">let </span>course = models::library::course_designer::create_course_from_plan(
+<a href=#879 id=879 data-nosnippet>879</a>        <span class="kw-2">&amp;mut </span>conn,
+<a href=#880 id=880 data-nosnippet>880</a>        app_conf.as_ref(),
+<a href=#881 id=881 data-nosnippet>881</a>        user.id,
+<a href=#882 id=882 data-nosnippet>882</a>        <span class="kw-2">&amp;</span>options,
+<a href=#883 id=883 data-nosnippet>883</a>        <span class="kw-2">&amp;</span>source,
+<a href=#884 id=884 data-nosnippet>884</a>        <span class="kw-2">&amp;</span>drafts,
+<a href=#885 id=885 data-nosnippet>885</a>        models_requests::make_spec_fetcher(
+<a href=#886 id=886 data-nosnippet>886</a>            app_conf.base_url.clone(),
+<a href=#887 id=887 data-nosnippet>887</a>            request_id.<span class="number">0</span>,
+<a href=#888 id=888 data-nosnippet>888</a>            Arc::clone(<span class="kw-2">&amp;</span>jwt_key),
+<a href=#889 id=889 data-nosnippet>889</a>        ),
+<a href=#890 id=890 data-nosnippet>890</a>        models_requests::fetch_service_info,
+<a href=#891 id=891 data-nosnippet>891</a>    )
+<a href=#892 id=892 data-nosnippet>892</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#893 id=893 data-nosnippet>893</a>    token.authorized_ok(web::Json(course))
+<a href=#894 id=894 data-nosnippet>894</a>}
+<a href=#895 id=895 data-nosnippet>895</a>
+<a href=#896 id=896 data-nosnippet>896</a><span class="doccomment">/// Routes of `/api/v0/main-frontend/course-plan-courses`, which has an ingress of its own
+<a href=#897 id=897 data-nosnippet>897</a>/// (`kubernetes/base/ingress-ai-suggestions.yml`).
+<a href=#898 id=898 data-nosnippet>898</a></span><span class="kw">pub fn </span>_add_course_creation_routes(cfg: <span class="kw-2">&amp;mut </span>ServiceConfig) {
+<a href=#899 id=899 data-nosnippet>899</a>    cfg.route(<span class="string">"/{plan_id}"</span>, web::post().to(post_create_course_from_plan));
+<a href=#900 id=900 data-nosnippet>900</a>}
+<a href=#901 id=901 data-nosnippet>901</a>
+<a href=#902 id=902 data-nosnippet>902</a><span class="kw">pub fn </span>_add_routes(cfg: <span class="kw-2">&amp;mut </span>ServiceConfig) {
+<a href=#903 id=903 data-nosnippet>903</a>    cfg.route(<span class="string">"/support/plans"</span>, web::get().to(get_support_plans))
+<a href=#904 id=904 data-nosnippet>904</a>        .route(
+<a href=#905 id=905 data-nosnippet>905</a>            <span class="string">"/support/assistant-chatbots"</span>,
+<a href=#906 id=906 data-nosnippet>906</a>            web::get().to(get_support_assistant_chatbots),
+<a href=#907 id=907 data-nosnippet>907</a>        )
+<a href=#908 id=908 data-nosnippet>908</a>        .route(<span class="string">""</span>, web::post().to(post_new_plan))
+<a href=#909 id=909 data-nosnippet>909</a>        .route(<span class="string">""</span>, web::get().to(get_plans))
+<a href=#910 id=910 data-nosnippet>910</a>        .route(<span class="string">"/{plan_id}"</span>, web::get().to(get_plan))
+<a href=#911 id=911 data-nosnippet>911</a>        .route(
+<a href=#912 id=912 data-nosnippet>912</a>            <span class="string">"/{plan_id}/schedule/suggestions"</span>,
+<a href=#913 id=913 data-nosnippet>913</a>            web::post().to(post_schedule_suggestion),
+<a href=#914 id=914 data-nosnippet>914</a>        )
+<a href=#915 id=915 data-nosnippet>915</a>        .route(<span class="string">"/{plan_id}/schedule"</span>, web::put().to(put_schedule))
+<a href=#916 id=916 data-nosnippet>916</a>        .route(
+<a href=#917 id=917 data-nosnippet>917</a>            <span class="string">"/{plan_id}/schedule/finalize"</span>,
+<a href=#918 id=918 data-nosnippet>918</a>            web::post().to(post_finalize_schedule),
+<a href=#919 id=919 data-nosnippet>919</a>        )
+<a href=#920 id=920 data-nosnippet>920</a>        .route(
+<a href=#921 id=921 data-nosnippet>921</a>            <span class="string">"/{plan_id}/stages/advance"</span>,
+<a href=#922 id=922 data-nosnippet>922</a>            web::post().to(post_advance_stage),
+<a href=#923 id=923 data-nosnippet>923</a>        )
+<a href=#924 id=924 data-nosnippet>924</a>        .route(
+<a href=#925 id=925 data-nosnippet>925</a>            <span class="string">"/{plan_id}/stages/{stage}/extend"</span>,
+<a href=#926 id=926 data-nosnippet>926</a>            web::post().to(post_extend_stage),
+<a href=#927 id=927 data-nosnippet>927</a>        )
+<a href=#928 id=928 data-nosnippet>928</a>        .route(
+<a href=#929 id=929 data-nosnippet>929</a>            <span class="string">"/{plan_id}/stages/{stage}/workspace"</span>,
+<a href=#930 id=930 data-nosnippet>930</a>            web::patch().to(patch_stage_workspace),
+<a href=#931 id=931 data-nosnippet>931</a>        )
+<a href=#932 id=932 data-nosnippet>932</a>        .route(
+<a href=#933 id=933 data-nosnippet>933</a>            <span class="string">"/{plan_id}/stages/{stage_id}/tasks"</span>,
+<a href=#934 id=934 data-nosnippet>934</a>            web::post().to(post_stage_task),
+<a href=#935 id=935 data-nosnippet>935</a>        )
+<a href=#936 id=936 data-nosnippet>936</a>        .route(<span class="string">"/{plan_id}/tasks/{task_id}"</span>, web::patch().to(patch_task))
+<a href=#937 id=937 data-nosnippet>937</a>        .route(<span class="string">"/{plan_id}/tasks/{task_id}"</span>, web::delete().to(delete_task))
+<a href=#938 id=938 data-nosnippet>938</a>        .route(<span class="string">"/{plan_id}/members"</span>, web::get().to(get_plan_members))
+<a href=#939 id=939 data-nosnippet>939</a>        .route(<span class="string">"/{plan_id}/members"</span>, web::post().to(post_plan_member))
+<a href=#940 id=940 data-nosnippet>940</a>        .route(
+<a href=#941 id=941 data-nosnippet>941</a>            <span class="string">"/{plan_id}/members/{user_id}"</span>,
+<a href=#942 id=942 data-nosnippet>942</a>            web::delete().to(delete_plan_member),
+<a href=#943 id=943 data-nosnippet>943</a>        )
+<a href=#944 id=944 data-nosnippet>944</a>        .route(<span class="string">"/{plan_id}/vision"</span>, web::put().to(put_great_mooc_vision))
+<a href=#945 id=945 data-nosnippet>945</a>        .route(
+<a href=#946 id=946 data-nosnippet>946</a>            <span class="string">"/{plan_id}/tasks/{task_id}/assignee"</span>,
+<a href=#947 id=947 data-nosnippet>947</a>            web::put().to(put_task_assignee),
+<a href=#948 id=948 data-nosnippet>948</a>        )
+<a href=#949 id=949 data-nosnippet>949</a>        .route(
+<a href=#950 id=950 data-nosnippet>950</a>            <span class="string">"/{plan_id}/schedule/adjustment"</span>,
+<a href=#951 id=951 data-nosnippet>951</a>            web::put().to(put_schedule_adjustment),
+<a href=#952 id=952 data-nosnippet>952</a>        )
+<a href=#953 id=953 data-nosnippet>953</a>        .route(<span class="string">"/{plan_id}/archive"</span>, web::post().to(post_archive_plan))
+<a href=#954 id=954 data-nosnippet>954</a>        .route(<span class="string">"/{plan_id}/unarchive"</span>, web::post().to(post_unarchive_plan))
+<a href=#955 id=955 data-nosnippet>955</a>        .route(
+<a href=#956 id=956 data-nosnippet>956</a>            <span class="string">"/{plan_id}/weekly-digest-subscription"</span>,
+<a href=#957 id=957 data-nosnippet>957</a>            web::put().to(put_weekly_digest_subscription),
+<a href=#958 id=958 data-nosnippet>958</a>        );
+<a href=#959 id=959 data-nosnippet>959</a>}
 </code></pre></div></section></main></body></html>
