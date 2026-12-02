@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"enum":["StudentFacingCreditRegistrationStatus"],"struct":["StageMatch"]};
+window.SIDEBAR_ITEMS = {"enum":["StudentFacingCreditRegistrationStatus"],"fn":["is_held_for_prerequisite"],"struct":["StageMatch"]};

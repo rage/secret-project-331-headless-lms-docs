@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_COMPLETIONS_PER_REQUEST"],"fn":["_add_routes","get_credit_registration_statuses"],"static":["STATUS_LIMITS"],"struct":["CodeCreditRegistrationStatus","CompletionCreditRegistrationStatus","CreditRegistrationStatuses","CreditRegistrationStatusesRequest"]};
