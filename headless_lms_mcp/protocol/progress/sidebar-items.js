@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"struct":["ProgressReporter"]};
+window.SIDEBAR_ITEMS = {"constant":["KEEP_ALIVE_INTERVAL"],"struct":["ProgressReporter"]};
