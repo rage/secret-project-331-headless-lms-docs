@@ -95,10 +95,10 @@
 <a href=#95 id=95 data-nosnippet>95</a>    <span class="doccomment">/// The verdict as the phase stored it, which may be older than `check`.
 <a href=#96 id=96 data-nosnippet>96</a>    </span><span class="kw">pub </span>stored_config_check_message: <span class="prelude-ty">Option</span>&lt;String&gt;,
 <a href=#97 id=97 data-nosnippet>97</a>    <span class="doccomment">/// Every passed, ECTS-eligible completion on the module, whichever path owns it. Wider than
-<a href=#98 id=98 data-nosnippet>98</a>    /// what `materialize` takes, which is only the ones carrying `register_credits_via_suotar`, so
-<a href=#99 id=99 data-nosnippet>99</a>    /// a module keeps a permanent gap against `registration_count` for the completions that predate
-<a href=#100 id=100 data-nosnippet>100</a>    /// the push path. For a mooc.fi code, exactly the completions it is responsible for, withdrawn
-<a href=#101 id=101 data-nosnippet>101</a>    /// ones left out.
+<a href=#98 id=98 data-nosnippet>98</a>    /// what `materialize` takes, which is only the ones on the pipeline (`is_on_pipeline`), so a
+<a href=#99 id=99 data-nosnippet>99</a>    /// module keeps a gap against `registration_count` for the completions that predate the push
+<a href=#100 id=100 data-nosnippet>100</a>    /// path and are not taken over. For a mooc.fi code, exactly the completions it is responsible
+<a href=#101 id=101 data-nosnippet>101</a>    /// for, withdrawn ones left out.
 <a href=#102 id=102 data-nosnippet>102</a>    </span><span class="kw">pub </span>eligible_completion_count: i64,
 <a href=#103 id=103 data-nosnippet>103</a>    <span class="kw">pub </span>registration_count: i64,
 <a href=#104 id=104 data-nosnippet>104</a>    <span class="doccomment">/// Registered, already in Sisu and better grade in Sisu: the denominator the failure rate is

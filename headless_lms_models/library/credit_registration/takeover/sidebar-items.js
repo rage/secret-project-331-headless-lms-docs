@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["TAKEOVER_WAIT"],"fn":["is_taken_over","takeover_wait_ends_at"]};

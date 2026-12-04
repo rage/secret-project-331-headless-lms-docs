@@ -44,10 +44,10 @@ longer shows as broken.</p>
 which the stored verdict beside it cannot express on its own.</p>
 </div><span id="structfield.stored_config_check_message" class="structfield section-header"><a href="#structfield.stored_config_check_message" class="anchor field">§</a><code>stored_config_check_message: <a class="enum" href="https://doc.rust-lang.org/1.99.1/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;<a class="struct" href="https://doc.rust-lang.org/1.99.1/alloc/string/struct.String.html" title="struct alloc::string::String">String</a>&gt;</code></span><div class="docblock"><p>The verdict as the phase stored it, which may be older than <code>check</code>.</p>
 </div><span id="structfield.eligible_completion_count" class="structfield section-header"><a href="#structfield.eligible_completion_count" class="anchor field">§</a><code>eligible_completion_count: <a class="primitive" href="https://doc.rust-lang.org/1.99.1/std/primitive.i64.html">i64</a></code></span><div class="docblock"><p>Every passed, ECTS-eligible completion on the module, whichever path owns it. Wider than
-what <code>materialize</code> takes, which is only the ones carrying <code>register_credits_via_suotar</code>, so
-a module keeps a permanent gap against <code>registration_count</code> for the completions that predate
-the push path. For a mooc.fi code, exactly the completions it is responsible for, withdrawn
-ones left out.</p>
+what <code>materialize</code> takes, which is only the ones on the pipeline (<code>is_on_pipeline</code>), so a
+module keeps a gap against <code>registration_count</code> for the completions that predate the push
+path and are not taken over. For a mooc.fi code, exactly the completions it is responsible
+for, withdrawn ones left out.</p>
 </div><span id="structfield.registration_count" class="structfield section-header"><a href="#structfield.registration_count" class="anchor field">§</a><code>registration_count: <a class="primitive" href="https://doc.rust-lang.org/1.99.1/std/primitive.i64.html">i64</a></code></span><span id="structfield.success_count" class="structfield section-header"><a href="#structfield.success_count" class="anchor field">§</a><code>success_count: <a class="primitive" href="https://doc.rust-lang.org/1.99.1/std/primitive.i64.html">i64</a></code></span><div class="docblock"><p>Registered, already in Sisu and better grade in Sisu: the denominator the failure rate is
 taken against, with <code>failed_count</code>.</p>
 </div><span id="structfield.registered_count" class="structfield section-header"><a href="#structfield.registered_count" class="anchor field">§</a><code>registered_count: <a class="primitive" href="https://doc.rust-lang.org/1.99.1/std/primitive.i64.html">i64</a></code></span><div class="docblock"><p>Of <code>success_count</code>, registered by us.</p>
