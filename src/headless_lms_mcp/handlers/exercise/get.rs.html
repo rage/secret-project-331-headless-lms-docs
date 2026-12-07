@@ -78,133 +78,133 @@
 <a href=#78 id=78 data-nosnippet>78</a>        <span class="string">"score_maximum"</span>: exercise.score_maximum,
 <a href=#79 id=79 data-nosnippet>79</a>        <span class="string">"max_tries_per_slide"</span>: exercise.max_tries_per_slide,
 <a href=#80 id=80 data-nosnippet>80</a>        <span class="string">"limit_number_of_tries"</span>: exercise.limit_number_of_tries,
-<a href=#81 id=81 data-nosnippet>81</a>        <span class="string">"teacher_reviews_answer_after_locking"</span>: exercise.teacher_reviews_answer_after_locking,
-<a href=#82 id=82 data-nosnippet>82</a>    });
-<a href=#83 id=83 data-nosnippet>83</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(config) = own_config {
-<a href=#84 id=84 data-nosnippet>84</a>        settings[<span class="string">"review"</span>] = <span class="macro">json!</span>({
-<a href=#85 id=85 data-nosnippet>85</a>            <span class="string">"peer_reviews_to_give"</span>: config.peer_reviews_to_give,
-<a href=#86 id=86 data-nosnippet>86</a>            <span class="string">"peer_reviews_to_receive"</span>: config.peer_reviews_to_receive,
-<a href=#87 id=87 data-nosnippet>87</a>            <span class="string">"accepting_threshold"</span>: config.accepting_threshold,
-<a href=#88 id=88 data-nosnippet>88</a>            <span class="string">"processing_strategy"</span>: config.processing_strategy,
-<a href=#89 id=89 data-nosnippet>89</a>            <span class="string">"points_are_all_or_nothing"</span>: config.points_are_all_or_nothing,
-<a href=#90 id=90 data-nosnippet>90</a>            <span class="string">"question_count"</span>: question_count,
-<a href=#91 id=91 data-nosnippet>91</a>        });
-<a href=#92 id=92 data-nosnippet>92</a>    }
-<a href=#93 id=93 data-nosnippet>93</a>    settings
-<a href=#94 id=94 data-nosnippet>94</a>}
-<a href=#95 id=95 data-nosnippet>95</a>
-<a href=#96 id=96 data-nosnippet>96</a><span class="attr">#[async_trait(<span class="question-mark">?</span>Send)]
-<a href=#97 id=97 data-nosnippet>97</a></span><span class="kw">impl </span>ToolHandler&lt;McpState&gt; <span class="kw">for </span>GetExercise {
-<a href=#98 id=98 data-nosnippet>98</a>    <span class="kw">type </span>Args = GetExerciseArgs;
-<a href=#99 id=99 data-nosnippet>99</a>
-<a href=#100 id=100 data-nosnippet>100</a>    <span class="kw">async fn </span>call(
-<a href=#101 id=101 data-nosnippet>101</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
-<a href=#102 id=102 data-nosnippet>102</a>        state: <span class="kw-2">&amp;</span>McpState,
-<a href=#103 id=103 data-nosnippet>103</a>        ctx: <span class="kw-2">&amp;</span>RequestContext,
-<a href=#104 id=104 data-nosnippet>104</a>        args: GetExerciseArgs,
-<a href=#105 id=105 data-nosnippet>105</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;ToolOutcome, ToolError&gt; {
-<a href=#106 id=106 data-nosnippet>106</a>        <span class="kw">let </span>exercise_id = args.exercise.id();
-<a href=#107 id=107 data-nosnippet>107</a>        <span class="kw">let </span>view = open_course_with_exercise(state, ctx, args.course.id(), exercise_id).<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#108 id=108 data-nosnippet>108</a>        <span class="kw">let </span>exercise = view
-<a href=#109 id=109 data-nosnippet>109</a>            .staged
-<a href=#110 id=110 data-nosnippet>110</a>            .exercise(exercise_id)
-<a href=#111 id=111 data-nosnippet>111</a>            .or_else(|| view.live.exercise(exercise_id))
-<a href=#112 id=112 data-nosnippet>112</a>            .ok_or_else(|| missing_exercise(<span class="kw-2">&amp;</span>view, exercise_id))<span class="question-mark">?</span>;
-<a href=#113 id=113 data-nosnippet>113</a>        <span class="kw">let </span>page_id = view
-<a href=#114 id=114 data-nosnippet>114</a>            .exercise_page_id(exercise_id)
-<a href=#115 id=115 data-nosnippet>115</a>            .ok_or_else(|| missing_exercise(<span class="kw-2">&amp;</span>view, exercise_id))<span class="question-mark">?</span>;
-<a href=#116 id=116 data-nosnippet>116</a>        <span class="kw">let </span>page = view
-<a href=#117 id=117 data-nosnippet>117</a>            .current_page_snapshots(<span class="kw-2">&amp;mut *</span>connection(state).<span class="kw">await</span><span class="question-mark">?</span>, <span class="kw-2">&amp;</span>[page_id])
-<a href=#118 id=118 data-nosnippet>118</a>            .<span class="kw">await</span><span class="question-mark">?
-<a href=#119 id=119 data-nosnippet>119</a>            </span>.remove(<span class="kw-2">&amp;</span>page_id);
-<a href=#120 id=120 data-nosnippet>120</a>        <span class="kw">let </span>full_exercise = page
-<a href=#121 id=121 data-nosnippet>121</a>            .as_ref()
-<a href=#122 id=122 data-nosnippet>122</a>            .and_then(|page| page.exercises.iter().find(|e| e.id == exercise_id));
-<a href=#123 id=123 data-nosnippet>123</a>
-<a href=#124 id=124 data-nosnippet>124</a>        <span class="kw">let </span>selectors = <span class="kw">match </span>args.selectors {
-<a href=#125 id=125 data-nosnippet>125</a>            <span class="prelude-val">Some</span>(selectors) <span class="kw">if </span>!selectors.is_empty() =&gt; selectors,
-<a href=#126 id=126 data-nosnippet>126</a>            <span class="kw">_ </span>=&gt; {
-<a href=#127 id=127 data-nosnippet>127</a>                <span class="kw">let </span><span class="kw-2">mut </span>outline: Vec&lt;Selector&gt; = exercise
-<a href=#128 id=128 data-nosnippet>128</a>                    .tasks
-<a href=#129 id=129 data-nosnippet>129</a>                    .iter()
-<a href=#130 id=130 data-nosnippet>130</a>                    .map(|task| Selector {
-<a href=#131 id=131 data-nosnippet>131</a>                        path: <span class="prelude-val">Some</span>(<span class="macro">format!</span>(<span class="string">"/tasks/{}"</span>, task.id)),
-<a href=#132 id=132 data-nosnippet>132</a>                        ..Selector::default()
-<a href=#133 id=133 data-nosnippet>133</a>                    })
-<a href=#134 id=134 data-nosnippet>134</a>                    .collect();
-<a href=#135 id=135 data-nosnippet>135</a>                <span class="kw">if </span>instruction_lists::review_list(<span class="kw-2">&amp;</span>view.staged, exercise).is_some() {
-<a href=#136 id=136 data-nosnippet>136</a>                    outline.push(Selector {
-<a href=#137 id=137 data-nosnippet>137</a>                        path: <span class="prelude-val">Some</span>(<span class="macro">format!</span>(<span class="string">"/{REVIEW_INSTRUCTIONS}"</span>)),
-<a href=#138 id=138 data-nosnippet>138</a>                        ..Selector::default()
-<a href=#139 id=139 data-nosnippet>139</a>                    });
-<a href=#140 id=140 data-nosnippet>140</a>                }
-<a href=#141 id=141 data-nosnippet>141</a>                outline
-<a href=#142 id=142 data-nosnippet>142</a>            }
-<a href=#143 id=143 data-nosnippet>143</a>        };
-<a href=#144 id=144 data-nosnippet>144</a>        <span class="kw">let </span>options = ReadOptions {
-<a href=#145 id=145 data-nosnippet>145</a>            budget_bytes: ctx.client.result_budget_bytes() / selectors.len().max(<span class="number">1</span>),
-<a href=#146 id=146 data-nosnippet>146</a>            pending: <span class="prelude-val">None</span>,
-<a href=#147 id=147 data-nosnippet>147</a>        };
-<a href=#148 id=148 data-nosnippet>148</a>        <span class="kw">let </span><span class="kw-2">mut </span>specs_by_state: HashMap&lt;ReadState, HashMap&lt;Uuid, TaskSpecs&gt;&gt; = HashMap::new();
-<a href=#149 id=149 data-nosnippet>149</a>        <span class="kw">let </span><span class="kw-2">mut </span>reads = Vec::with_capacity(selectors.len());
-<a href=#150 id=150 data-nosnippet>150</a>        <span class="kw">for </span>selector <span class="kw">in </span><span class="kw-2">&amp;</span>selectors {
-<a href=#151 id=151 data-nosnippet>151</a>            <span class="kw">let </span>spec_path = selector.path.as_deref().and_then(parse_spec_path);
-<a href=#152 id=152 data-nosnippet>152</a>            <span class="kw">let </span><span class="prelude-val">Some</span>(spec_path) = spec_path <span class="kw">else </span>{
-<a href=#153 id=153 data-nosnippet>153</a>                reads.push(read_part(<span class="kw-2">&amp;</span>view, exercise_id, selector, <span class="kw-2">&amp;</span>options)<span class="question-mark">?</span>);
-<a href=#154 id=154 data-nosnippet>154</a>                <span class="kw">continue</span>;
-<a href=#155 id=155 data-nosnippet>155</a>            };
-<a href=#156 id=156 data-nosnippet>156</a>            <span class="kw">let </span>spec_path = spec_path<span class="question-mark">?</span>;
-<a href=#157 id=157 data-nosnippet>157</a>            <span class="kw">let </span>read_state = selector.state.unwrap_or_default();
-<a href=#158 id=158 data-nosnippet>158</a>            <span class="kw">if let </span>Entry::Vacant(entry) = specs_by_state.entry(read_state) {
-<a href=#159 id=159 data-nosnippet>159</a>                <span class="kw">let </span><span class="kw-2">mut </span>conn = connection(state).<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#160 id=160 data-nosnippet>160</a>                <span class="kw">let </span>state_page = <span class="kw">match </span>read_state {
-<a href=#161 id=161 data-nosnippet>161</a>                    ReadState::Staged =&gt; page.clone(),
-<a href=#162 id=162 data-nosnippet>162</a>                    ReadState::Published =&gt; <span class="kw">match </span>view.live.exercise_page_id(exercise_id) {
-<a href=#163 id=163 data-nosnippet>163</a>                        <span class="prelude-val">Some</span>(live_page) =&gt; {
-<a href=#164 id=164 data-nosnippet>164</a>                            entity_snapshots::load_page(<span class="kw-2">&amp;mut </span>conn, live_page).<span class="kw">await</span><span class="question-mark">?
-<a href=#165 id=165 data-nosnippet>165</a>                        </span>}
-<a href=#166 id=166 data-nosnippet>166</a>                        <span class="prelude-val">None </span>=&gt; <span class="prelude-val">None</span>,
-<a href=#167 id=167 data-nosnippet>167</a>                    },
-<a href=#168 id=168 data-nosnippet>168</a>                };
-<a href=#169 id=169 data-nosnippet>169</a>                entry.insert(
-<a href=#170 id=170 data-nosnippet>170</a>                    load_task_specs(<span class="kw-2">&amp;mut </span>conn, exercise_id, state_page.as_ref(), read_state)
-<a href=#171 id=171 data-nosnippet>171</a>                        .<span class="kw">await</span><span class="question-mark">?</span>,
-<a href=#172 id=172 data-nosnippet>172</a>                );
-<a href=#173 id=173 data-nosnippet>173</a>            }
-<a href=#174 id=174 data-nosnippet>174</a>            <span class="kw">let </span><span class="kw-2">mut </span>read = read_specs(
-<a href=#175 id=175 data-nosnippet>175</a>                <span class="kw-2">&amp;</span>spec_path,
-<a href=#176 id=176 data-nosnippet>176</a>                specs_by_state
-<a href=#177 id=177 data-nosnippet>177</a>                    .get(<span class="kw-2">&amp;</span>read_state)
-<a href=#178 id=178 data-nosnippet>178</a>                    .and_then(|specs| specs.get(<span class="kw-2">&amp;</span>spec_path.task_id)),
-<a href=#179 id=179 data-nosnippet>179</a>                options.budget_bytes,
-<a href=#180 id=180 data-nosnippet>180</a>            )<span class="question-mark">?</span>;
-<a href=#181 id=181 data-nosnippet>181</a>            read[<span class="string">"selector"</span>] = <span class="macro">json!</span>(selector);
-<a href=#182 id=182 data-nosnippet>182</a>            reads.push(read);
-<a href=#183 id=183 data-nosnippet>183</a>        }
-<a href=#184 id=184 data-nosnippet>184</a>
-<a href=#185 id=185 data-nosnippet>185</a>        <span class="kw">let </span>own_config = full_exercise.and_then(|e| {
-<a href=#186 id=186 data-nosnippet>186</a>            (!e.use_course_default_peer_or_self_review_config)
-<a href=#187 id=187 data-nosnippet>187</a>                .then_some(e.peer_or_self_review_config.as_ref())
-<a href=#188 id=188 data-nosnippet>188</a>                .flatten()
-<a href=#189 id=189 data-nosnippet>189</a>        });
-<a href=#190 id=190 data-nosnippet>190</a>        <span class="kw">let </span>question_count = full_exercise
-<a href=#191 id=191 data-nosnippet>191</a>            .and_then(|e| e.peer_or_self_review_questions.as_ref())
-<a href=#192 id=192 data-nosnippet>192</a>            .map_or(<span class="number">0</span>, Vec::len);
-<a href=#193 id=193 data-nosnippet>193</a>        <span class="kw">let </span>review_path = instruction_lists::review_list(<span class="kw-2">&amp;</span>view.staged, exercise)
-<a href=#194 id=194 data-nosnippet>194</a>            .map(|<span class="kw">_</span>| <span class="macro">format!</span>(<span class="string">"/{REVIEW_INSTRUCTIONS}"</span>));
-<a href=#195 id=195 data-nosnippet>195</a>        <span class="kw">let </span>has_submissions =
-<a href=#196 id=196 data-nosnippet>196</a>            !exercise_slide_submissions::get_exercise_ids_with_submissions_by_course_id(
-<a href=#197 id=197 data-nosnippet>197</a>                <span class="kw-2">&amp;mut *</span>connection(state).<span class="kw">await</span><span class="question-mark">?</span>,
-<a href=#198 id=198 data-nosnippet>198</a>                view.course.id,
-<a href=#199 id=199 data-nosnippet>199</a>                <span class="kw-2">&amp;</span>[exercise_id],
-<a href=#200 id=200 data-nosnippet>200</a>            )
-<a href=#201 id=201 data-nosnippet>201</a>            .<span class="kw">await</span><span class="question-mark">?
-<a href=#202 id=202 data-nosnippet>202</a>            </span>.is_empty();
-<a href=#203 id=203 data-nosnippet>203</a>        <span class="kw">let </span><span class="kw-2">mut </span>summary = <span class="macro">json!</span>({
-<a href=#204 id=204 data-nosnippet>204</a>            <span class="string">"id"</span>: exercise.id,
-<a href=#205 id=205 data-nosnippet>205</a>            <span class="string">"name"</span>: exercise.name,
-<a href=#206 id=206 data-nosnippet>206</a>            <span class="string">"page"</span>: page_id,
-<a href=#207 id=207 data-nosnippet>207</a>            <span class="string">"deadline"</span>: ExerciseDeadline::of(<span class="kw-2">&amp;</span>view.staged, exercise_id),
+<a href=#81 id=81 data-nosnippet>81</a>    });
+<a href=#82 id=82 data-nosnippet>82</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(config) = own_config {
+<a href=#83 id=83 data-nosnippet>83</a>        settings[<span class="string">"review"</span>] = <span class="macro">json!</span>({
+<a href=#84 id=84 data-nosnippet>84</a>            <span class="string">"peer_reviews_to_give"</span>: config.peer_reviews_to_give,
+<a href=#85 id=85 data-nosnippet>85</a>            <span class="string">"peer_reviews_to_receive"</span>: config.peer_reviews_to_receive,
+<a href=#86 id=86 data-nosnippet>86</a>            <span class="string">"accepting_threshold"</span>: config.accepting_threshold,
+<a href=#87 id=87 data-nosnippet>87</a>            <span class="string">"processing_strategy"</span>: config.processing_strategy,
+<a href=#88 id=88 data-nosnippet>88</a>            <span class="string">"points_are_all_or_nothing"</span>: config.points_are_all_or_nothing,
+<a href=#89 id=89 data-nosnippet>89</a>            <span class="string">"question_count"</span>: question_count,
+<a href=#90 id=90 data-nosnippet>90</a>        });
+<a href=#91 id=91 data-nosnippet>91</a>    }
+<a href=#92 id=92 data-nosnippet>92</a>    settings
+<a href=#93 id=93 data-nosnippet>93</a>}
+<a href=#94 id=94 data-nosnippet>94</a>
+<a href=#95 id=95 data-nosnippet>95</a><span class="attr">#[async_trait(<span class="question-mark">?</span>Send)]
+<a href=#96 id=96 data-nosnippet>96</a></span><span class="kw">impl </span>ToolHandler&lt;McpState&gt; <span class="kw">for </span>GetExercise {
+<a href=#97 id=97 data-nosnippet>97</a>    <span class="kw">type </span>Args = GetExerciseArgs;
+<a href=#98 id=98 data-nosnippet>98</a>
+<a href=#99 id=99 data-nosnippet>99</a>    <span class="kw">async fn </span>call(
+<a href=#100 id=100 data-nosnippet>100</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
+<a href=#101 id=101 data-nosnippet>101</a>        state: <span class="kw-2">&amp;</span>McpState,
+<a href=#102 id=102 data-nosnippet>102</a>        ctx: <span class="kw-2">&amp;</span>RequestContext,
+<a href=#103 id=103 data-nosnippet>103</a>        args: GetExerciseArgs,
+<a href=#104 id=104 data-nosnippet>104</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;ToolOutcome, ToolError&gt; {
+<a href=#105 id=105 data-nosnippet>105</a>        <span class="kw">let </span>exercise_id = args.exercise.id();
+<a href=#106 id=106 data-nosnippet>106</a>        <span class="kw">let </span>view = open_course_with_exercise(state, ctx, args.course.id(), exercise_id).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#107 id=107 data-nosnippet>107</a>        <span class="kw">let </span>exercise = view
+<a href=#108 id=108 data-nosnippet>108</a>            .staged
+<a href=#109 id=109 data-nosnippet>109</a>            .exercise(exercise_id)
+<a href=#110 id=110 data-nosnippet>110</a>            .or_else(|| view.live.exercise(exercise_id))
+<a href=#111 id=111 data-nosnippet>111</a>            .ok_or_else(|| missing_exercise(<span class="kw-2">&amp;</span>view, exercise_id))<span class="question-mark">?</span>;
+<a href=#112 id=112 data-nosnippet>112</a>        <span class="kw">let </span>page_id = view
+<a href=#113 id=113 data-nosnippet>113</a>            .exercise_page_id(exercise_id)
+<a href=#114 id=114 data-nosnippet>114</a>            .ok_or_else(|| missing_exercise(<span class="kw-2">&amp;</span>view, exercise_id))<span class="question-mark">?</span>;
+<a href=#115 id=115 data-nosnippet>115</a>        <span class="kw">let </span>page = view
+<a href=#116 id=116 data-nosnippet>116</a>            .current_page_snapshots(<span class="kw-2">&amp;mut *</span>connection(state).<span class="kw">await</span><span class="question-mark">?</span>, <span class="kw-2">&amp;</span>[page_id])
+<a href=#117 id=117 data-nosnippet>117</a>            .<span class="kw">await</span><span class="question-mark">?
+<a href=#118 id=118 data-nosnippet>118</a>            </span>.remove(<span class="kw-2">&amp;</span>page_id);
+<a href=#119 id=119 data-nosnippet>119</a>        <span class="kw">let </span>full_exercise = page
+<a href=#120 id=120 data-nosnippet>120</a>            .as_ref()
+<a href=#121 id=121 data-nosnippet>121</a>            .and_then(|page| page.exercises.iter().find(|e| e.id == exercise_id));
+<a href=#122 id=122 data-nosnippet>122</a>
+<a href=#123 id=123 data-nosnippet>123</a>        <span class="kw">let </span>selectors = <span class="kw">match </span>args.selectors {
+<a href=#124 id=124 data-nosnippet>124</a>            <span class="prelude-val">Some</span>(selectors) <span class="kw">if </span>!selectors.is_empty() =&gt; selectors,
+<a href=#125 id=125 data-nosnippet>125</a>            <span class="kw">_ </span>=&gt; {
+<a href=#126 id=126 data-nosnippet>126</a>                <span class="kw">let </span><span class="kw-2">mut </span>outline: Vec&lt;Selector&gt; = exercise
+<a href=#127 id=127 data-nosnippet>127</a>                    .tasks
+<a href=#128 id=128 data-nosnippet>128</a>                    .iter()
+<a href=#129 id=129 data-nosnippet>129</a>                    .map(|task| Selector {
+<a href=#130 id=130 data-nosnippet>130</a>                        path: <span class="prelude-val">Some</span>(<span class="macro">format!</span>(<span class="string">"/tasks/{}"</span>, task.id)),
+<a href=#131 id=131 data-nosnippet>131</a>                        ..Selector::default()
+<a href=#132 id=132 data-nosnippet>132</a>                    })
+<a href=#133 id=133 data-nosnippet>133</a>                    .collect();
+<a href=#134 id=134 data-nosnippet>134</a>                <span class="kw">if </span>instruction_lists::review_list(<span class="kw-2">&amp;</span>view.staged, exercise).is_some() {
+<a href=#135 id=135 data-nosnippet>135</a>                    outline.push(Selector {
+<a href=#136 id=136 data-nosnippet>136</a>                        path: <span class="prelude-val">Some</span>(<span class="macro">format!</span>(<span class="string">"/{REVIEW_INSTRUCTIONS}"</span>)),
+<a href=#137 id=137 data-nosnippet>137</a>                        ..Selector::default()
+<a href=#138 id=138 data-nosnippet>138</a>                    });
+<a href=#139 id=139 data-nosnippet>139</a>                }
+<a href=#140 id=140 data-nosnippet>140</a>                outline
+<a href=#141 id=141 data-nosnippet>141</a>            }
+<a href=#142 id=142 data-nosnippet>142</a>        };
+<a href=#143 id=143 data-nosnippet>143</a>        <span class="kw">let </span>options = ReadOptions {
+<a href=#144 id=144 data-nosnippet>144</a>            budget_bytes: ctx.client.result_budget_bytes() / selectors.len().max(<span class="number">1</span>),
+<a href=#145 id=145 data-nosnippet>145</a>            pending: <span class="prelude-val">None</span>,
+<a href=#146 id=146 data-nosnippet>146</a>        };
+<a href=#147 id=147 data-nosnippet>147</a>        <span class="kw">let </span><span class="kw-2">mut </span>specs_by_state: HashMap&lt;ReadState, HashMap&lt;Uuid, TaskSpecs&gt;&gt; = HashMap::new();
+<a href=#148 id=148 data-nosnippet>148</a>        <span class="kw">let </span><span class="kw-2">mut </span>reads = Vec::with_capacity(selectors.len());
+<a href=#149 id=149 data-nosnippet>149</a>        <span class="kw">for </span>selector <span class="kw">in </span><span class="kw-2">&amp;</span>selectors {
+<a href=#150 id=150 data-nosnippet>150</a>            <span class="kw">let </span>spec_path = selector.path.as_deref().and_then(parse_spec_path);
+<a href=#151 id=151 data-nosnippet>151</a>            <span class="kw">let </span><span class="prelude-val">Some</span>(spec_path) = spec_path <span class="kw">else </span>{
+<a href=#152 id=152 data-nosnippet>152</a>                reads.push(read_part(<span class="kw-2">&amp;</span>view, exercise_id, selector, <span class="kw-2">&amp;</span>options)<span class="question-mark">?</span>);
+<a href=#153 id=153 data-nosnippet>153</a>                <span class="kw">continue</span>;
+<a href=#154 id=154 data-nosnippet>154</a>            };
+<a href=#155 id=155 data-nosnippet>155</a>            <span class="kw">let </span>spec_path = spec_path<span class="question-mark">?</span>;
+<a href=#156 id=156 data-nosnippet>156</a>            <span class="kw">let </span>read_state = selector.state.unwrap_or_default();
+<a href=#157 id=157 data-nosnippet>157</a>            <span class="kw">if let </span>Entry::Vacant(entry) = specs_by_state.entry(read_state) {
+<a href=#158 id=158 data-nosnippet>158</a>                <span class="kw">let </span><span class="kw-2">mut </span>conn = connection(state).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#159 id=159 data-nosnippet>159</a>                <span class="kw">let </span>state_page = <span class="kw">match </span>read_state {
+<a href=#160 id=160 data-nosnippet>160</a>                    ReadState::Staged =&gt; page.clone(),
+<a href=#161 id=161 data-nosnippet>161</a>                    ReadState::Published =&gt; <span class="kw">match </span>view.live.exercise_page_id(exercise_id) {
+<a href=#162 id=162 data-nosnippet>162</a>                        <span class="prelude-val">Some</span>(live_page) =&gt; {
+<a href=#163 id=163 data-nosnippet>163</a>                            entity_snapshots::load_page(<span class="kw-2">&amp;mut </span>conn, live_page).<span class="kw">await</span><span class="question-mark">?
+<a href=#164 id=164 data-nosnippet>164</a>                        </span>}
+<a href=#165 id=165 data-nosnippet>165</a>                        <span class="prelude-val">None </span>=&gt; <span class="prelude-val">None</span>,
+<a href=#166 id=166 data-nosnippet>166</a>                    },
+<a href=#167 id=167 data-nosnippet>167</a>                };
+<a href=#168 id=168 data-nosnippet>168</a>                entry.insert(
+<a href=#169 id=169 data-nosnippet>169</a>                    load_task_specs(<span class="kw-2">&amp;mut </span>conn, exercise_id, state_page.as_ref(), read_state)
+<a href=#170 id=170 data-nosnippet>170</a>                        .<span class="kw">await</span><span class="question-mark">?</span>,
+<a href=#171 id=171 data-nosnippet>171</a>                );
+<a href=#172 id=172 data-nosnippet>172</a>            }
+<a href=#173 id=173 data-nosnippet>173</a>            <span class="kw">let </span><span class="kw-2">mut </span>read = read_specs(
+<a href=#174 id=174 data-nosnippet>174</a>                <span class="kw-2">&amp;</span>spec_path,
+<a href=#175 id=175 data-nosnippet>175</a>                specs_by_state
+<a href=#176 id=176 data-nosnippet>176</a>                    .get(<span class="kw-2">&amp;</span>read_state)
+<a href=#177 id=177 data-nosnippet>177</a>                    .and_then(|specs| specs.get(<span class="kw-2">&amp;</span>spec_path.task_id)),
+<a href=#178 id=178 data-nosnippet>178</a>                options.budget_bytes,
+<a href=#179 id=179 data-nosnippet>179</a>            )<span class="question-mark">?</span>;
+<a href=#180 id=180 data-nosnippet>180</a>            read[<span class="string">"selector"</span>] = <span class="macro">json!</span>(selector);
+<a href=#181 id=181 data-nosnippet>181</a>            reads.push(read);
+<a href=#182 id=182 data-nosnippet>182</a>        }
+<a href=#183 id=183 data-nosnippet>183</a>
+<a href=#184 id=184 data-nosnippet>184</a>        <span class="kw">let </span>own_config = full_exercise.and_then(|e| {
+<a href=#185 id=185 data-nosnippet>185</a>            (!e.use_course_default_peer_or_self_review_config)
+<a href=#186 id=186 data-nosnippet>186</a>                .then_some(e.peer_or_self_review_config.as_ref())
+<a href=#187 id=187 data-nosnippet>187</a>                .flatten()
+<a href=#188 id=188 data-nosnippet>188</a>        });
+<a href=#189 id=189 data-nosnippet>189</a>        <span class="kw">let </span>question_count = full_exercise
+<a href=#190 id=190 data-nosnippet>190</a>            .and_then(|e| e.peer_or_self_review_questions.as_ref())
+<a href=#191 id=191 data-nosnippet>191</a>            .map_or(<span class="number">0</span>, Vec::len);
+<a href=#192 id=192 data-nosnippet>192</a>        <span class="kw">let </span>review_path = instruction_lists::review_list(<span class="kw-2">&amp;</span>view.staged, exercise)
+<a href=#193 id=193 data-nosnippet>193</a>            .map(|<span class="kw">_</span>| <span class="macro">format!</span>(<span class="string">"/{REVIEW_INSTRUCTIONS}"</span>));
+<a href=#194 id=194 data-nosnippet>194</a>        <span class="kw">let </span>has_submissions =
+<a href=#195 id=195 data-nosnippet>195</a>            !exercise_slide_submissions::get_exercise_ids_with_submissions_by_course_id(
+<a href=#196 id=196 data-nosnippet>196</a>                <span class="kw-2">&amp;mut *</span>connection(state).<span class="kw">await</span><span class="question-mark">?</span>,
+<a href=#197 id=197 data-nosnippet>197</a>                view.course.id,
+<a href=#198 id=198 data-nosnippet>198</a>                <span class="kw-2">&amp;</span>[exercise_id],
+<a href=#199 id=199 data-nosnippet>199</a>            )
+<a href=#200 id=200 data-nosnippet>200</a>            .<span class="kw">await</span><span class="question-mark">?
+<a href=#201 id=201 data-nosnippet>201</a>            </span>.is_empty();
+<a href=#202 id=202 data-nosnippet>202</a>        <span class="kw">let </span><span class="kw-2">mut </span>summary = <span class="macro">json!</span>({
+<a href=#203 id=203 data-nosnippet>203</a>            <span class="string">"id"</span>: exercise.id,
+<a href=#204 id=204 data-nosnippet>204</a>            <span class="string">"name"</span>: exercise.name,
+<a href=#205 id=205 data-nosnippet>205</a>            <span class="string">"page"</span>: page_id,
+<a href=#206 id=206 data-nosnippet>206</a>            <span class="string">"deadline"</span>: ExerciseDeadline::of(<span class="kw-2">&amp;</span>view.staged, exercise_id),
+<a href=#207 id=207 data-nosnippet>207</a>            <span class="string">"teacher_reviews_answer_after_locking"</span>: exercise.teacher_reviews_answer_after_locking,
 <a href=#208 id=208 data-nosnippet>208</a>            <span class="string">"slides"</span>: exercise.slides,
 <a href=#209 id=209 data-nosnippet>209</a>            <span class="string">"tasks"</span>: exercise.tasks.iter().map(|task| <span class="macro">json!</span>({
 <a href=#210 id=210 data-nosnippet>210</a>                <span class="string">"id"</span>: task.id,

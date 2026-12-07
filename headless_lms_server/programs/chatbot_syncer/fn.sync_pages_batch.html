@@ -2,7 +2,7 @@
     conn: &amp;mut <a class="struct" href="../../prelude/struct.PgConnection.html" title="struct headless_lms_server::prelude::PgConnection">PgConnection</a>,
     pages: &amp;[<a class="struct" href="../../../headless_lms_models/pages/struct.Page.html" title="struct headless_lms_models::pages::Page">Page</a>],
     md_ids: &amp;[<a class="struct" href="../../prelude/struct.Uuid.html" title="struct headless_lms_server::prelude::Uuid">Uuid</a>],
-    blob_client: &amp;<a class="struct" href="../../../headless_lms_chatbot/azure_blob_storage/struct.AzureBlobClient.html" title="struct headless_lms_chatbot::azure_blob_storage::AzureBlobClient">AzureBlobClient</a>,
+    blob_client: &amp;AzureBlobClient,
     base_url: &amp;<a class="struct" href="../../prelude/struct.Url.html" title="struct headless_lms_server::prelude::Url">Url</a>,
     app_config: &amp;<a class="struct" href="../../prelude/struct.ApplicationConfiguration.html" title="struct headless_lms_server::prelude::ApplicationConfiguration">ApplicationConfiguration</a>,
     latest_history_ids: &amp;<a class="struct" href="https://doc.rust-lang.org/1.99.1/std/collections/hash/map/struct.HashMap.html" title="struct std::collections::hash::map::HashMap">HashMap</a>&lt;<a class="struct" href="../../prelude/struct.Uuid.html" title="struct headless_lms_server::prelude::Uuid">Uuid</a>, <a class="struct" href="../../prelude/struct.Uuid.html" title="struct headless_lms_server::prelude::Uuid">Uuid</a>&gt;,

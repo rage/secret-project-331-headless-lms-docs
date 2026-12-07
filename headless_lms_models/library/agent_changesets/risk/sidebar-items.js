@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"enum":["RiskBaseline"],"fn":["classify","load_student_activity","reclassify"],"struct":["ChangesetState","Classifier","Reclassified","StudentActivity"]};
+window.SIDEBAR_ITEMS = {"enum":["RiskBaseline"],"fn":["classify","load_student_activity","reclassify"],"struct":["ChangesetState","Classifier","ExercisePages","Reclassified","StudentActivity"]};

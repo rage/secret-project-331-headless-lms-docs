@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"struct":["ChapterUnlockInput","ModuleUnlockInput","UnlockValidationInput"]};
+window.SIDEBAR_ITEMS = {"fn":["refuse_reviewed_exercises_in_points_chapters"],"struct":["ChapterUnlockInput","ModuleUnlockInput","UnlockValidationInput"]};
