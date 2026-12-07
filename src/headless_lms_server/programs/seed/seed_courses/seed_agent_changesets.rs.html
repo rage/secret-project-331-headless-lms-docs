@@ -458,142 +458,201 @@
 <a href=#458 id=458 data-nosnippet>458</a>    }
 <a href=#459 id=459 data-nosnippet>459</a>}
 <a href=#460 id=460 data-nosnippet>460</a>
-<a href=#461 id=461 data-nosnippet>461</a><span class="doccomment">/// A peer reviewed exercise that uses the course default review config; `key` namespaces its ids.
-<a href=#462 id=462 data-nosnippet>462</a></span><span class="kw">fn </span>peer_reviewed_exercise(cx: <span class="kw-2">&amp;</span>SeedContext, name: <span class="kw-2">&amp;</span>str, key: <span class="kw-2">&amp;</span>str) -&gt; ExerciseBuilder {
-<a href=#463 id=463 data-nosnippet>463</a>    <span class="kw">let </span>id = |part: <span class="kw-2">&amp;</span>str| cx.v5(<span class="macro">format!</span>(<span class="string">"{key}:exercise{part}"</span>).as_bytes());
-<a href=#464 id=464 data-nosnippet>464</a>    ExerciseBuilder::example_exercise(
-<a href=#465 id=465 data-nosnippet>465</a>        name,
-<a href=#466 id=466 data-nosnippet>466</a>        ExerciseIds {
-<a href=#467 id=467 data-nosnippet>467</a>            exercise_id: id(<span class="string">""</span>),
-<a href=#468 id=468 data-nosnippet>468</a>            slide_id: id(<span class="string">":slide"</span>),
-<a href=#469 id=469 data-nosnippet>469</a>            task_id: id(<span class="string">":task"</span>),
-<a href=#470 id=470 data-nosnippet>470</a>            block_id: id(<span class="string">":block"</span>),
-<a href=#471 id=471 data-nosnippet>471</a>        },
-<a href=#472 id=472 data-nosnippet>472</a>        <span class="macro">vec!</span>[paragraph(
-<a href=#473 id=473 data-nosnippet>473</a>            <span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"Write a short essay for the {name}."</span>),
-<a href=#474 id=474 data-nosnippet>474</a>            id(<span class="string">":prompt"</span>),
-<a href=#475 id=475 data-nosnippet>475</a>        )],
-<a href=#476 id=476 data-nosnippet>476</a>        <span class="macro">json!</span>([
-<a href=#477 id=477 data-nosnippet>477</a>            { <span class="string">"name"</span>: <span class="string">"Done"</span>, <span class="string">"correct"</span>: <span class="bool-val">true</span>, <span class="string">"id"</span>: id(<span class="string">":option:1"</span>) }
-<a href=#478 id=478 data-nosnippet>478</a>        ]),
-<a href=#479 id=479 data-nosnippet>479</a>        <span class="bool-val">true</span>,
-<a href=#480 id=480 data-nosnippet>480</a>        <span class="prelude-val">None</span>,
-<a href=#481 id=481 data-nosnippet>481</a>        <span class="prelude-val">None</span>,
-<a href=#482 id=482 data-nosnippet>482</a>    )
-<a href=#483 id=483 data-nosnippet>483</a>}
-<a href=#484 id=484 data-nosnippet>484</a>
-<a href=#485 id=485 data-nosnippet>485</a><span class="kw">async fn </span>agent_actor(
-<a href=#486 id=486 data-nosnippet>486</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
-<a href=#487 id=487 data-nosnippet>487</a>    user_id: Uuid,
-<a href=#488 id=488 data-nosnippet>488</a>    oauth_client_id: Uuid,
-<a href=#489 id=489 data-nosnippet>489</a>) -&gt; <span class="prelude-ty">Result</span>&lt;CallActor&gt; {
-<a href=#490 id=490 data-nosnippet>490</a>    <span class="kw">let </span>grant = OAuthUserClientScopes::find_grant(conn, user_id, oauth_client_id)
-<a href=#491 id=491 data-nosnippet>491</a>        .<span class="kw">await</span><span class="question-mark">?
-<a href=#492 id=492 data-nosnippet>492</a>        </span>.context(<span class="string">"seeded agent grant not found"</span>)<span class="question-mark">?</span>;
-<a href=#493 id=493 data-nosnippet>493</a>    <span class="prelude-val">Ok</span>(CallActor {
-<a href=#494 id=494 data-nosnippet>494</a>        user_id,
-<a href=#495 id=495 data-nosnippet>495</a>        oauth_client_id,
-<a href=#496 id=496 data-nosnippet>496</a>        oauth_grant_id: grant.id,
-<a href=#497 id=497 data-nosnippet>497</a>        client_name: AGENT_CLIENT_NAME.to_string(),
-<a href=#498 id=498 data-nosnippet>498</a>    })
-<a href=#499 id=499 data-nosnippet>499</a>}
-<a href=#500 id=500 data-nosnippet>500</a>
-<a href=#501 id=501 data-nosnippet>501</a><span class="doccomment">/// Stages a routine edit of the live page, as a `patch_page_content` call would.
-<a href=#502 id=502 data-nosnippet>502</a></span><span class="kw">async fn </span>stage_page_edit(
-<a href=#503 id=503 data-nosnippet>503</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
-<a href=#504 id=504 data-nosnippet>504</a>    actor: <span class="kw-2">&amp;</span>CallActor,
-<a href=#505 id=505 data-nosnippet>505</a>    course_id: Uuid,
-<a href=#506 id=506 data-nosnippet>506</a>    page_id: Uuid,
-<a href=#507 id=507 data-nosnippet>507</a>    summary: <span class="kw-2">&amp;</span>str,
-<a href=#508 id=508 data-nosnippet>508</a>    edit: <span class="kw">impl </span>FnOnce(<span class="kw-2">&amp;mut </span>entity_snapshots::PageSnapshot),
-<a href=#509 id=509 data-nosnippet>509</a>) -&gt; <span class="prelude-ty">Result</span>&lt;()&gt; {
-<a href=#510 id=510 data-nosnippet>510</a>    stage_page_edit_with_tool(
-<a href=#511 id=511 data-nosnippet>511</a>        conn,
-<a href=#512 id=512 data-nosnippet>512</a>        actor,
-<a href=#513 id=513 data-nosnippet>513</a>        course_id,
-<a href=#514 id=514 data-nosnippet>514</a>        page_id,
-<a href=#515 id=515 data-nosnippet>515</a>        <span class="string">"patch_page_content"</span>,
-<a href=#516 id=516 data-nosnippet>516</a>        <span class="kw-2">&amp;</span><span class="macro">json!</span>([{ <span class="string">"op"</span>: <span class="string">"add"</span>, <span class="string">"path"</span>: <span class="string">"/content/-" </span>}]),
-<a href=#517 id=517 data-nosnippet>517</a>        summary,
-<a href=#518 id=518 data-nosnippet>518</a>        edit,
-<a href=#519 id=519 data-nosnippet>519</a>    )
-<a href=#520 id=520 data-nosnippet>520</a>    .<span class="kw">await
-<a href=#521 id=521 data-nosnippet>521</a></span>}
-<a href=#522 id=522 data-nosnippet>522</a>
-<a href=#523 id=523 data-nosnippet>523</a><span class="doccomment">/// Stages new course default review instructions, as a `patch_exercise` call with
-<a href=#524 id=524 data-nosnippet>524</a>/// `review_config: edit_course_default` would.
-<a href=#525 id=525 data-nosnippet>525</a></span><span class="kw">async fn </span>stage_course_default_review_instructions(
-<a href=#526 id=526 data-nosnippet>526</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
-<a href=#527 id=527 data-nosnippet>527</a>    actor: <span class="kw-2">&amp;</span>CallActor,
-<a href=#528 id=528 data-nosnippet>528</a>    course_id: Uuid,
-<a href=#529 id=529 data-nosnippet>529</a>    config_id: Uuid,
-<a href=#530 id=530 data-nosnippet>530</a>    review_instructions: serde_json::Value,
-<a href=#531 id=531 data-nosnippet>531</a>) -&gt; <span class="prelude-ty">Result</span>&lt;()&gt; {
-<a href=#532 id=532 data-nosnippet>532</a>    <span class="kw">let </span>key = EntityKey::new(ContentEntityType::CourseDefaultReviewConfig, config_id);
-<a href=#533 id=533 data-nosnippet>533</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(<span class="prelude-val">Some</span>(EntitySnapshot::CourseDefaultReviewConfig(<span class="kw-2">mut </span>snapshot))) =
-<a href=#534 id=534 data-nosnippet>534</a>        entity_snapshots::load_live_many(conn, <span class="kw-2">&amp;</span>[key])
-<a href=#535 id=535 data-nosnippet>535</a>            .<span class="kw">await</span><span class="question-mark">?
-<a href=#536 id=536 data-nosnippet>536</a>            </span>.remove(<span class="kw-2">&amp;</span>key)
-<a href=#537 id=537 data-nosnippet>537</a>    <span class="kw">else </span>{
-<a href=#538 id=538 data-nosnippet>538</a>        <span class="macro">anyhow::bail!</span>(<span class="string">"seeded course default review config not found"</span>);
-<a href=#539 id=539 data-nosnippet>539</a>    };
-<a href=#540 id=540 data-nosnippet>540</a>    snapshot.review_instructions = <span class="prelude-val">Some</span>(review_instructions);
-<a href=#541 id=541 data-nosnippet>541</a>    <span class="kw">let </span>read = StagedStateRead::current(conn, actor.user_id, course_id, <span class="kw-2">&amp;</span>[key]).<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#542 id=542 data-nosnippet>542</a>    stage_call(
-<a href=#543 id=543 data-nosnippet>543</a>        conn,
-<a href=#544 id=544 data-nosnippet>544</a>        StageCall {
-<a href=#545 id=545 data-nosnippet>545</a>            actor,
-<a href=#546 id=546 data-nosnippet>546</a>            course_id,
-<a href=#547 id=547 data-nosnippet>547</a>            tool_name: <span class="string">"patch_exercise"</span>,
-<a href=#548 id=548 data-nosnippet>548</a>            ops: <span class="kw-2">&amp;</span><span class="macro">json!</span>([{ <span class="string">"op"</span>: <span class="string">"replace"</span>, <span class="string">"path"</span>: <span class="string">"/review_instructions/0" </span>}]),
-<a href=#549 id=549 data-nosnippet>549</a>            summary: <span class="prelude-val">Some</span>(<span class="string">"Ask reviewers to say what was done well"</span>),
-<a href=#550 id=550 data-nosnippet>550</a>            entities: <span class="macro">vec!</span>[StagedEntity::Write(snapshot.into())],
-<a href=#551 id=551 data-nosnippet>551</a>            revert_of_call_id: <span class="prelude-val">None</span>,
-<a href=#552 id=552 data-nosnippet>552</a>            read: <span class="kw-2">&amp;</span>read,
-<a href=#553 id=553 data-nosnippet>553</a>            risk: <span class="kw-2">&amp;</span>RiskBaseline::Current,
-<a href=#554 id=554 data-nosnippet>554</a>        },
-<a href=#555 id=555 data-nosnippet>555</a>    )
-<a href=#556 id=556 data-nosnippet>556</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#557 id=557 data-nosnippet>557</a>    <span class="prelude-val">Ok</span>(())
+<a href=#461 id=461 data-nosnippet>461</a><span class="doccomment">/// Stages an edit of a live module by the seeded agent on behalf of `user_id`, as a
+<a href=#462 id=462 data-nosnippet>462</a>/// `patch_course_settings` call would. Run it after the students and completions the risk
+<a href=#463 id=463 data-nosnippet>463</a>/// classification should see.
+<a href=#464 id=464 data-nosnippet>464</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">async fn </span>stage_module_edit_by_agent(
+<a href=#465 id=465 data-nosnippet>465</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
+<a href=#466 id=466 data-nosnippet>466</a>    user_id: Uuid,
+<a href=#467 id=467 data-nosnippet>467</a>    course_id: Uuid,
+<a href=#468 id=468 data-nosnippet>468</a>    module_id: Uuid,
+<a href=#469 id=469 data-nosnippet>469</a>    summary: <span class="kw-2">&amp;</span>str,
+<a href=#470 id=470 data-nosnippet>470</a>    edit: <span class="kw">impl </span>FnOnce(<span class="kw-2">&amp;mut </span>entity_snapshots::ModuleSnapshot),
+<a href=#471 id=471 data-nosnippet>471</a>) -&gt; <span class="prelude-ty">Result</span>&lt;()&gt; {
+<a href=#472 id=472 data-nosnippet>472</a>    <span class="kw">let </span>agent_client = OAuthClient::upsert_metadata_document_client(
+<a href=#473 id=473 data-nosnippet>473</a>        conn,
+<a href=#474 id=474 data-nosnippet>474</a>        MetadataDocumentClient {
+<a href=#475 id=475 data-nosnippet>475</a>            client_id: AGENT_CLIENT_ID,
+<a href=#476 id=476 data-nosnippet>476</a>            client_name: AGENT_CLIENT_NAME,
+<a href=#477 id=477 data-nosnippet>477</a>            redirect_uris: <span class="kw-2">&amp;</span>[<span class="string">"http://127.0.0.1/callback"</span>.to_string()],
+<a href=#478 id=478 data-nosnippet>478</a>            client_uri: <span class="prelude-val">Some</span>(<span class="string">"https://agent.example.com"</span>),
+<a href=#479 id=479 data-nosnippet>479</a>            scopes: <span class="kw-2">&amp;</span>metadata_document_client_scopes(),
+<a href=#480 id=480 data-nosnippet>480</a>        },
+<a href=#481 id=481 data-nosnippet>481</a>    )
+<a href=#482 id=482 data-nosnippet>482</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#483 id=483 data-nosnippet>483</a>    <span class="kw">let </span>agent_scopes = [
+<a href=#484 id=484 data-nosnippet>484</a>        McpScope::MaterialRead,
+<a href=#485 id=485 data-nosnippet>485</a>        McpScope::MaterialStage,
+<a href=#486 id=486 data-nosnippet>486</a>        McpScope::MaterialPublish,
+<a href=#487 id=487 data-nosnippet>487</a>    ]
+<a href=#488 id=488 data-nosnippet>488</a>    .map(|scope| scope.as_str().to_string());
+<a href=#489 id=489 data-nosnippet>489</a>    OAuthUserClientScopes::insert(conn, user_id, agent_client.id, <span class="kw-2">&amp;</span>agent_scopes).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#490 id=490 data-nosnippet>490</a>    <span class="kw">let </span>actor = agent_actor(conn, user_id, agent_client.id).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#491 id=491 data-nosnippet>491</a>
+<a href=#492 id=492 data-nosnippet>492</a>    <span class="kw">let </span>key = EntityKey::new(ContentEntityType::Module, module_id);
+<a href=#493 id=493 data-nosnippet>493</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(<span class="prelude-val">Some</span>(EntitySnapshot::Module(<span class="kw-2">mut </span>snapshot))) =
+<a href=#494 id=494 data-nosnippet>494</a>        entity_snapshots::load_live_many(conn, <span class="kw-2">&amp;</span>[key])
+<a href=#495 id=495 data-nosnippet>495</a>            .<span class="kw">await</span><span class="question-mark">?
+<a href=#496 id=496 data-nosnippet>496</a>            </span>.remove(<span class="kw-2">&amp;</span>key)
+<a href=#497 id=497 data-nosnippet>497</a>    <span class="kw">else </span>{
+<a href=#498 id=498 data-nosnippet>498</a>        <span class="macro">anyhow::bail!</span>(<span class="string">"seeded module not found"</span>);
+<a href=#499 id=499 data-nosnippet>499</a>    };
+<a href=#500 id=500 data-nosnippet>500</a>    edit(<span class="kw-2">&amp;mut </span>snapshot);
+<a href=#501 id=501 data-nosnippet>501</a>    <span class="kw">let </span>read = StagedStateRead::current(conn, user_id, course_id, <span class="kw-2">&amp;</span>[key]).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#502 id=502 data-nosnippet>502</a>    stage_call(
+<a href=#503 id=503 data-nosnippet>503</a>        conn,
+<a href=#504 id=504 data-nosnippet>504</a>        StageCall {
+<a href=#505 id=505 data-nosnippet>505</a>            actor: <span class="kw-2">&amp;</span>actor,
+<a href=#506 id=506 data-nosnippet>506</a>            course_id,
+<a href=#507 id=507 data-nosnippet>507</a>            tool_name: <span class="string">"patch_course_settings"</span>,
+<a href=#508 id=508 data-nosnippet>508</a>            ops: <span class="kw-2">&amp;</span><span class="macro">json!</span>([{ <span class="string">"op"</span>: <span class="string">"replace"</span>, <span class="string">"path"</span>: <span class="macro">format!</span>(<span class="string">"/modules/{module_id}"</span>) }]),
+<a href=#509 id=509 data-nosnippet>509</a>            summary: <span class="prelude-val">Some</span>(summary),
+<a href=#510 id=510 data-nosnippet>510</a>            entities: <span class="macro">vec!</span>[StagedEntity::Write(EntitySnapshot::Module(snapshot))],
+<a href=#511 id=511 data-nosnippet>511</a>            revert_of_call_id: <span class="prelude-val">None</span>,
+<a href=#512 id=512 data-nosnippet>512</a>            read: <span class="kw-2">&amp;</span>read,
+<a href=#513 id=513 data-nosnippet>513</a>            risk: <span class="kw-2">&amp;</span>RiskBaseline::Current,
+<a href=#514 id=514 data-nosnippet>514</a>        },
+<a href=#515 id=515 data-nosnippet>515</a>    )
+<a href=#516 id=516 data-nosnippet>516</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#517 id=517 data-nosnippet>517</a>    <span class="prelude-val">Ok</span>(())
+<a href=#518 id=518 data-nosnippet>518</a>}
+<a href=#519 id=519 data-nosnippet>519</a>
+<a href=#520 id=520 data-nosnippet>520</a><span class="doccomment">/// A peer reviewed exercise that uses the course default review config; `key` namespaces its ids.
+<a href=#521 id=521 data-nosnippet>521</a></span><span class="kw">fn </span>peer_reviewed_exercise(cx: <span class="kw-2">&amp;</span>SeedContext, name: <span class="kw-2">&amp;</span>str, key: <span class="kw-2">&amp;</span>str) -&gt; ExerciseBuilder {
+<a href=#522 id=522 data-nosnippet>522</a>    <span class="kw">let </span>id = |part: <span class="kw-2">&amp;</span>str| cx.v5(<span class="macro">format!</span>(<span class="string">"{key}:exercise{part}"</span>).as_bytes());
+<a href=#523 id=523 data-nosnippet>523</a>    ExerciseBuilder::example_exercise(
+<a href=#524 id=524 data-nosnippet>524</a>        name,
+<a href=#525 id=525 data-nosnippet>525</a>        ExerciseIds {
+<a href=#526 id=526 data-nosnippet>526</a>            exercise_id: id(<span class="string">""</span>),
+<a href=#527 id=527 data-nosnippet>527</a>            slide_id: id(<span class="string">":slide"</span>),
+<a href=#528 id=528 data-nosnippet>528</a>            task_id: id(<span class="string">":task"</span>),
+<a href=#529 id=529 data-nosnippet>529</a>            block_id: id(<span class="string">":block"</span>),
+<a href=#530 id=530 data-nosnippet>530</a>        },
+<a href=#531 id=531 data-nosnippet>531</a>        <span class="macro">vec!</span>[paragraph(
+<a href=#532 id=532 data-nosnippet>532</a>            <span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"Write a short essay for the {name}."</span>),
+<a href=#533 id=533 data-nosnippet>533</a>            id(<span class="string">":prompt"</span>),
+<a href=#534 id=534 data-nosnippet>534</a>        )],
+<a href=#535 id=535 data-nosnippet>535</a>        <span class="macro">json!</span>([
+<a href=#536 id=536 data-nosnippet>536</a>            { <span class="string">"name"</span>: <span class="string">"Done"</span>, <span class="string">"correct"</span>: <span class="bool-val">true</span>, <span class="string">"id"</span>: id(<span class="string">":option:1"</span>) }
+<a href=#537 id=537 data-nosnippet>537</a>        ]),
+<a href=#538 id=538 data-nosnippet>538</a>        <span class="bool-val">true</span>,
+<a href=#539 id=539 data-nosnippet>539</a>        <span class="prelude-val">None</span>,
+<a href=#540 id=540 data-nosnippet>540</a>        <span class="prelude-val">None</span>,
+<a href=#541 id=541 data-nosnippet>541</a>    )
+<a href=#542 id=542 data-nosnippet>542</a>}
+<a href=#543 id=543 data-nosnippet>543</a>
+<a href=#544 id=544 data-nosnippet>544</a><span class="kw">async fn </span>agent_actor(
+<a href=#545 id=545 data-nosnippet>545</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
+<a href=#546 id=546 data-nosnippet>546</a>    user_id: Uuid,
+<a href=#547 id=547 data-nosnippet>547</a>    oauth_client_id: Uuid,
+<a href=#548 id=548 data-nosnippet>548</a>) -&gt; <span class="prelude-ty">Result</span>&lt;CallActor&gt; {
+<a href=#549 id=549 data-nosnippet>549</a>    <span class="kw">let </span>grant = OAuthUserClientScopes::find_grant(conn, user_id, oauth_client_id)
+<a href=#550 id=550 data-nosnippet>550</a>        .<span class="kw">await</span><span class="question-mark">?
+<a href=#551 id=551 data-nosnippet>551</a>        </span>.context(<span class="string">"seeded agent grant not found"</span>)<span class="question-mark">?</span>;
+<a href=#552 id=552 data-nosnippet>552</a>    <span class="prelude-val">Ok</span>(CallActor {
+<a href=#553 id=553 data-nosnippet>553</a>        user_id,
+<a href=#554 id=554 data-nosnippet>554</a>        oauth_client_id,
+<a href=#555 id=555 data-nosnippet>555</a>        oauth_grant_id: grant.id,
+<a href=#556 id=556 data-nosnippet>556</a>        client_name: AGENT_CLIENT_NAME.to_string(),
+<a href=#557 id=557 data-nosnippet>557</a>    })
 <a href=#558 id=558 data-nosnippet>558</a>}
 <a href=#559 id=559 data-nosnippet>559</a>
-<a href=#560 id=560 data-nosnippet>560</a><span class="attr">#[allow(clippy::too_many_arguments)]
-<a href=#561 id=561 data-nosnippet>561</a></span><span class="kw">async fn </span>stage_page_edit_with_tool(
+<a href=#560 id=560 data-nosnippet>560</a><span class="doccomment">/// Stages a routine edit of the live page, as a `patch_page_content` call would.
+<a href=#561 id=561 data-nosnippet>561</a></span><span class="kw">async fn </span>stage_page_edit(
 <a href=#562 id=562 data-nosnippet>562</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
 <a href=#563 id=563 data-nosnippet>563</a>    actor: <span class="kw-2">&amp;</span>CallActor,
 <a href=#564 id=564 data-nosnippet>564</a>    course_id: Uuid,
 <a href=#565 id=565 data-nosnippet>565</a>    page_id: Uuid,
-<a href=#566 id=566 data-nosnippet>566</a>    tool_name: <span class="kw-2">&amp;</span>str,
-<a href=#567 id=567 data-nosnippet>567</a>    ops: <span class="kw-2">&amp;</span>serde_json::Value,
-<a href=#568 id=568 data-nosnippet>568</a>    summary: <span class="kw-2">&amp;</span>str,
-<a href=#569 id=569 data-nosnippet>569</a>    edit: <span class="kw">impl </span>FnOnce(<span class="kw-2">&amp;mut </span>entity_snapshots::PageSnapshot),
-<a href=#570 id=570 data-nosnippet>570</a>) -&gt; <span class="prelude-ty">Result</span>&lt;()&gt; {
-<a href=#571 id=571 data-nosnippet>571</a>    <span class="kw">let </span><span class="kw-2">mut </span>snapshot = entity_snapshots::load_page(conn, page_id)
-<a href=#572 id=572 data-nosnippet>572</a>        .<span class="kw">await</span><span class="question-mark">?
-<a href=#573 id=573 data-nosnippet>573</a>        </span>.context(<span class="string">"seeded page not found"</span>)<span class="question-mark">?</span>;
-<a href=#574 id=574 data-nosnippet>574</a>    edit(<span class="kw-2">&amp;mut </span>snapshot);
-<a href=#575 id=575 data-nosnippet>575</a>    <span class="kw">let </span>read = StagedStateRead::current(
-<a href=#576 id=576 data-nosnippet>576</a>        conn,
-<a href=#577 id=577 data-nosnippet>577</a>        actor.user_id,
-<a href=#578 id=578 data-nosnippet>578</a>        course_id,
-<a href=#579 id=579 data-nosnippet>579</a>        <span class="kw-2">&amp;</span>[EntityKey::new(ContentEntityType::Page, page_id)],
-<a href=#580 id=580 data-nosnippet>580</a>    )
-<a href=#581 id=581 data-nosnippet>581</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#582 id=582 data-nosnippet>582</a>    stage_call(
-<a href=#583 id=583 data-nosnippet>583</a>        conn,
-<a href=#584 id=584 data-nosnippet>584</a>        StageCall {
-<a href=#585 id=585 data-nosnippet>585</a>            actor,
-<a href=#586 id=586 data-nosnippet>586</a>            course_id,
-<a href=#587 id=587 data-nosnippet>587</a>            tool_name,
-<a href=#588 id=588 data-nosnippet>588</a>            ops,
-<a href=#589 id=589 data-nosnippet>589</a>            summary: <span class="prelude-val">Some</span>(summary),
-<a href=#590 id=590 data-nosnippet>590</a>            entities: <span class="macro">vec!</span>[StagedEntity::Write(EntitySnapshot::Page(snapshot))],
-<a href=#591 id=591 data-nosnippet>591</a>            revert_of_call_id: <span class="prelude-val">None</span>,
-<a href=#592 id=592 data-nosnippet>592</a>            read: <span class="kw-2">&amp;</span>read,
-<a href=#593 id=593 data-nosnippet>593</a>            risk: <span class="kw-2">&amp;</span>RiskBaseline::Current,
-<a href=#594 id=594 data-nosnippet>594</a>        },
-<a href=#595 id=595 data-nosnippet>595</a>    )
-<a href=#596 id=596 data-nosnippet>596</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#597 id=597 data-nosnippet>597</a>    <span class="prelude-val">Ok</span>(())
-<a href=#598 id=598 data-nosnippet>598</a>}
+<a href=#566 id=566 data-nosnippet>566</a>    summary: <span class="kw-2">&amp;</span>str,
+<a href=#567 id=567 data-nosnippet>567</a>    edit: <span class="kw">impl </span>FnOnce(<span class="kw-2">&amp;mut </span>entity_snapshots::PageSnapshot),
+<a href=#568 id=568 data-nosnippet>568</a>) -&gt; <span class="prelude-ty">Result</span>&lt;()&gt; {
+<a href=#569 id=569 data-nosnippet>569</a>    stage_page_edit_with_tool(
+<a href=#570 id=570 data-nosnippet>570</a>        conn,
+<a href=#571 id=571 data-nosnippet>571</a>        actor,
+<a href=#572 id=572 data-nosnippet>572</a>        course_id,
+<a href=#573 id=573 data-nosnippet>573</a>        page_id,
+<a href=#574 id=574 data-nosnippet>574</a>        <span class="string">"patch_page_content"</span>,
+<a href=#575 id=575 data-nosnippet>575</a>        <span class="kw-2">&amp;</span><span class="macro">json!</span>([{ <span class="string">"op"</span>: <span class="string">"add"</span>, <span class="string">"path"</span>: <span class="string">"/content/-" </span>}]),
+<a href=#576 id=576 data-nosnippet>576</a>        summary,
+<a href=#577 id=577 data-nosnippet>577</a>        edit,
+<a href=#578 id=578 data-nosnippet>578</a>    )
+<a href=#579 id=579 data-nosnippet>579</a>    .<span class="kw">await
+<a href=#580 id=580 data-nosnippet>580</a></span>}
+<a href=#581 id=581 data-nosnippet>581</a>
+<a href=#582 id=582 data-nosnippet>582</a><span class="doccomment">/// Stages new course default review instructions, as a `patch_exercise` call with
+<a href=#583 id=583 data-nosnippet>583</a>/// `review_config: edit_course_default` would.
+<a href=#584 id=584 data-nosnippet>584</a></span><span class="kw">async fn </span>stage_course_default_review_instructions(
+<a href=#585 id=585 data-nosnippet>585</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
+<a href=#586 id=586 data-nosnippet>586</a>    actor: <span class="kw-2">&amp;</span>CallActor,
+<a href=#587 id=587 data-nosnippet>587</a>    course_id: Uuid,
+<a href=#588 id=588 data-nosnippet>588</a>    config_id: Uuid,
+<a href=#589 id=589 data-nosnippet>589</a>    review_instructions: serde_json::Value,
+<a href=#590 id=590 data-nosnippet>590</a>) -&gt; <span class="prelude-ty">Result</span>&lt;()&gt; {
+<a href=#591 id=591 data-nosnippet>591</a>    <span class="kw">let </span>key = EntityKey::new(ContentEntityType::CourseDefaultReviewConfig, config_id);
+<a href=#592 id=592 data-nosnippet>592</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(<span class="prelude-val">Some</span>(EntitySnapshot::CourseDefaultReviewConfig(<span class="kw-2">mut </span>snapshot))) =
+<a href=#593 id=593 data-nosnippet>593</a>        entity_snapshots::load_live_many(conn, <span class="kw-2">&amp;</span>[key])
+<a href=#594 id=594 data-nosnippet>594</a>            .<span class="kw">await</span><span class="question-mark">?
+<a href=#595 id=595 data-nosnippet>595</a>            </span>.remove(<span class="kw-2">&amp;</span>key)
+<a href=#596 id=596 data-nosnippet>596</a>    <span class="kw">else </span>{
+<a href=#597 id=597 data-nosnippet>597</a>        <span class="macro">anyhow::bail!</span>(<span class="string">"seeded course default review config not found"</span>);
+<a href=#598 id=598 data-nosnippet>598</a>    };
+<a href=#599 id=599 data-nosnippet>599</a>    snapshot.review_instructions = <span class="prelude-val">Some</span>(review_instructions);
+<a href=#600 id=600 data-nosnippet>600</a>    <span class="kw">let </span>read = StagedStateRead::current(conn, actor.user_id, course_id, <span class="kw-2">&amp;</span>[key]).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#601 id=601 data-nosnippet>601</a>    stage_call(
+<a href=#602 id=602 data-nosnippet>602</a>        conn,
+<a href=#603 id=603 data-nosnippet>603</a>        StageCall {
+<a href=#604 id=604 data-nosnippet>604</a>            actor,
+<a href=#605 id=605 data-nosnippet>605</a>            course_id,
+<a href=#606 id=606 data-nosnippet>606</a>            tool_name: <span class="string">"patch_exercise"</span>,
+<a href=#607 id=607 data-nosnippet>607</a>            ops: <span class="kw-2">&amp;</span><span class="macro">json!</span>([{ <span class="string">"op"</span>: <span class="string">"replace"</span>, <span class="string">"path"</span>: <span class="string">"/review_instructions/0" </span>}]),
+<a href=#608 id=608 data-nosnippet>608</a>            summary: <span class="prelude-val">Some</span>(<span class="string">"Ask reviewers to say what was done well"</span>),
+<a href=#609 id=609 data-nosnippet>609</a>            entities: <span class="macro">vec!</span>[StagedEntity::Write(snapshot.into())],
+<a href=#610 id=610 data-nosnippet>610</a>            revert_of_call_id: <span class="prelude-val">None</span>,
+<a href=#611 id=611 data-nosnippet>611</a>            read: <span class="kw-2">&amp;</span>read,
+<a href=#612 id=612 data-nosnippet>612</a>            risk: <span class="kw-2">&amp;</span>RiskBaseline::Current,
+<a href=#613 id=613 data-nosnippet>613</a>        },
+<a href=#614 id=614 data-nosnippet>614</a>    )
+<a href=#615 id=615 data-nosnippet>615</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#616 id=616 data-nosnippet>616</a>    <span class="prelude-val">Ok</span>(())
+<a href=#617 id=617 data-nosnippet>617</a>}
+<a href=#618 id=618 data-nosnippet>618</a>
+<a href=#619 id=619 data-nosnippet>619</a><span class="attr">#[allow(clippy::too_many_arguments)]
+<a href=#620 id=620 data-nosnippet>620</a></span><span class="kw">async fn </span>stage_page_edit_with_tool(
+<a href=#621 id=621 data-nosnippet>621</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
+<a href=#622 id=622 data-nosnippet>622</a>    actor: <span class="kw-2">&amp;</span>CallActor,
+<a href=#623 id=623 data-nosnippet>623</a>    course_id: Uuid,
+<a href=#624 id=624 data-nosnippet>624</a>    page_id: Uuid,
+<a href=#625 id=625 data-nosnippet>625</a>    tool_name: <span class="kw-2">&amp;</span>str,
+<a href=#626 id=626 data-nosnippet>626</a>    ops: <span class="kw-2">&amp;</span>serde_json::Value,
+<a href=#627 id=627 data-nosnippet>627</a>    summary: <span class="kw-2">&amp;</span>str,
+<a href=#628 id=628 data-nosnippet>628</a>    edit: <span class="kw">impl </span>FnOnce(<span class="kw-2">&amp;mut </span>entity_snapshots::PageSnapshot),
+<a href=#629 id=629 data-nosnippet>629</a>) -&gt; <span class="prelude-ty">Result</span>&lt;()&gt; {
+<a href=#630 id=630 data-nosnippet>630</a>    <span class="kw">let </span><span class="kw-2">mut </span>snapshot = entity_snapshots::load_page(conn, page_id)
+<a href=#631 id=631 data-nosnippet>631</a>        .<span class="kw">await</span><span class="question-mark">?
+<a href=#632 id=632 data-nosnippet>632</a>        </span>.context(<span class="string">"seeded page not found"</span>)<span class="question-mark">?</span>;
+<a href=#633 id=633 data-nosnippet>633</a>    edit(<span class="kw-2">&amp;mut </span>snapshot);
+<a href=#634 id=634 data-nosnippet>634</a>    <span class="kw">let </span>read = StagedStateRead::current(
+<a href=#635 id=635 data-nosnippet>635</a>        conn,
+<a href=#636 id=636 data-nosnippet>636</a>        actor.user_id,
+<a href=#637 id=637 data-nosnippet>637</a>        course_id,
+<a href=#638 id=638 data-nosnippet>638</a>        <span class="kw-2">&amp;</span>[EntityKey::new(ContentEntityType::Page, page_id)],
+<a href=#639 id=639 data-nosnippet>639</a>    )
+<a href=#640 id=640 data-nosnippet>640</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#641 id=641 data-nosnippet>641</a>    stage_call(
+<a href=#642 id=642 data-nosnippet>642</a>        conn,
+<a href=#643 id=643 data-nosnippet>643</a>        StageCall {
+<a href=#644 id=644 data-nosnippet>644</a>            actor,
+<a href=#645 id=645 data-nosnippet>645</a>            course_id,
+<a href=#646 id=646 data-nosnippet>646</a>            tool_name,
+<a href=#647 id=647 data-nosnippet>647</a>            ops,
+<a href=#648 id=648 data-nosnippet>648</a>            summary: <span class="prelude-val">Some</span>(summary),
+<a href=#649 id=649 data-nosnippet>649</a>            entities: <span class="macro">vec!</span>[StagedEntity::Write(EntitySnapshot::Page(snapshot))],
+<a href=#650 id=650 data-nosnippet>650</a>            revert_of_call_id: <span class="prelude-val">None</span>,
+<a href=#651 id=651 data-nosnippet>651</a>            read: <span class="kw-2">&amp;</span>read,
+<a href=#652 id=652 data-nosnippet>652</a>            risk: <span class="kw-2">&amp;</span>RiskBaseline::Current,
+<a href=#653 id=653 data-nosnippet>653</a>        },
+<a href=#654 id=654 data-nosnippet>654</a>    )
+<a href=#655 id=655 data-nosnippet>655</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#656 id=656 data-nosnippet>656</a>    <span class="prelude-val">Ok</span>(())
+<a href=#657 id=657 data-nosnippet>657</a>}
 </code></pre></div></section></main></body></html>

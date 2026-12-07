@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["with_unlock_settings_change","with_unlock_settings_change_in_tx"],"struct":["ChapterUnlockSettings"]};

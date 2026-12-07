@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["seed_per_chapter_completion_course","seed_per_chapter_exam_course"]};

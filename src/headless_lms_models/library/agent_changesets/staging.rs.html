@@ -228,7 +228,7 @@
 <a href=#228 id=228 data-nosnippet>228</a>        <span class="kw">let </span>prior = <span class="kw">match </span>existing_rows.remove(<span class="kw-2">&amp;</span>key) {
 <a href=#229 id=229 data-nosnippet>229</a>            <span class="prelude-val">Some</span>(row) =&gt; PriorState::Staged {
 <a href=#230 id=230 data-nosnippet>230</a>                before: row.after_snapshot,
-<a href=#231 id=231 data-nosnippet>231</a>                base: bases.remove(<span class="kw-2">&amp;</span>key),
+<a href=#231 id=231 data-nosnippet>231</a>                base: bases.remove(<span class="kw-2">&amp;</span>key).map(Box::new),
 <a href=#232 id=232 data-nosnippet>232</a>            },
 <a href=#233 id=233 data-nosnippet>233</a>            <span class="prelude-val">None </span>=&gt; PriorState::Live(live_bases.remove(<span class="kw-2">&amp;</span>key).flatten()),
 <a href=#234 id=234 data-nosnippet>234</a>        };
@@ -304,7 +304,7 @@
 <a href=#304 id=304 data-nosnippet>304</a>    /// staged on.
 <a href=#305 id=305 data-nosnippet>305</a>    </span>Staged {
 <a href=#306 id=306 data-nosnippet>306</a>        before: <span class="prelude-ty">Option</span>&lt;EntitySnapshot&gt;,
-<a href=#307 id=307 data-nosnippet>307</a>        base: <span class="prelude-ty">Option</span>&lt;EntitySnapshot&gt;,
+<a href=#307 id=307 data-nosnippet>307</a>        base: <span class="prelude-ty">Option</span>&lt;Box&lt;EntitySnapshot&gt;&gt;,
 <a href=#308 id=308 data-nosnippet>308</a>    },
 <a href=#309 id=309 data-nosnippet>309</a>    <span class="doccomment">/// The changeset doesn't have it; this is its live state.
 <a href=#310 id=310 data-nosnippet>310</a>    </span>Live(<span class="prelude-ty">Option</span>&lt;EntitySnapshot&gt;),
@@ -347,14 +347,14 @@
 <a href=#347 id=347 data-nosnippet>347</a>            } <span class="kw">else </span>{
 <a href=#348 id=348 data-nosnippet>348</a>                <span class="prelude-val">None
 <a href=#349 id=349 data-nosnippet>349</a>            </span>};
-<a href=#350 id=350 data-nosnippet>350</a>            <span class="kw">if </span>base.as_ref() == after {
+<a href=#350 id=350 data-nosnippet>350</a>            <span class="kw">if </span>base.as_deref() == after {
 <a href=#351 id=351 data-nosnippet>351</a>                <span class="prelude-val">Ok</span>(EntityPlan::Dropped { change })
 <a href=#352 id=352 data-nosnippet>352</a>            } <span class="kw">else </span>{
 <a href=#353 id=353 data-nosnippet>353</a>                <span class="prelude-val">Ok</span>(EntityPlan::Restaged {
 <a href=#354 id=354 data-nosnippet>354</a>                    row: RestagedEntity {
 <a href=#355 id=355 data-nosnippet>355</a>                        key,
 <a href=#356 id=356 data-nosnippet>356</a>                        after_json,
-<a href=#357 id=357 data-nosnippet>357</a>                        label: EntityRef::of(key, after, base.as_ref()).label,
+<a href=#357 id=357 data-nosnippet>357</a>                        label: EntityRef::of(key, after, base.as_deref()).label,
 <a href=#358 id=358 data-nosnippet>358</a>                    },
 <a href=#359 id=359 data-nosnippet>359</a>                    change,
 <a href=#360 id=360 data-nosnippet>360</a>                })

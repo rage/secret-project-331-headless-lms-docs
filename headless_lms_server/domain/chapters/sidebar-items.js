@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["ensure_chapter_can_be_locked"]};

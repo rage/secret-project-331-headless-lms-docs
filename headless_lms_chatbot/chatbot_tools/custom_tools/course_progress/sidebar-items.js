@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["push_exercises_scores_progress"],"struct":["CourseProgressArguments","CourseProgressState"],"type":["CourseProgressTool"]};
+window.SIDEBAR_ITEMS = {"fn":["push_exercises_scores_progress","push_per_chapter_progress"],"struct":["CourseProgressArguments","CourseProgressState"],"type":["CourseProgressTool"]};

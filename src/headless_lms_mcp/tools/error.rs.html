@@ -210,11 +210,11 @@
 <a href=#210 id=210 data-nosnippet>210</a>            ModelErrorType::RecordNotFound | ModelErrorType::NotFound =&gt; ToolError::NotFound {
 <a href=#211 id=211 data-nosnippet>211</a>                message: error.message().to_string(),
 <a href=#212 id=212 data-nosnippet>212</a>            },
-<a href=#213 id=213 data-nosnippet>213</a>            ModelErrorType::PreconditionFailed | ModelErrorType::InvalidRequest =&gt; {
-<a href=#214 id=214 data-nosnippet>214</a>                ToolError::InvalidArguments {
-<a href=#215 id=215 data-nosnippet>215</a>                    message: error.message().to_string(),
-<a href=#216 id=216 data-nosnippet>216</a>                }
-<a href=#217 id=217 data-nosnippet>217</a>            }
+<a href=#213 id=213 data-nosnippet>213</a>            ModelErrorType::PreconditionFailed
+<a href=#214 id=214 data-nosnippet>214</a>            | ModelErrorType::InvalidRequest
+<a href=#215 id=215 data-nosnippet>215</a>            | ModelErrorType::ChapterUnlockRefused(<span class="kw">_</span>) =&gt; ToolError::InvalidArguments {
+<a href=#216 id=216 data-nosnippet>216</a>                message: error.message().to_string(),
+<a href=#217 id=217 data-nosnippet>217</a>            },
 <a href=#218 id=218 data-nosnippet>218</a>            <span class="kw">_ </span>=&gt; ToolError::Internal(<span class="macro">format!</span>(<span class="string">"{error:?}"</span>)),
 <a href=#219 id=219 data-nosnippet>219</a>        }
 <a href=#220 id=220 data-nosnippet>220</a>    }

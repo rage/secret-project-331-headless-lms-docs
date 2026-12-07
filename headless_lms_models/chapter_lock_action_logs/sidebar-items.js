@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["insert"],"struct":["ChapterLockActionLog"]};
+window.SIDEBAR_ITEMS = {"fn":["insert","insert_opened_by_system"],"struct":["ChapterLockActionLog"]};

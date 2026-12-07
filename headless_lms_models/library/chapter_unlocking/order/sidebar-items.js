@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["through_first_holding_back"],"struct":["ChapterOpeningOrder","OrderedChapter"]};

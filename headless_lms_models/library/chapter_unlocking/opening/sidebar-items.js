@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["USERS_PER_BATCH"],"fn":["chapters_opened_by_points","has_chapters_to_open","open_chapters_by_points_for_users","open_chapters_by_points_if_met","open_for_users","states_by_user"]};

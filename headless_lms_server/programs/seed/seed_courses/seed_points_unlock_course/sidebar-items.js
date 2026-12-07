@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["chapter_progress_block","lock_chapter_block","peer_reviewed_exercise","quiz","quiz_with_teacher_review","seed_chapter_unlock_conflict_course","seed_points_lock_course","seed_points_unlock_course"]};
