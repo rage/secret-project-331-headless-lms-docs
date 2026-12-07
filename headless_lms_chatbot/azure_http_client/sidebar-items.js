@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["transport_options"],"struct":["ReqwestTransport"]};
