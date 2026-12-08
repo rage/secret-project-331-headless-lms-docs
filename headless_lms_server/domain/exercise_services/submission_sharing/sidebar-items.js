@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["share_snapshot","share_submission"]};
+window.SIDEBAR_ITEMS = {"constant":["SHARE_LIMITS"],"enum":["ShareTarget"],"fn":["has_passed","mint_share","share_submission","shared_submission_url"]};

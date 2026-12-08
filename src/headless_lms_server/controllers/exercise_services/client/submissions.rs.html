@@ -11,8 +11,8 @@
 <a href=#11 id=11 data-nosnippet>11</a> * Gated on the caller being able to answer the exercise at all, so stored objects cannot be
 <a href=#12 id=12 data-nosnippet>12</a> * accumulated past a deadline or a closed exam. The per-slide try limit is only checked across the
 <a href=#13 id=13 data-nosnippet>13</a> * whole exercise here, because this route is bound to an exercise rather than a slide. Files for a
-<a href=#14 id=14 data-nosnippet>14</a> * snapshot (`?for=snapshot`) skip the deadline, try-limit and chapter-lock checks, as the
-<a href=#15 id=15 data-nosnippet>15</a> * snapshot route does.
+<a href=#14 id=14 data-nosnippet>14</a> * paste or backup (`?for=snapshot`) skip the deadline, try-limit and chapter-lock checks, as
+<a href=#15 id=15 data-nosnippet>15</a> * those routes do.
 <a href=#16 id=16 data-nosnippet>16</a> */
 <a href=#17 id=17 data-nosnippet>17</a></span><span class="attr">#[utoipa::path(
 <a href=#18 id=18 data-nosnippet>18</a>    post,
@@ -121,7 +121,7 @@
 <a href=#121 id=121 data-nosnippet>121</a><span class="attr">#[derive(Debug, Deserialize, IntoParams)]
 <a href=#122 id=122 data-nosnippet>122</a>#[into_params(parameter_in = Query)]
 <a href=#123 id=123 data-nosnippet>123</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">struct </span>UploadQuery {
-<a href=#124 id=124 data-nosnippet>124</a>    <span class="doccomment">/// `snapshot` for files a `snapshots` request will name; absent means a submission's.
+<a href=#124 id=124 data-nosnippet>124</a>    <span class="doccomment">/// `snapshot` for files a `pastes` or `backups` request will name; absent means a submission's.
 <a href=#125 id=125 data-nosnippet>125</a>    </span><span class="attr">#[param(inline)]
 <a href=#126 id=126 data-nosnippet>126</a>    </span>r#for: <span class="prelude-ty">Option</span>&lt;UploadFor&gt;,
 <a href=#127 id=127 data-nosnippet>127</a>}
@@ -281,579 +281,615 @@
 <a href=#281 id=281 data-nosnippet>281</a>    }))
 <a href=#282 id=282 data-nosnippet>282</a>}
 <a href=#283 id=283 data-nosnippet>283</a>
-<a href=#284 id=284 data-nosnippet>284</a><span class="doccomment">/**
-<a href=#285 id=285 data-nosnippet>285</a> * POST /api/v0/exercise-services/client/exercises/:id/snapshots
-<a href=#286 id=286 data-nosnippet>286</a> *
-<a href=#287 id=287 data-nosnippet>287</a> * Stores an ungraded copy of an answer: a paste to share, or a backup kept before local changes are
-<a href=#288 id=288 data-nosnippet>288</a> * discarded. A snapshot uses no try, awards no points and is never graded, so it is accepted after
-<a href=#289 id=289 data-nosnippet>289</a> * the deadline and when out of tries. Its files come from this exercise's `files` endpoint,
-<a href=#290 id=290 data-nosnippet>290</a> * uploaded with `?for=snapshot`.
-<a href=#291 id=291 data-nosnippet>291</a> */
-<a href=#292 id=292 data-nosnippet>292</a></span><span class="attr">#[utoipa::path(
-<a href=#293 id=293 data-nosnippet>293</a>    post,
-<a href=#294 id=294 data-nosnippet>294</a>    path = <span class="string">"/exercises/{id}/snapshots"</span>,
-<a href=#295 id=295 data-nosnippet>295</a>    operation_id = <span class="string">"createClientAnswerSnapshot"</span>,
-<a href=#296 id=296 data-nosnippet>296</a>    tag = <span class="string">"exercise-services-client"</span>,
-<a href=#297 id=297 data-nosnippet>297</a>    security((<span class="string">"bearer_auth" </span>= []</span>)),
-<a href=#298 id=298 data-nosnippet>298</a>    params(
-<a href=#299 id=299 data-nosnippet>299</a>        (<span class="string">"id" </span>= Uuid, Path, description = <span class="string">"Exercise id"</span>),
-<a href=#300 id=300 data-nosnippet>300</a>        (<span class="string">"X-Client-Version" </span>= <span class="prelude-ty">Option</span>&lt;String&gt;, Header, description = <span class="string">"Optional client version; obsolete clients get 426"</span>)
-<a href=#301 id=301 data-nosnippet>301</a>    ),
-<a href=#302 id=302 data-nosnippet>302</a>    request_body(content = api::NewAnswerSnapshot, description = <span class="string">"Why the snapshot is stored, the slide and task it is for, and the files it consists of"</span>),
-<a href=#303 id=303 data-nosnippet>303</a>    responses(
-<a href=#304 id=304 data-nosnippet>304</a>        (status = <span class="number">200</span>, description = <span class="string">"The stored snapshot's id"</span>, body = api::AnswerSnapshotResult),
-<a href=#305 id=305 data-nosnippet>305</a>        (status = <span class="number">401</span>, description = <span class="string">"The bearer token is missing or was rejected"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
-<a href=#306 id=306 data-nosnippet>306</a>        (status = <span class="number">403</span>, description = <span class="string">"The token lacks the `exercise-services` scope (message_key `insufficient_scope`), the user may not view this exercise (`no_access`), or its chapter has not opened yet (`chapter_not_open_yet`)"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
-<a href=#307 id=307 data-nosnippet>307</a>        (status = <span class="number">404</span>, description = <span class="string">"No exercise with the given id exists, the exercise belongs to an exam, or the referenced slide/task does not exist"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
-<a href=#308 id=308 data-nosnippet>308</a>        (status = <span class="number">422</span>, description = <span class="string">"The user never enrolled on this exercise's course (message_key `not_enrolled`), the referenced slide/task belongs to another exercise, the task's exercise service cannot be served to this client, no files are named, or a named upload was reaped (`upload_expired`), was never uploaded for this exercise by this user (`unknown_upload`) or was named more than once (`duplicate_upload`)"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
-<a href=#309 id=309 data-nosnippet>309</a>        (status = <span class="number">426</span>, description = <span class="string">"The client is obsolete and must be upgraded"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
-<a href=#310 id=310 data-nosnippet>310</a>        (status = <span class="number">429</span>, description = <span class="string">"Too many pastes of this exercise by this user recently"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse)
-<a href=#311 id=311 data-nosnippet>311</a>    )
-<a href=#312 id=312 data-nosnippet>312</a>)]
-<a href=#313 id=313 data-nosnippet>313</a><span class="attr">#[instrument(skip_all, fields(exercise_id = <span class="question-mark">?</span>exercise_id))]
-<a href=#314 id=314 data-nosnippet>314</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">async fn </span>create_answer_snapshot(
-<a href=#315 id=315 data-nosnippet>315</a>    pool: web::Data&lt;PgPool&gt;,
-<a href=#316 id=316 data-nosnippet>316</a>    exercise_id: web::Path&lt;Uuid&gt;,
-<a href=#317 id=317 data-nosnippet>317</a>    snapshot: web::Json&lt;api::NewAnswerSnapshot&gt;,
-<a href=#318 id=318 data-nosnippet>318</a>    user: UserFromOAuthToken,
-<a href=#319 id=319 data-nosnippet>319</a>    _client: SupportedClient,
-<a href=#320 id=320 data-nosnippet>320</a>) -&gt; ControllerResult&lt;web::Json&lt;api::AnswerSnapshotResult&gt;&gt; {
-<a href=#321 id=321 data-nosnippet>321</a>    <span class="kw">let </span><span class="kw-2">mut </span>conn = pool.acquire().<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#322 id=322 data-nosnippet>322</a>    <span class="kw">let </span>token = authorize(
-<a href=#323 id=323 data-nosnippet>323</a>        <span class="kw-2">&amp;mut </span>conn,
-<a href=#324 id=324 data-nosnippet>324</a>        Act::View,
-<a href=#325 id=325 data-nosnippet>325</a>        <span class="prelude-val">Some</span>(user.id),
-<a href=#326 id=326 data-nosnippet>326</a>        Res::Exercise(<span class="kw-2">*</span>exercise_id),
-<a href=#327 id=327 data-nosnippet>327</a>    )
-<a href=#328 id=328 data-nosnippet>328</a>    .<span class="kw">await
-<a href=#329 id=329 data-nosnippet>329</a>    </span>.map_err(keyed_no_access)<span class="question-mark">?</span>;
-<a href=#330 id=330 data-nosnippet>330</a>
-<a href=#331 id=331 data-nosnippet>331</a>    <span class="kw">let </span>snapshot = snapshot.into_inner();
-<a href=#332 id=332 data-nosnippet>332</a>    <span class="kw">let </span>exercise = models::exercises::get_by_id(<span class="kw-2">&amp;mut </span>conn, <span class="kw-2">*</span>exercise_id).<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#333 id=333 data-nosnippet>333</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(course_id) = exercise.course_id <span class="kw">else </span>{
-<a href=#334 id=334 data-nosnippet>334</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="macro">controller_err!</span>(
-<a href=#335 id=335 data-nosnippet>335</a>            NotFound,
-<a href=#336 id=336 data-nosnippet>336</a>            <span class="string">"This exercise belongs to an exam, which the client API does not serve"</span>.to_string()
-<a href=#337 id=337 data-nosnippet>337</a>        ));
-<a href=#338 id=338 data-nosnippet>338</a>    };
-<a href=#339 id=339 data-nosnippet>339</a>    verify_was_enrolled(<span class="kw-2">&amp;mut </span>conn, user.id, course_id).<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#340 id=340 data-nosnippet>340</a>    authorize_access_to_exercise_chapter(<span class="kw-2">&amp;mut </span>conn, user.id, course_id, exercise.chapter_id)
-<a href=#341 id=341 data-nosnippet>341</a>        .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#342 id=342 data-nosnippet>342</a>    <span class="kw">let </span>exercise_slide =
-<a href=#343 id=343 data-nosnippet>343</a>        models::exercise_slides::get_exercise_slide(<span class="kw-2">&amp;mut </span>conn, snapshot.exercise_slide_id).<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#344 id=344 data-nosnippet>344</a>    <span class="kw">let </span>exercise_task =
-<a href=#345 id=345 data-nosnippet>345</a>        models::exercise_tasks::get_exercise_task_by_id(<span class="kw-2">&amp;mut </span>conn, snapshot.exercise_task_id)
-<a href=#346 id=346 data-nosnippet>346</a>            .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#347 id=347 data-nosnippet>347</a>    verify_slide_and_task_belong(
-<a href=#348 id=348 data-nosnippet>348</a>        exercise.id,
-<a href=#349 id=349 data-nosnippet>349</a>        exercise_slide.id,
-<a href=#350 id=350 data-nosnippet>350</a>        exercise_slide.exercise_id,
-<a href=#351 id=351 data-nosnippet>351</a>        exercise_task.id,
-<a href=#352 id=352 data-nosnippet>352</a>        exercise_task.exercise_slide_id,
-<a href=#353 id=353 data-nosnippet>353</a>    )<span class="question-mark">?</span>;
-<a href=#354 id=354 data-nosnippet>354</a>    <span class="kw">let </span>capable_slugs = native_client_capable_slugs(<span class="kw-2">&amp;mut </span>conn).<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#355 id=355 data-nosnippet>355</a>    verify_task_is_client_capable(
-<a href=#356 id=356 data-nosnippet>356</a>        exercise_task.id,
-<a href=#357 id=357 data-nosnippet>357</a>        <span class="kw-2">&amp;</span>exercise_task.exercise_type,
-<a href=#358 id=358 data-nosnippet>358</a>        <span class="kw-2">&amp;</span>capable_slugs,
-<a href=#359 id=359 data-nosnippet>359</a>    )<span class="question-mark">?</span>;
-<a href=#360 id=360 data-nosnippet>360</a>
-<a href=#361 id=361 data-nosnippet>361</a>    <span class="kw">let </span>stored = domain::exercise_services::answer_snapshots::store_snapshot(
-<a href=#362 id=362 data-nosnippet>362</a>        <span class="kw-2">&amp;mut </span>conn,
-<a href=#363 id=363 data-nosnippet>363</a>        domain::exercise_services::answer_snapshots::SnapshotAnswer {
-<a href=#364 id=364 data-nosnippet>364</a>            user_id: user.id,
-<a href=#365 id=365 data-nosnippet>365</a>            course_id,
-<a href=#366 id=366 data-nosnippet>366</a>            exercise_id: exercise.id,
-<a href=#367 id=367 data-nosnippet>367</a>            exercise_slide_id: exercise_slide.id,
-<a href=#368 id=368 data-nosnippet>368</a>            exercise_task_id: exercise_task.id,
-<a href=#369 id=369 data-nosnippet>369</a>            purpose: model_snapshot_purpose(snapshot.purpose),
-<a href=#370 id=370 data-nosnippet>370</a>            data_json: snapshot.data_json,
-<a href=#371 id=371 data-nosnippet>371</a>            file_upload_ids: snapshot.data_files,
-<a href=#372 id=372 data-nosnippet>372</a>        },
+<a href=#284 id=284 data-nosnippet>284</a><span class="doccomment">/// Checks what both snapshot routes need: a course exercise the user once enrolled on, with its
+<a href=#285 id=285 data-nosnippet>285</a>/// material and chapter open, and an answer for one of its client-capable tasks. No deadline, try
+<a href=#286 id=286 data-nosnippet>286</a>/// limit or chapter lock, since a snapshot is never graded.
+<a href=#287 id=287 data-nosnippet>287</a></span><span class="kw">async fn </span>verify_client_snapshot(
+<a href=#288 id=288 data-nosnippet>288</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
+<a href=#289 id=289 data-nosnippet>289</a>    user_id: Uuid,
+<a href=#290 id=290 data-nosnippet>290</a>    exercise_id: Uuid,
+<a href=#291 id=291 data-nosnippet>291</a>    answer: api::ExerciseSlideSubmission,
+<a href=#292 id=292 data-nosnippet>292</a>) -&gt; <span class="prelude-ty">Result</span>&lt;
+<a href=#293 id=293 data-nosnippet>293</a>    (
+<a href=#294 id=294 data-nosnippet>294</a>        domain::exercise_services::answer_snapshots::SnapshotOwner,
+<a href=#295 id=295 data-nosnippet>295</a>        domain::exercise_services::answer_snapshots::VerifiedSlideAnswer,
+<a href=#296 id=296 data-nosnippet>296</a>    ),
+<a href=#297 id=297 data-nosnippet>297</a>    ControllerError,
+<a href=#298 id=298 data-nosnippet>298</a>&gt; {
+<a href=#299 id=299 data-nosnippet>299</a>    <span class="kw">let </span>exercise = models::exercises::get_by_id(conn, exercise_id).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#300 id=300 data-nosnippet>300</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(course_id) = exercise.course_id <span class="kw">else </span>{
+<a href=#301 id=301 data-nosnippet>301</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="macro">controller_err!</span>(
+<a href=#302 id=302 data-nosnippet>302</a>            NotFound,
+<a href=#303 id=303 data-nosnippet>303</a>            <span class="string">"This exercise belongs to an exam, which the client API does not serve"</span>.to_string()
+<a href=#304 id=304 data-nosnippet>304</a>        ));
+<a href=#305 id=305 data-nosnippet>305</a>    };
+<a href=#306 id=306 data-nosnippet>306</a>    verify_was_enrolled(conn, user_id, course_id).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#307 id=307 data-nosnippet>307</a>    authorize_access_to_exercise_chapter(conn, user_id, course_id, exercise.chapter_id).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#308 id=308 data-nosnippet>308</a>    <span class="kw">let </span>exercise_slide =
+<a href=#309 id=309 data-nosnippet>309</a>        models::exercise_slides::get_exercise_slide(conn, answer.exercise_slide_id).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#310 id=310 data-nosnippet>310</a>    <span class="kw">let </span>exercise_task =
+<a href=#311 id=311 data-nosnippet>311</a>        models::exercise_tasks::get_exercise_task_by_id(conn, answer.exercise_task_id).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#312 id=312 data-nosnippet>312</a>    verify_slide_and_task_belong(
+<a href=#313 id=313 data-nosnippet>313</a>        exercise.id,
+<a href=#314 id=314 data-nosnippet>314</a>        exercise_slide.id,
+<a href=#315 id=315 data-nosnippet>315</a>        exercise_slide.exercise_id,
+<a href=#316 id=316 data-nosnippet>316</a>        exercise_task.id,
+<a href=#317 id=317 data-nosnippet>317</a>        exercise_task.exercise_slide_id,
+<a href=#318 id=318 data-nosnippet>318</a>    )<span class="question-mark">?</span>;
+<a href=#319 id=319 data-nosnippet>319</a>    <span class="kw">let </span>capable_slugs = native_client_capable_slugs(conn).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#320 id=320 data-nosnippet>320</a>    verify_task_is_client_capable(
+<a href=#321 id=321 data-nosnippet>321</a>        exercise_task.id,
+<a href=#322 id=322 data-nosnippet>322</a>        <span class="kw-2">&amp;</span>exercise_task.exercise_type,
+<a href=#323 id=323 data-nosnippet>323</a>        <span class="kw-2">&amp;</span>capable_slugs,
+<a href=#324 id=324 data-nosnippet>324</a>    )<span class="question-mark">?</span>;
+<a href=#325 id=325 data-nosnippet>325</a>    <span class="kw">let </span>verified = domain::exercise_services::answer_snapshots::verify_slide_answer(
+<a href=#326 id=326 data-nosnippet>326</a>        conn,
+<a href=#327 id=327 data-nosnippet>327</a>        exercise.id,
+<a href=#328 id=328 data-nosnippet>328</a>        exercise_slide.id,
+<a href=#329 id=329 data-nosnippet>329</a>        <span class="kw-2">&amp;</span>[StudentExerciseTaskSubmission {
+<a href=#330 id=330 data-nosnippet>330</a>            exercise_task_id: answer.exercise_task_id,
+<a href=#331 id=331 data-nosnippet>331</a>            answer_kind: answer.answer_kind.map(model_answer_kind),
+<a href=#332 id=332 data-nosnippet>332</a>            data_json: answer.data_json,
+<a href=#333 id=333 data-nosnippet>333</a>            data_files: answer.data_files,
+<a href=#334 id=334 data-nosnippet>334</a>        }],
+<a href=#335 id=335 data-nosnippet>335</a>    )
+<a href=#336 id=336 data-nosnippet>336</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#337 id=337 data-nosnippet>337</a>    <span class="prelude-val">Ok</span>((
+<a href=#338 id=338 data-nosnippet>338</a>        domain::exercise_services::answer_snapshots::SnapshotOwner {
+<a href=#339 id=339 data-nosnippet>339</a>            user_id,
+<a href=#340 id=340 data-nosnippet>340</a>            course_id,
+<a href=#341 id=341 data-nosnippet>341</a>            exercise_id: exercise.id,
+<a href=#342 id=342 data-nosnippet>342</a>        },
+<a href=#343 id=343 data-nosnippet>343</a>        verified,
+<a href=#344 id=344 data-nosnippet>344</a>    ))
+<a href=#345 id=345 data-nosnippet>345</a>}
+<a href=#346 id=346 data-nosnippet>346</a>
+<a href=#347 id=347 data-nosnippet>347</a><span class="doccomment">/**
+<a href=#348 id=348 data-nosnippet>348</a> * POST /api/v0/exercise-services/client/exercises/:id/pastes
+<a href=#349 id=349 data-nosnippet>349</a> *
+<a href=#350 id=350 data-nosnippet>350</a> * Stores an ungraded copy of an answer to share and returns the link to it, both in one
+<a href=#351 id=351 data-nosnippet>351</a> * transaction. Uses no try, so it is accepted after the deadline and when out of tries. Takes the
+<a href=#352 id=352 data-nosnippet>352</a> * submit body; its files are uploaded with `?for=snapshot`.
+<a href=#353 id=353 data-nosnippet>353</a> */
+<a href=#354 id=354 data-nosnippet>354</a></span><span class="attr">#[utoipa::path(
+<a href=#355 id=355 data-nosnippet>355</a>    post,
+<a href=#356 id=356 data-nosnippet>356</a>    path = <span class="string">"/exercises/{id}/pastes"</span>,
+<a href=#357 id=357 data-nosnippet>357</a>    operation_id = <span class="string">"createClientAnswerPaste"</span>,
+<a href=#358 id=358 data-nosnippet>358</a>    tag = <span class="string">"exercise-services-client"</span>,
+<a href=#359 id=359 data-nosnippet>359</a>    security((<span class="string">"bearer_auth" </span>= []</span>)),
+<a href=#360 id=360 data-nosnippet>360</a>    params(
+<a href=#361 id=361 data-nosnippet>361</a>        (<span class="string">"id" </span>= Uuid, Path, description = <span class="string">"Exercise id"</span>),
+<a href=#362 id=362 data-nosnippet>362</a>        (<span class="string">"X-Client-Version" </span>= <span class="prelude-ty">Option</span>&lt;String&gt;, Header, description = <span class="string">"Optional client version; obsolete clients get 426"</span>)
+<a href=#363 id=363 data-nosnippet>363</a>    ),
+<a href=#364 id=364 data-nosnippet>364</a>    request_body(content = api::ExerciseSlideSubmission, description = <span class="string">"The slide and task the answer is for, and the answer: its JSON, the ids of the files it consists of, or both"</span>),
+<a href=#365 id=365 data-nosnippet>365</a>    responses(
+<a href=#366 id=366 data-nosnippet>366</a>        (status = <span class="number">200</span>, description = <span class="string">"The link to the paste"</span>, body = api::PasteResult),
+<a href=#367 id=367 data-nosnippet>367</a>        (status = <span class="number">401</span>, description = <span class="string">"The bearer token is missing or was rejected"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
+<a href=#368 id=368 data-nosnippet>368</a>        (status = <span class="number">403</span>, description = <span class="string">"The token lacks the `exercise-services` scope (message_key `insufficient_scope`), the user may not view this exercise (`no_access`), or its chapter has not opened yet (`chapter_not_open_yet`)"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
+<a href=#369 id=369 data-nosnippet>369</a>        (status = <span class="number">404</span>, description = <span class="string">"No exercise with the given id exists, the exercise belongs to an exam, or the referenced slide/task does not exist"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
+<a href=#370 id=370 data-nosnippet>370</a>        (status = <span class="number">422</span>, description = <span class="string">"The user never enrolled on this exercise's course (message_key `not_enrolled`), the referenced slide/task belongs to another exercise, the task's exercise service cannot be served to this client, a `file` answer names no files or a `json` one names files, or a named upload was reaped (`upload_expired`), was never uploaded for this exercise by this user (`unknown_upload`) or was named more than once (`duplicate_upload`)"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
+<a href=#371 id=371 data-nosnippet>371</a>        (status = <span class="number">426</span>, description = <span class="string">"The client is obsolete and must be upgraded"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
+<a href=#372 id=372 data-nosnippet>372</a>        (status = <span class="number">429</span>, description = <span class="string">"The user keeps the maximum number of pastes of this exercise (`paste_limit_reached`), has pasted it too often recently (`paste_rate_limited`) or has created too many share links recently (`share_rate_limited`); the latter two come with `Retry-After`"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse)
 <a href=#373 id=373 data-nosnippet>373</a>    )
-<a href=#374 id=374 data-nosnippet>374</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#375 id=375 data-nosnippet>375</a>
-<a href=#376 id=376 data-nosnippet>376</a>    token.authorized_ok(web::Json(api::AnswerSnapshotResult {
-<a href=#377 id=377 data-nosnippet>377</a>        snapshot_id: stored.id,
-<a href=#378 id=378 data-nosnippet>378</a>    }))
-<a href=#379 id=379 data-nosnippet>379</a>}
-<a href=#380 id=380 data-nosnippet>380</a>
-<a href=#381 id=381 data-nosnippet>381</a><span class="doccomment">/// The client API's snapshot purpose as the models crate stores it.
-<a href=#382 id=382 data-nosnippet>382</a></span><span class="kw">fn </span>model_snapshot_purpose(purpose: api::SnapshotPurpose) -&gt; SnapshotPurpose {
-<a href=#383 id=383 data-nosnippet>383</a>    <span class="kw">match </span>purpose {
-<a href=#384 id=384 data-nosnippet>384</a>        api::SnapshotPurpose::Paste =&gt; SnapshotPurpose::Paste,
-<a href=#385 id=385 data-nosnippet>385</a>        api::SnapshotPurpose::Backup =&gt; SnapshotPurpose::Backup,
-<a href=#386 id=386 data-nosnippet>386</a>    }
-<a href=#387 id=387 data-nosnippet>387</a>}
-<a href=#388 id=388 data-nosnippet>388</a>
-<a href=#389 id=389 data-nosnippet>389</a><span class="doccomment">/**
-<a href=#390 id=390 data-nosnippet>390</a> * GET /api/v0/exercise-services/client/submissions/:id/grading
-<a href=#391 id=391 data-nosnippet>391</a> *
-<a href=#392 id=392 data-nosnippet>392</a> * Returns the grading status of the given submission.
-<a href=#393 id=393 data-nosnippet>393</a> */
-<a href=#394 id=394 data-nosnippet>394</a></span><span class="attr">#[utoipa::path(
-<a href=#395 id=395 data-nosnippet>395</a>    get,
-<a href=#396 id=396 data-nosnippet>396</a>    path = <span class="string">"/submissions/{id}/grading"</span>,
-<a href=#397 id=397 data-nosnippet>397</a>    operation_id = <span class="string">"getClientSubmissionGrading"</span>,
-<a href=#398 id=398 data-nosnippet>398</a>    tag = <span class="string">"exercise-services-client"</span>,
-<a href=#399 id=399 data-nosnippet>399</a>    security((<span class="string">"bearer_auth" </span>= []</span>)),
-<a href=#400 id=400 data-nosnippet>400</a>    params(
-<a href=#401 id=401 data-nosnippet>401</a>        (<span class="string">"id" </span>= Uuid, Path, description = <span class="string">"Submission id"</span>),
-<a href=#402 id=402 data-nosnippet>402</a>        (<span class="string">"X-Client-Version" </span>= <span class="prelude-ty">Option</span>&lt;String&gt;, Header, description = <span class="string">"Optional client version; obsolete clients get 426"</span>)
-<a href=#403 id=403 data-nosnippet>403</a>    ),
-<a href=#404 id=404 data-nosnippet>404</a>    responses(
-<a href=#405 id=405 data-nosnippet>405</a>        (status = <span class="number">200</span>, description = <span class="string">"The grading status of the submission; `GradingHidden` while the submission's exam can still be answered, and always in a manually graded exam"</span>, body = api::ExerciseTaskSubmissionStatus),
-<a href=#406 id=406 data-nosnippet>406</a>        (status = <span class="number">401</span>, description = <span class="string">"The bearer token is missing or was rejected"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
-<a href=#407 id=407 data-nosnippet>407</a>        (status = <span class="number">403</span>, description = <span class="string">"Cannot view another user's submission grading (message_key `no_access`)"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
-<a href=#408 id=408 data-nosnippet>408</a>        (status = <span class="number">404</span>, description = <span class="string">"No submission with the given id exists"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
-<a href=#409 id=409 data-nosnippet>409</a>        (status = <span class="number">426</span>, description = <span class="string">"The client is obsolete and must be upgraded"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse)
-<a href=#410 id=410 data-nosnippet>410</a>    )
-<a href=#411 id=411 data-nosnippet>411</a>)]
-<a href=#412 id=412 data-nosnippet>412</a><span class="attr">#[instrument(skip_all, fields(submission_id = <span class="question-mark">?</span>submission_id))]
-<a href=#413 id=413 data-nosnippet>413</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">async fn </span>get_submission_grading(
-<a href=#414 id=414 data-nosnippet>414</a>    pool: web::Data&lt;PgPool&gt;,
-<a href=#415 id=415 data-nosnippet>415</a>    submission_id: web::Path&lt;Uuid&gt;,
-<a href=#416 id=416 data-nosnippet>416</a>    user: UserFromOAuthToken,
-<a href=#417 id=417 data-nosnippet>417</a>    file_store: web::Data&lt;<span class="kw">dyn </span>FileStore&gt;,
-<a href=#418 id=418 data-nosnippet>418</a>    app_conf: web::Data&lt;ApplicationConfiguration&gt;,
-<a href=#419 id=419 data-nosnippet>419</a>    _client: SupportedClient,
-<a href=#420 id=420 data-nosnippet>420</a>) -&gt; ControllerResult&lt;web::Json&lt;api::ExerciseTaskSubmissionStatus&gt;&gt; {
-<a href=#421 id=421 data-nosnippet>421</a>    <span class="kw">let </span><span class="kw-2">mut </span>conn = pool.acquire().<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#422 id=422 data-nosnippet>422</a>    <span class="kw">let </span>submission = models::exercise_task_submissions::get_by_id(
-<a href=#423 id=423 data-nosnippet>423</a>        <span class="kw-2">&amp;mut </span>conn,
-<a href=#424 id=424 data-nosnippet>424</a>        <span class="kw-2">*</span>submission_id,
-<a href=#425 id=425 data-nosnippet>425</a>        file_store.as_ref(),
-<a href=#426 id=426 data-nosnippet>426</a>        app_conf.as_ref(),
-<a href=#427 id=427 data-nosnippet>427</a>    )
-<a href=#428 id=428 data-nosnippet>428</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#429 id=429 data-nosnippet>429</a>    <span class="kw">let </span>slide_submission = models::exercise_slide_submissions::get_by_id(
-<a href=#430 id=430 data-nosnippet>430</a>        <span class="kw-2">&amp;mut </span>conn,
-<a href=#431 id=431 data-nosnippet>431</a>        submission.exercise_slide_submission_id,
-<a href=#432 id=432 data-nosnippet>432</a>    )
-<a href=#433 id=433 data-nosnippet>433</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#434 id=434 data-nosnippet>434</a>    verify_submission_owner(
-<a href=#435 id=435 data-nosnippet>435</a>        slide_submission.user_id,
-<a href=#436 id=436 data-nosnippet>436</a>        user.id,
-<a href=#437 id=437 data-nosnippet>437</a>        <span class="string">"Cannot view another user's submission grading"</span>.to_string(),
-<a href=#438 id=438 data-nosnippet>438</a>    )<span class="question-mark">?</span>;
-<a href=#439 id=439 data-nosnippet>439</a>    <span class="kw">let </span>token = skip_authorize();
-<a href=#440 id=440 data-nosnippet>440</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(exam_id) = slide_submission.exam_id
-<a href=#441 id=441 data-nosnippet>441</a>        &amp;&amp; exam_hides_gradings(<span class="kw-2">&amp;mut </span>conn, exam_id, user.id).<span class="kw">await</span><span class="question-mark">?
-<a href=#442 id=442 data-nosnippet>442</a>    </span>{
-<a href=#443 id=443 data-nosnippet>443</a>        <span class="kw">return </span>token.authorized_ok(web::Json(api::ExerciseTaskSubmissionStatus::GradingHidden));
-<a href=#444 id=444 data-nosnippet>444</a>    }
-<a href=#445 id=445 data-nosnippet>445</a>
-<a href=#446 id=446 data-nosnippet>446</a>    <span class="kw">let </span>grading = models::exercise_task_gradings::get_by_exercise_task_submission_id(
-<a href=#447 id=447 data-nosnippet>447</a>        <span class="kw-2">&amp;mut </span>conn,
-<a href=#448 id=448 data-nosnippet>448</a>        <span class="kw-2">*</span>submission_id,
-<a href=#449 id=449 data-nosnippet>449</a>    )
-<a href=#450 id=450 data-nosnippet>450</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#451 id=451 data-nosnippet>451</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(grading) = grading <span class="kw">else </span>{
-<a href=#452 id=452 data-nosnippet>452</a>        <span class="kw">return </span>token.authorized_ok(web::Json(api::ExerciseTaskSubmissionStatus::NoGradingYet));
-<a href=#453 id=453 data-nosnippet>453</a>    };
-<a href=#454 id=454 data-nosnippet>454</a>    <span class="kw">let </span>(exercise_progress, submission_page_url) = <span class="kw">match </span>slide_submission.course_id {
-<a href=#455 id=455 data-nosnippet>455</a>        <span class="prelude-val">Some</span>(course_id) =&gt; {
-<a href=#456 id=456 data-nosnippet>456</a>            <span class="kw">let </span>exercise =
-<a href=#457 id=457 data-nosnippet>457</a>                models::exercises::get_by_id(<span class="kw-2">&amp;mut </span>conn, slide_submission.exercise_id).<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#458 id=458 data-nosnippet>458</a>            <span class="kw">let </span>course = models::courses::get_course(<span class="kw-2">&amp;mut </span>conn, course_id).<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#459 id=459 data-nosnippet>459</a>            <span class="kw">let </span>state = models::user_exercise_states::get_user_exercise_state_if_exists(
-<a href=#460 id=460 data-nosnippet>460</a>                <span class="kw-2">&amp;mut </span>conn,
-<a href=#461 id=461 data-nosnippet>461</a>                user.id,
-<a href=#462 id=462 data-nosnippet>462</a>                exercise.id,
-<a href=#463 id=463 data-nosnippet>463</a>                CourseOrExamId::Course(course_id),
-<a href=#464 id=464 data-nosnippet>464</a>            )
-<a href=#465 id=465 data-nosnippet>465</a>            .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#466 id=466 data-nosnippet>466</a>            <span class="kw">let </span>organization =
-<a href=#467 id=467 data-nosnippet>467</a>                models::organizations::get_organization(<span class="kw-2">&amp;mut </span>conn, course.organization_id).<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#468 id=468 data-nosnippet>468</a>            <span class="kw">let </span>page = models::pages::get_page(<span class="kw-2">&amp;mut </span>conn, exercise.page_id).<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#469 id=469 data-nosnippet>469</a>            <span class="comment">// The course material scrolls to the element named by the exercise id.
-<a href=#470 id=470 data-nosnippet>470</a>            </span><span class="kw">let </span>submission_page_url = course_page_url(
-<a href=#471 id=471 data-nosnippet>471</a>                <span class="kw-2">&amp;</span>app_conf.base_url,
-<a href=#472 id=472 data-nosnippet>472</a>                <span class="kw-2">&amp;</span>organization.slug,
-<a href=#473 id=473 data-nosnippet>473</a>                <span class="kw-2">&amp;</span>course.slug,
-<a href=#474 id=474 data-nosnippet>474</a>                <span class="kw-2">&amp;</span>page.url_path,
-<a href=#475 id=475 data-nosnippet>475</a>            )
-<a href=#476 id=476 data-nosnippet>476</a>            .map(|url| <span class="macro">format!</span>(<span class="string">"{url}#{}"</span>, exercise.id));
-<a href=#477 id=477 data-nosnippet>477</a>            (
-<a href=#478 id=478 data-nosnippet>478</a>                <span class="prelude-val">Some</span>(Box::new(
-<a href=#479 id=479 data-nosnippet>479</a>                    exercise_progress(<span class="kw-2">&amp;mut </span>conn, user.id, <span class="kw-2">&amp;</span>exercise, <span class="kw-2">&amp;</span>course, state.as_ref())
-<a href=#480 id=480 data-nosnippet>480</a>                        .<span class="kw">await</span><span class="question-mark">?</span>,
-<a href=#481 id=481 data-nosnippet>481</a>                )),
-<a href=#482 id=482 data-nosnippet>482</a>                submission_page_url,
-<a href=#483 id=483 data-nosnippet>483</a>            )
-<a href=#484 id=484 data-nosnippet>484</a>        }
-<a href=#485 id=485 data-nosnippet>485</a>        <span class="prelude-val">None </span>=&gt; (<span class="prelude-val">None</span>, <span class="prelude-val">None</span>),
-<a href=#486 id=486 data-nosnippet>486</a>    };
-<a href=#487 id=487 data-nosnippet>487</a>    token.authorized_ok(web::Json(api::ExerciseTaskSubmissionStatus::Grading {
-<a href=#488 id=488 data-nosnippet>488</a>        grading_progress: map_grading_progress(grading.grading_progress),
-<a href=#489 id=489 data-nosnippet>489</a>        score_given: grading.score_given,
-<a href=#490 id=490 data-nosnippet>490</a>        grading_started_at: grading.grading_started_at,
-<a href=#491 id=491 data-nosnippet>491</a>        grading_completed_at: grading.grading_completed_at,
-<a href=#492 id=492 data-nosnippet>492</a>        feedback_json: grading.feedback_json,
-<a href=#493 id=493 data-nosnippet>493</a>        feedback_text: grading.feedback_text,
-<a href=#494 id=494 data-nosnippet>494</a>        exercise_progress,
-<a href=#495 id=495 data-nosnippet>495</a>        submission_page_url,
-<a href=#496 id=496 data-nosnippet>496</a>    }))
-<a href=#497 id=497 data-nosnippet>497</a>}
-<a href=#498 id=498 data-nosnippet>498</a>
-<a href=#499 id=499 data-nosnippet>499</a><span class="doccomment">/// Maps the internal grading-progress enum to the exercise-services-api one.
-<a href=#500 id=500 data-nosnippet>500</a></span><span class="kw">fn </span>map_grading_progress(progress: GradingProgress) -&gt; api::GradingProgress {
-<a href=#501 id=501 data-nosnippet>501</a>    <span class="kw">match </span>progress {
-<a href=#502 id=502 data-nosnippet>502</a>        GradingProgress::Failed =&gt; api::GradingProgress::Failed,
-<a href=#503 id=503 data-nosnippet>503</a>        GradingProgress::NotReady =&gt; api::GradingProgress::NotReady,
-<a href=#504 id=504 data-nosnippet>504</a>        GradingProgress::PendingManual =&gt; api::GradingProgress::PendingManual,
-<a href=#505 id=505 data-nosnippet>505</a>        GradingProgress::Pending =&gt; api::GradingProgress::Pending,
-<a href=#506 id=506 data-nosnippet>506</a>        GradingProgress::FullyGraded =&gt; api::GradingProgress::FullyGraded,
-<a href=#507 id=507 data-nosnippet>507</a>    }
-<a href=#508 id=508 data-nosnippet>508</a>}
-<a href=#509 id=509 data-nosnippet>509</a>
-<a href=#510 id=510 data-nosnippet>510</a><span class="doccomment">/**
-<a href=#511 id=511 data-nosnippet>511</a> * GET /api/v0/exercise-services/client/exercises/:id/submissions
-<a href=#512 id=512 data-nosnippet>512</a> *
-<a href=#513 id=513 data-nosnippet>513</a> * Returns the current user's past submissions and snapshots of the given exercise, newest first,
-<a href=#514 id=514 data-nosnippet>514</a> * each annotated with what it is, its grading score and progress if graded, and whether it has a
-<a href=#515 id=515 data-nosnippet>515</a> * live share link.
-<a href=#516 id=516 data-nosnippet>516</a> */
-<a href=#517 id=517 data-nosnippet>517</a></span><span class="attr">#[utoipa::path(
-<a href=#518 id=518 data-nosnippet>518</a>    get,
-<a href=#519 id=519 data-nosnippet>519</a>    path = <span class="string">"/exercises/{id}/submissions"</span>,
-<a href=#520 id=520 data-nosnippet>520</a>    operation_id = <span class="string">"getClientExerciseSubmissions"</span>,
-<a href=#521 id=521 data-nosnippet>521</a>    tag = <span class="string">"exercise-services-client"</span>,
-<a href=#522 id=522 data-nosnippet>522</a>    security((<span class="string">"bearer_auth" </span>= []</span>)),
-<a href=#523 id=523 data-nosnippet>523</a>    params(
-<a href=#524 id=524 data-nosnippet>524</a>        (<span class="string">"id" </span>= Uuid, Path, description = <span class="string">"Exercise id"</span>),
-<a href=#525 id=525 data-nosnippet>525</a>        (<span class="string">"X-Client-Version" </span>= <span class="prelude-ty">Option</span>&lt;String&gt;, Header, description = <span class="string">"Optional client version; obsolete clients get 426"</span>)
-<a href=#526 id=526 data-nosnippet>526</a>    ),
-<a href=#527 id=527 data-nosnippet>527</a>    responses(
-<a href=#528 id=528 data-nosnippet>528</a>        (status = <span class="number">200</span>, description = <span class="string">"The current user's submissions and snapshots of the exercise, newest first; without scores while the exercise's exam can still be answered, and always in a manually graded exam"</span>, body = Vec&lt;api::ExerciseSlideSubmissionListItem&gt;),
-<a href=#529 id=529 data-nosnippet>529</a>        (status = <span class="number">401</span>, description = <span class="string">"The bearer token is missing or was rejected"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
-<a href=#530 id=530 data-nosnippet>530</a>        (status = <span class="number">403</span>, description = <span class="string">"The token lacks the `exercise-services` scope (message_key `insufficient_scope`)"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
-<a href=#531 id=531 data-nosnippet>531</a>        (status = <span class="number">404</span>, description = <span class="string">"No exercise with the given id exists"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
-<a href=#532 id=532 data-nosnippet>532</a>        (status = <span class="number">426</span>, description = <span class="string">"The client is obsolete and must be upgraded"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse)
-<a href=#533 id=533 data-nosnippet>533</a>    )
-<a href=#534 id=534 data-nosnippet>534</a>)]
-<a href=#535 id=535 data-nosnippet>535</a><span class="attr">#[instrument(skip_all, fields(exercise_id = <span class="question-mark">?</span>exercise_id))]
-<a href=#536 id=536 data-nosnippet>536</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">async fn </span>get_exercise_submissions(
-<a href=#537 id=537 data-nosnippet>537</a>    pool: web::Data&lt;PgPool&gt;,
-<a href=#538 id=538 data-nosnippet>538</a>    exercise_id: web::Path&lt;Uuid&gt;,
-<a href=#539 id=539 data-nosnippet>539</a>    user: UserFromOAuthToken,
-<a href=#540 id=540 data-nosnippet>540</a>    _client: SupportedClient,
-<a href=#541 id=541 data-nosnippet>541</a>) -&gt; ControllerResult&lt;web::Json&lt;Vec&lt;api::ExerciseSlideSubmissionListItem&gt;&gt;&gt; {
-<a href=#542 id=542 data-nosnippet>542</a>    <span class="kw">let </span><span class="kw-2">mut </span>conn = pool.acquire().<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#543 id=543 data-nosnippet>543</a>    <span class="comment">// The query is scoped to the current user, so no further authorization is needed.
-<a href=#544 id=544 data-nosnippet>544</a>    </span><span class="kw">let </span>token = skip_authorize();
-<a href=#545 id=545 data-nosnippet>545</a>    <span class="kw">let </span>grading_is_hidden = <span class="kw">match </span>models::exercises::get_by_id(<span class="kw-2">&amp;mut </span>conn, <span class="kw-2">*</span>exercise_id)
-<a href=#546 id=546 data-nosnippet>546</a>        .<span class="kw">await</span><span class="question-mark">?
-<a href=#547 id=547 data-nosnippet>547</a>        </span>.exam_id
-<a href=#548 id=548 data-nosnippet>548</a>    {
-<a href=#549 id=549 data-nosnippet>549</a>        <span class="prelude-val">Some</span>(exam_id) =&gt; exam_hides_gradings(<span class="kw-2">&amp;mut </span>conn, exam_id, user.id).<span class="kw">await</span><span class="question-mark">?</span>,
-<a href=#550 id=550 data-nosnippet>550</a>        <span class="prelude-val">None </span>=&gt; <span class="bool-val">false</span>,
-<a href=#551 id=551 data-nosnippet>551</a>    };
-<a href=#552 id=552 data-nosnippet>552</a>
-<a href=#553 id=553 data-nosnippet>553</a>    <span class="comment">// One query for the whole listing, gradings joined in: an editor slide has a single task, so
-<a href=#554 id=554 data-nosnippet>554</a>    // its grading is the slide's grading.
-<a href=#555 id=555 data-nosnippet>555</a>    </span><span class="kw">let </span>submissions =
-<a href=#556 id=556 data-nosnippet>556</a>        models::exercise_slide_submissions::get_users_submissions_for_exercise_with_gradings(
-<a href=#557 id=557 data-nosnippet>557</a>            <span class="kw-2">&amp;mut </span>conn,
-<a href=#558 id=558 data-nosnippet>558</a>            user.id,
-<a href=#559 id=559 data-nosnippet>559</a>            <span class="kw-2">*</span>exercise_id,
-<a href=#560 id=560 data-nosnippet>560</a>        )
-<a href=#561 id=561 data-nosnippet>561</a>        .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#562 id=562 data-nosnippet>562</a>
-<a href=#563 id=563 data-nosnippet>563</a>    <span class="kw">let </span>snapshots = models::exercise_answer_snapshots::get_by_user_and_exercise(
-<a href=#564 id=564 data-nosnippet>564</a>        <span class="kw-2">&amp;mut </span>conn,
-<a href=#565 id=565 data-nosnippet>565</a>        user.id,
-<a href=#566 id=566 data-nosnippet>566</a>        <span class="kw-2">*</span>exercise_id,
-<a href=#567 id=567 data-nosnippet>567</a>    )
-<a href=#568 id=568 data-nosnippet>568</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#569 id=569 data-nosnippet>569</a>
-<a href=#570 id=570 data-nosnippet>570</a>    <span class="kw">let </span>listed_ids: Vec&lt;Uuid&gt; = submissions
-<a href=#571 id=571 data-nosnippet>571</a>        .iter()
-<a href=#572 id=572 data-nosnippet>572</a>        .map(|submission| submission.id)
-<a href=#573 id=573 data-nosnippet>573</a>        .chain(snapshots.iter().map(|snapshot| snapshot.id))
-<a href=#574 id=574 data-nosnippet>574</a>        .collect();
-<a href=#575 id=575 data-nosnippet>575</a>    <span class="kw">let </span>shared_ids =
-<a href=#576 id=576 data-nosnippet>576</a>        models::exercise_slide_submission_shares::shared_among(<span class="kw-2">&amp;mut </span>conn, user.id, <span class="kw-2">&amp;</span>listed_ids)
-<a href=#577 id=577 data-nosnippet>577</a>            .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#578 id=578 data-nosnippet>578</a>
-<a href=#579 id=579 data-nosnippet>579</a>    <span class="kw">let </span><span class="kw-2">mut </span>items = submission_list_items(submissions, snapshots, <span class="kw-2">&amp;</span>shared_ids);
-<a href=#580 id=580 data-nosnippet>580</a>    <span class="kw">if </span>grading_is_hidden {
-<a href=#581 id=581 data-nosnippet>581</a>        <span class="kw">for </span>item <span class="kw">in </span><span class="kw-2">&amp;mut </span>items {
-<a href=#582 id=582 data-nosnippet>582</a>            item.score_given = <span class="prelude-val">None</span>;
-<a href=#583 id=583 data-nosnippet>583</a>            item.grading_progress = <span class="prelude-val">None</span>;
-<a href=#584 id=584 data-nosnippet>584</a>        }
-<a href=#585 id=585 data-nosnippet>585</a>    }
-<a href=#586 id=586 data-nosnippet>586</a>    token.authorized_ok(web::Json(items))
-<a href=#587 id=587 data-nosnippet>587</a>}
-<a href=#588 id=588 data-nosnippet>588</a>
-<a href=#589 id=589 data-nosnippet>589</a><span class="doccomment">/// Submissions and snapshots in one list, newest first.
-<a href=#590 id=590 data-nosnippet>590</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>submission_list_items(
-<a href=#591 id=591 data-nosnippet>591</a>    submissions: Vec&lt;UserExerciseSlideSubmissionWithGrading&gt;,
-<a href=#592 id=592 data-nosnippet>592</a>    snapshots: Vec&lt;ExerciseAnswerSnapshot&gt;,
-<a href=#593 id=593 data-nosnippet>593</a>    shared_ids: <span class="kw-2">&amp;</span>HashSet&lt;Uuid&gt;,
-<a href=#594 id=594 data-nosnippet>594</a>) -&gt; Vec&lt;api::ExerciseSlideSubmissionListItem&gt; {
-<a href=#595 id=595 data-nosnippet>595</a>    <span class="kw">let </span>submissions =
-<a href=#596 id=596 data-nosnippet>596</a>        submissions
-<a href=#597 id=597 data-nosnippet>597</a>            .into_iter()
-<a href=#598 id=598 data-nosnippet>598</a>            .map(|submission| api::ExerciseSlideSubmissionListItem {
-<a href=#599 id=599 data-nosnippet>599</a>                id: submission.id,
-<a href=#600 id=600 data-nosnippet>600</a>                exercise_id: submission.exercise_id,
-<a href=#601 id=601 data-nosnippet>601</a>                created_at: submission.created_at,
-<a href=#602 id=602 data-nosnippet>602</a>                score_given: submission.score_given,
-<a href=#603 id=603 data-nosnippet>603</a>                grading_progress: submission.grading_progress.map(map_grading_progress),
-<a href=#604 id=604 data-nosnippet>604</a>                kind: api::SubmissionKind::Submission,
-<a href=#605 id=605 data-nosnippet>605</a>                is_shared: shared_ids.contains(<span class="kw-2">&amp;</span>submission.id),
-<a href=#606 id=606 data-nosnippet>606</a>            });
-<a href=#607 id=607 data-nosnippet>607</a>    <span class="kw">let </span>snapshots = snapshots
-<a href=#608 id=608 data-nosnippet>608</a>        .into_iter()
-<a href=#609 id=609 data-nosnippet>609</a>        .map(|snapshot| api::ExerciseSlideSubmissionListItem {
-<a href=#610 id=610 data-nosnippet>610</a>            id: snapshot.id,
-<a href=#611 id=611 data-nosnippet>611</a>            exercise_id: snapshot.exercise_id,
-<a href=#612 id=612 data-nosnippet>612</a>            created_at: snapshot.created_at,
-<a href=#613 id=613 data-nosnippet>613</a>            score_given: <span class="prelude-val">None</span>,
-<a href=#614 id=614 data-nosnippet>614</a>            grading_progress: <span class="prelude-val">None</span>,
-<a href=#615 id=615 data-nosnippet>615</a>            kind: <span class="kw">match </span>snapshot.purpose {
-<a href=#616 id=616 data-nosnippet>616</a>                SnapshotPurpose::Paste =&gt; api::SubmissionKind::Paste,
-<a href=#617 id=617 data-nosnippet>617</a>                SnapshotPurpose::Backup =&gt; api::SubmissionKind::Backup,
-<a href=#618 id=618 data-nosnippet>618</a>            },
-<a href=#619 id=619 data-nosnippet>619</a>            is_shared: shared_ids.contains(<span class="kw-2">&amp;</span>snapshot.id),
-<a href=#620 id=620 data-nosnippet>620</a>        });
-<a href=#621 id=621 data-nosnippet>621</a>    <span class="kw">let </span><span class="kw-2">mut </span>items: Vec&lt;<span class="kw">_</span>&gt; = submissions.chain(snapshots).collect();
-<a href=#622 id=622 data-nosnippet>622</a>    items.sort_by(|a, b| b.created_at.cmp(<span class="kw-2">&amp;</span>a.created_at).then(b.id.cmp(<span class="kw-2">&amp;</span>a.id)));
-<a href=#623 id=623 data-nosnippet>623</a>    items
-<a href=#624 id=624 data-nosnippet>624</a>}
-<a href=#625 id=625 data-nosnippet>625</a>
-<a href=#626 id=626 data-nosnippet>626</a><span class="doccomment">/**
-<a href=#627 id=627 data-nosnippet>627</a> * GET /api/v0/exercise-services/client/submissions/:id/download
-<a href=#628 id=628 data-nosnippet>628</a> *
-<a href=#629 id=629 data-nosnippet>629</a> * Resolves an exercise-slide submission (by the id returned from the submissions list, or by
-<a href=#630 id=630 data-nosnippet>630</a> * a submit's `slide_submission_id`) or a snapshot (by its `snapshot_id`) to the files it was made
-<a href=#631 id=631 data-nosnippet>631</a> * from, so the client can restore it.
-<a href=#632 id=632 data-nosnippet>632</a> */
-<a href=#633 id=633 data-nosnippet>633</a></span><span class="attr">#[utoipa::path(
-<a href=#634 id=634 data-nosnippet>634</a>    get,
-<a href=#635 id=635 data-nosnippet>635</a>    path = <span class="string">"/submissions/{id}/download"</span>,
-<a href=#636 id=636 data-nosnippet>636</a>    operation_id = <span class="string">"downloadClientSubmission"</span>,
-<a href=#637 id=637 data-nosnippet>637</a>    tag = <span class="string">"exercise-services-client"</span>,
-<a href=#638 id=638 data-nosnippet>638</a>    security((<span class="string">"bearer_auth" </span>= []</span>)),
-<a href=#639 id=639 data-nosnippet>639</a>    params(
-<a href=#640 id=640 data-nosnippet>640</a>        (<span class="string">"id" </span>= Uuid, Path, description = <span class="string">"Exercise-slide-submission or snapshot id"</span>),
-<a href=#641 id=641 data-nosnippet>641</a>        (<span class="string">"X-Client-Version" </span>= <span class="prelude-ty">Option</span>&lt;String&gt;, Header, description = <span class="string">"Optional client version; obsolete clients get 426"</span>)
-<a href=#642 id=642 data-nosnippet>642</a>    ),
-<a href=#643 id=643 data-nosnippet>643</a>    responses(
-<a href=#644 id=644 data-nosnippet>644</a>        (status = <span class="number">200</span>, description = <span class="string">"The files the submission or snapshot was made from, in the order they were recorded; the same shape whether the submission came from a native client or the service's IFrame"</span>, body = api::SubmissionFiles),
-<a href=#645 id=645 data-nosnippet>645</a>        (status = <span class="number">401</span>, description = <span class="string">"The bearer token is missing or was rejected"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
-<a href=#646 id=646 data-nosnippet>646</a>        (status = <span class="number">403</span>, description = <span class="string">"Cannot download another user's submission (message_key `no_access`)"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
-<a href=#647 id=647 data-nosnippet>647</a>        (status = <span class="number">404</span>, description = <span class="string">"No submission with the given id exists"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
-<a href=#648 id=648 data-nosnippet>648</a>        (status = <span class="number">426</span>, description = <span class="string">"The client is obsolete and must be upgraded"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse)
-<a href=#649 id=649 data-nosnippet>649</a>    )
-<a href=#650 id=650 data-nosnippet>650</a>)]
-<a href=#651 id=651 data-nosnippet>651</a><span class="attr">#[instrument(skip_all, fields(submission_id = <span class="question-mark">?</span>submission_id))]
-<a href=#652 id=652 data-nosnippet>652</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">async fn </span>download_submission(
-<a href=#653 id=653 data-nosnippet>653</a>    pool: web::Data&lt;PgPool&gt;,
-<a href=#654 id=654 data-nosnippet>654</a>    file_store: web::Data&lt;<span class="kw">dyn </span>FileStore&gt;,
-<a href=#655 id=655 data-nosnippet>655</a>    submission_id: web::Path&lt;Uuid&gt;,
-<a href=#656 id=656 data-nosnippet>656</a>    user: UserFromOAuthToken,
-<a href=#657 id=657 data-nosnippet>657</a>    app_conf: web::Data&lt;ApplicationConfiguration&gt;,
-<a href=#658 id=658 data-nosnippet>658</a>    _client: SupportedClient,
-<a href=#659 id=659 data-nosnippet>659</a>) -&gt; ControllerResult&lt;web::Json&lt;api::SubmissionFiles&gt;&gt; {
-<a href=#660 id=660 data-nosnippet>660</a>    <span class="kw">let </span><span class="kw-2">mut </span>conn = pool.acquire().<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#661 id=661 data-nosnippet>661</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(snapshot) =
-<a href=#662 id=662 data-nosnippet>662</a>        models::exercise_answer_snapshots::try_get_by_id(<span class="kw-2">&amp;mut </span>conn, <span class="kw-2">*</span>submission_id).<span class="kw">await</span><span class="question-mark">?
-<a href=#663 id=663 data-nosnippet>663</a>    </span>{
-<a href=#664 id=664 data-nosnippet>664</a>        verify_submission_owner(
-<a href=#665 id=665 data-nosnippet>665</a>            snapshot.user_id,
-<a href=#666 id=666 data-nosnippet>666</a>            user.id,
-<a href=#667 id=667 data-nosnippet>667</a>            <span class="string">"Cannot download another user's submission"</span>.to_string(),
-<a href=#668 id=668 data-nosnippet>668</a>        )<span class="question-mark">?</span>;
-<a href=#669 id=669 data-nosnippet>669</a>        <span class="kw">let </span>token = skip_authorize();
-<a href=#670 id=670 data-nosnippet>670</a>        <span class="kw">let </span>files = models::exercise_answer_snapshots::get_files(<span class="kw-2">&amp;mut </span>conn, snapshot.id).<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#671 id=671 data-nosnippet>671</a>        <span class="kw">return </span>token.authorized_ok(web::Json(submission_files_response(
-<a href=#672 id=672 data-nosnippet>672</a>            files,
-<a href=#673 id=673 data-nosnippet>673</a>            file_store.as_ref(),
-<a href=#674 id=674 data-nosnippet>674</a>            app_conf.as_ref(),
-<a href=#675 id=675 data-nosnippet>675</a>        )<span class="question-mark">?</span>));
-<a href=#676 id=676 data-nosnippet>676</a>    }
-<a href=#677 id=677 data-nosnippet>677</a>    <span class="kw">let </span>slide_submission =
-<a href=#678 id=678 data-nosnippet>678</a>        models::exercise_slide_submissions::get_by_id(<span class="kw-2">&amp;mut </span>conn, <span class="kw-2">*</span>submission_id).<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#679 id=679 data-nosnippet>679</a>    verify_submission_owner(
-<a href=#680 id=680 data-nosnippet>680</a>        slide_submission.user_id,
-<a href=#681 id=681 data-nosnippet>681</a>        user.id,
-<a href=#682 id=682 data-nosnippet>682</a>        <span class="string">"Cannot download another user's submission"</span>.to_string(),
-<a href=#683 id=683 data-nosnippet>683</a>    )<span class="question-mark">?</span>;
-<a href=#684 id=684 data-nosnippet>684</a>    <span class="kw">let </span>token = skip_authorize();
-<a href=#685 id=685 data-nosnippet>685</a>
-<a href=#686 id=686 data-nosnippet>686</a>    <span class="kw">let </span>task_submissions = models::exercise_task_submissions::get_by_exercise_slide_submission_id(
-<a href=#687 id=687 data-nosnippet>687</a>        <span class="kw-2">&amp;mut </span>conn,
-<a href=#688 id=688 data-nosnippet>688</a>        <span class="kw-2">*</span>submission_id,
-<a href=#689 id=689 data-nosnippet>689</a>        file_store.as_ref(),
-<a href=#690 id=690 data-nosnippet>690</a>        app_conf.as_ref(),
-<a href=#691 id=691 data-nosnippet>691</a>    )
-<a href=#692 id=692 data-nosnippet>692</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#693 id=693 data-nosnippet>693</a>    <span class="comment">// Resolved from the host's own file records, never from the exercise service's answer: the
-<a href=#694 id=694 data-nosnippet>694</a>    // answer is an opaque plugin-owned blob and reading it would tie this endpoint to one plugin's
-<a href=#695 id=695 data-nosnippet>695</a>    // shape. Both native-client and IFrame-made file answers are recorded here at submit time, so
-<a href=#696 id=696 data-nosnippet>696</a>    // both origins are served by this one read.
-<a href=#697 id=697 data-nosnippet>697</a>    </span><span class="kw">let </span>task_submission_ids: Vec&lt;Uuid&gt; = task_submissions.iter().map(|ts| ts.id).collect();
-<a href=#698 id=698 data-nosnippet>698</a>    <span class="kw">let </span>files = models::exercise_task_submission_files::get_by_task_submission_ids(
-<a href=#699 id=699 data-nosnippet>699</a>        <span class="kw-2">&amp;mut </span>conn,
-<a href=#700 id=700 data-nosnippet>700</a>        <span class="kw-2">&amp;</span>task_submission_ids,
-<a href=#701 id=701 data-nosnippet>701</a>    )
-<a href=#702 id=702 data-nosnippet>702</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#703 id=703 data-nosnippet>703</a>
-<a href=#704 id=704 data-nosnippet>704</a>    token.authorized_ok(web::Json(submission_files_response(
-<a href=#705 id=705 data-nosnippet>705</a>        files,
-<a href=#706 id=706 data-nosnippet>706</a>        file_store.as_ref(),
-<a href=#707 id=707 data-nosnippet>707</a>        app_conf.as_ref(),
-<a href=#708 id=708 data-nosnippet>708</a>    )<span class="question-mark">?</span>))
-<a href=#709 id=709 data-nosnippet>709</a>}
-<a href=#710 id=710 data-nosnippet>710</a>
-<a href=#711 id=711 data-nosnippet>711</a><span class="doccomment">/// The client API's answer kind as the model's. Two enums rather than one because the client crate
-<a href=#712 id=712 data-nosnippet>712</a>/// stays free of server-internal dependencies.
-<a href=#713 id=713 data-nosnippet>713</a></span><span class="kw">fn </span>model_answer_kind(kind: api::AnswerKind) -&gt; AnswerKind {
-<a href=#714 id=714 data-nosnippet>714</a>    <span class="kw">match </span>kind {
-<a href=#715 id=715 data-nosnippet>715</a>        api::AnswerKind::Json =&gt; AnswerKind::Json,
-<a href=#716 id=716 data-nosnippet>716</a>        api::AnswerKind::File =&gt; AnswerKind::File,
-<a href=#717 id=717 data-nosnippet>717</a>    }
-<a href=#718 id=718 data-nosnippet>718</a>}
-<a href=#719 id=719 data-nosnippet>719</a>
-<a href=#720 id=720 data-nosnippet>720</a><span class="doccomment">/// One host-recorded file of a submission or snapshot.
-<a href=#721 id=721 data-nosnippet>721</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">struct </span>StoredAnswerFile {
-<a href=#722 id=722 data-nosnippet>722</a>    file_upload_id: Uuid,
-<a href=#723 id=723 data-nosnippet>723</a>    name: String,
-<a href=#724 id=724 data-nosnippet>724</a>    mime: String,
-<a href=#725 id=725 data-nosnippet>725</a>    size_bytes: <span class="prelude-ty">Option</span>&lt;i64&gt;,
-<a href=#726 id=726 data-nosnippet>726</a>    order_number: i32,
-<a href=#727 id=727 data-nosnippet>727</a>}
-<a href=#728 id=728 data-nosnippet>728</a>
-<a href=#729 id=729 data-nosnippet>729</a><span class="kw">impl </span>From&lt;models::exercise_task_submission_files::SubmissionFile&gt; <span class="kw">for </span>StoredAnswerFile {
-<a href=#730 id=730 data-nosnippet>730</a>    <span class="kw">fn </span>from(file: models::exercise_task_submission_files::SubmissionFile) -&gt; <span class="self">Self </span>{
-<a href=#731 id=731 data-nosnippet>731</a>        <span class="self">Self </span>{
-<a href=#732 id=732 data-nosnippet>732</a>            file_upload_id: file.file_upload_id,
-<a href=#733 id=733 data-nosnippet>733</a>            name: file.name,
-<a href=#734 id=734 data-nosnippet>734</a>            mime: file.mime,
-<a href=#735 id=735 data-nosnippet>735</a>            size_bytes: file.size_bytes,
-<a href=#736 id=736 data-nosnippet>736</a>            order_number: file.order_number,
-<a href=#737 id=737 data-nosnippet>737</a>        }
-<a href=#738 id=738 data-nosnippet>738</a>    }
-<a href=#739 id=739 data-nosnippet>739</a>}
-<a href=#740 id=740 data-nosnippet>740</a>
-<a href=#741 id=741 data-nosnippet>741</a><span class="kw">impl </span>From&lt;models::exercise_answer_snapshots::SnapshotFile&gt; <span class="kw">for </span>StoredAnswerFile {
-<a href=#742 id=742 data-nosnippet>742</a>    <span class="kw">fn </span>from(file: models::exercise_answer_snapshots::SnapshotFile) -&gt; <span class="self">Self </span>{
-<a href=#743 id=743 data-nosnippet>743</a>        <span class="self">Self </span>{
-<a href=#744 id=744 data-nosnippet>744</a>            file_upload_id: file.file_upload_id,
-<a href=#745 id=745 data-nosnippet>745</a>            name: file.name,
-<a href=#746 id=746 data-nosnippet>746</a>            mime: file.mime,
-<a href=#747 id=747 data-nosnippet>747</a>            size_bytes: file.size_bytes,
-<a href=#748 id=748 data-nosnippet>748</a>            order_number: file.order_number,
-<a href=#749 id=749 data-nosnippet>749</a>        }
-<a href=#750 id=750 data-nosnippet>750</a>    }
-<a href=#751 id=751 data-nosnippet>751</a>}
-<a href=#752 id=752 data-nosnippet>752</a>
-<a href=#753 id=753 data-nosnippet>753</a><span class="doccomment">/// Turns the host's own file records into the download response. Every tracked file is reachable,
-<a href=#754 id=754 data-nosnippet>754</a>/// not just the first, so a multi-file submission is fully restorable.
-<a href=#755 id=755 data-nosnippet>755</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>submission_files_response(
-<a href=#756 id=756 data-nosnippet>756</a>    files: Vec&lt;<span class="kw">impl </span>Into&lt;StoredAnswerFile&gt;&gt;,
-<a href=#757 id=757 data-nosnippet>757</a>    file_store: <span class="kw-2">&amp;</span><span class="kw">dyn </span>FileStore,
-<a href=#758 id=758 data-nosnippet>758</a>    app_conf: <span class="kw-2">&amp;</span>ApplicationConfiguration,
-<a href=#759 id=759 data-nosnippet>759</a>) -&gt; UtilResult&lt;api::SubmissionFiles&gt; {
-<a href=#760 id=760 data-nosnippet>760</a>    <span class="prelude-val">Ok</span>(api::SubmissionFiles {
-<a href=#761 id=761 data-nosnippet>761</a>        data_files: files
-<a href=#762 id=762 data-nosnippet>762</a>            .into_iter()
-<a href=#763 id=763 data-nosnippet>763</a>            .map(Into::into)
-<a href=#764 id=764 data-nosnippet>764</a>            .map(|file: StoredAnswerFile| {
-<a href=#765 id=765 data-nosnippet>765</a>                <span class="prelude-val">Ok</span>(api::AnswerFile {
-<a href=#766 id=766 data-nosnippet>766</a>                    id: file.file_upload_id,
-<a href=#767 id=767 data-nosnippet>767</a>                    name: file.name,
-<a href=#768 id=768 data-nosnippet>768</a>                    mime: file.mime,
-<a href=#769 id=769 data-nosnippet>769</a>                    size_bytes: file.size_bytes,
-<a href=#770 id=770 data-nosnippet>770</a>                    order_number: <span class="prelude-val">Some</span>(file.order_number),
-<a href=#771 id=771 data-nosnippet>771</a>                    url: file_store.get_claimed_download_url(file.file_upload_id, app_conf)<span class="question-mark">?</span>,
-<a href=#772 id=772 data-nosnippet>772</a>                })
-<a href=#773 id=773 data-nosnippet>773</a>            })
-<a href=#774 id=774 data-nosnippet>774</a>            .collect::&lt;UtilResult&lt;<span class="kw">_</span>&gt;&gt;()<span class="question-mark">?</span>,
-<a href=#775 id=775 data-nosnippet>775</a>    })
-<a href=#776 id=776 data-nosnippet>776</a>}
-<a href=#777 id=777 data-nosnippet>777</a>
-<a href=#778 id=778 data-nosnippet>778</a><span class="doccomment">/**
-<a href=#779 id=779 data-nosnippet>779</a> * POST /api/v0/exercise-services/client/submissions/:id/share
-<a href=#780 id=780 data-nosnippet>780</a> *
-<a href=#781 id=781 data-nosnippet>781</a> * Mints a shareable link to an existing submission or paste of the current user and returns
-<a href=#782 id=782 data-nosnippet>782</a> * its URL. A paste is a share of a `paste` snapshot.
-<a href=#783 id=783 data-nosnippet>783</a> */
-<a href=#784 id=784 data-nosnippet>784</a></span><span class="attr">#[utoipa::path(
-<a href=#785 id=785 data-nosnippet>785</a>    post,
-<a href=#786 id=786 data-nosnippet>786</a>    path = <span class="string">"/submissions/{id}/share"</span>,
-<a href=#787 id=787 data-nosnippet>787</a>    operation_id = <span class="string">"shareClientSubmission"</span>,
-<a href=#788 id=788 data-nosnippet>788</a>    tag = <span class="string">"exercise-services-client"</span>,
-<a href=#789 id=789 data-nosnippet>789</a>    security((<span class="string">"bearer_auth" </span>= []</span>)),
-<a href=#790 id=790 data-nosnippet>790</a>    params(
-<a href=#791 id=791 data-nosnippet>791</a>        (<span class="string">"id" </span>= Uuid, Path, description = <span class="string">"Exercise-slide-submission or paste snapshot id"</span>),
-<a href=#792 id=792 data-nosnippet>792</a>        (<span class="string">"X-Client-Version" </span>= <span class="prelude-ty">Option</span>&lt;String&gt;, Header, description = <span class="string">"Optional client version; obsolete clients get 426"</span>)
-<a href=#793 id=793 data-nosnippet>793</a>    ),
-<a href=#794 id=794 data-nosnippet>794</a>    responses(
-<a href=#795 id=795 data-nosnippet>795</a>        (status = <span class="number">200</span>, description = <span class="string">"The shareable URL for the submission or paste"</span>, body = api::PasteResult),
-<a href=#796 id=796 data-nosnippet>796</a>        (status = <span class="number">401</span>, description = <span class="string">"The bearer token is missing or was rejected"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
-<a href=#797 id=797 data-nosnippet>797</a>        (status = <span class="number">403</span>, description = <span class="string">"Cannot share another user's submission (message_key `no_access`)"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
-<a href=#798 id=798 data-nosnippet>798</a>        (status = <span class="number">404</span>, description = <span class="string">"No submission with the given id exists, or it belongs to an exam"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
-<a href=#799 id=799 data-nosnippet>799</a>        (status = <span class="number">422</span>, description = <span class="string">"The id is a backup, which cannot be shared (message_key `backup_not_shareable`)"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
-<a href=#800 id=800 data-nosnippet>800</a>        (status = <span class="number">426</span>, description = <span class="string">"The client is obsolete and must be upgraded"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse)
-<a href=#801 id=801 data-nosnippet>801</a>    )
-<a href=#802 id=802 data-nosnippet>802</a>)]
-<a href=#803 id=803 data-nosnippet>803</a><span class="attr">#[instrument(skip_all, fields(submission_id = <span class="question-mark">?</span>submission_id))]
-<a href=#804 id=804 data-nosnippet>804</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">async fn </span>share_submission(
-<a href=#805 id=805 data-nosnippet>805</a>    pool: web::Data&lt;PgPool&gt;,
-<a href=#806 id=806 data-nosnippet>806</a>    submission_id: web::Path&lt;Uuid&gt;,
-<a href=#807 id=807 data-nosnippet>807</a>    user: UserFromOAuthToken,
-<a href=#808 id=808 data-nosnippet>808</a>    app_conf: web::Data&lt;ApplicationConfiguration&gt;,
-<a href=#809 id=809 data-nosnippet>809</a>    _client: SupportedClient,
-<a href=#810 id=810 data-nosnippet>810</a>) -&gt; ControllerResult&lt;web::Json&lt;api::PasteResult&gt;&gt; {
-<a href=#811 id=811 data-nosnippet>811</a>    <span class="kw">let </span><span class="kw-2">mut </span>conn = pool.acquire().<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#812 id=812 data-nosnippet>812</a>    <span class="kw">let </span>share = <span class="kw">if let </span><span class="prelude-val">Some</span>(snapshot) =
-<a href=#813 id=813 data-nosnippet>813</a>        models::exercise_answer_snapshots::try_get_by_id(<span class="kw-2">&amp;mut </span>conn, <span class="kw-2">*</span>submission_id).<span class="kw">await</span><span class="question-mark">?
-<a href=#814 id=814 data-nosnippet>814</a>    </span>{
-<a href=#815 id=815 data-nosnippet>815</a>        verify_submission_owner(
-<a href=#816 id=816 data-nosnippet>816</a>            snapshot.user_id,
-<a href=#817 id=817 data-nosnippet>817</a>            user.id,
-<a href=#818 id=818 data-nosnippet>818</a>            <span class="string">"Cannot share another user's submission"</span>.to_string(),
-<a href=#819 id=819 data-nosnippet>819</a>        )<span class="question-mark">?</span>;
-<a href=#820 id=820 data-nosnippet>820</a>        <span class="comment">// Backups are pruned past the cap, which would break their links, and are not rate limited.
-<a href=#821 id=821 data-nosnippet>821</a>        </span><span class="kw">if </span>snapshot.purpose != SnapshotPurpose::Paste {
-<a href=#822 id=822 data-nosnippet>822</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="macro">controller_err!</span>(
-<a href=#823 id=823 data-nosnippet>823</a>                BadRequest,
-<a href=#824 id=824 data-nosnippet>824</a>                <span class="string">"Only a paste can be shared, not a backup."</span>.to_string()
-<a href=#825 id=825 data-nosnippet>825</a>            )
-<a href=#826 id=826 data-nosnippet>826</a>            .with_message_key(MessageKey::BackupNotShareable));
-<a href=#827 id=827 data-nosnippet>827</a>        }
-<a href=#828 id=828 data-nosnippet>828</a>        domain::exercise_services::submission_sharing::share_snapshot(
-<a href=#829 id=829 data-nosnippet>829</a>            <span class="kw-2">&amp;mut </span>conn,
-<a href=#830 id=830 data-nosnippet>830</a>            snapshot.id,
-<a href=#831 id=831 data-nosnippet>831</a>            user.id,
-<a href=#832 id=832 data-nosnippet>832</a>        )
-<a href=#833 id=833 data-nosnippet>833</a>        .<span class="kw">await</span><span class="question-mark">?
-<a href=#834 id=834 data-nosnippet>834</a>    </span>} <span class="kw">else </span>{
-<a href=#835 id=835 data-nosnippet>835</a>        <span class="kw">let </span>slide_submission =
-<a href=#836 id=836 data-nosnippet>836</a>            models::exercise_slide_submissions::get_by_id(<span class="kw-2">&amp;mut </span>conn, <span class="kw-2">*</span>submission_id).<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#837 id=837 data-nosnippet>837</a>        verify_submission_owner(
-<a href=#838 id=838 data-nosnippet>838</a>            slide_submission.user_id,
-<a href=#839 id=839 data-nosnippet>839</a>            user.id,
-<a href=#840 id=840 data-nosnippet>840</a>            <span class="string">"Cannot share another user's submission"</span>.to_string(),
-<a href=#841 id=841 data-nosnippet>841</a>        )<span class="question-mark">?</span>;
-<a href=#842 id=842 data-nosnippet>842</a>        verify_not_exam_submission(<span class="kw-2">&amp;</span>slide_submission)<span class="question-mark">?</span>;
-<a href=#843 id=843 data-nosnippet>843</a>        domain::exercise_services::submission_sharing::share_submission(
-<a href=#844 id=844 data-nosnippet>844</a>            <span class="kw-2">&amp;mut </span>conn,
-<a href=#845 id=845 data-nosnippet>845</a>            <span class="kw-2">*</span>submission_id,
-<a href=#846 id=846 data-nosnippet>846</a>            user.id,
-<a href=#847 id=847 data-nosnippet>847</a>        )
-<a href=#848 id=848 data-nosnippet>848</a>        .<span class="kw">await</span><span class="question-mark">?
-<a href=#849 id=849 data-nosnippet>849</a>    </span>};
-<a href=#850 id=850 data-nosnippet>850</a>    <span class="kw">let </span>token = skip_authorize();
-<a href=#851 id=851 data-nosnippet>851</a>    <span class="kw">let </span>paste_url = <span class="macro">format!</span>(
-<a href=#852 id=852 data-nosnippet>852</a>        <span class="string">"{}/shared-submissions/{}"</span>,
-<a href=#853 id=853 data-nosnippet>853</a>        app_conf.base_url.trim_end_matches(<span class="string">'/'</span>),
-<a href=#854 id=854 data-nosnippet>854</a>        share.id
-<a href=#855 id=855 data-nosnippet>855</a>    );
-<a href=#856 id=856 data-nosnippet>856</a>
-<a href=#857 id=857 data-nosnippet>857</a>    token.authorized_ok(web::Json(api::PasteResult { paste_url }))
-<a href=#858 id=858 data-nosnippet>858</a>}
+<a href=#374 id=374 data-nosnippet>374</a>)]
+<a href=#375 id=375 data-nosnippet>375</a><span class="attr">#[instrument(skip_all, fields(exercise_id = <span class="question-mark">?</span>exercise_id))]
+<a href=#376 id=376 data-nosnippet>376</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">async fn </span>create_answer_paste(
+<a href=#377 id=377 data-nosnippet>377</a>    pool: web::Data&lt;PgPool&gt;,
+<a href=#378 id=378 data-nosnippet>378</a>    exercise_id: web::Path&lt;Uuid&gt;,
+<a href=#379 id=379 data-nosnippet>379</a>    answer: web::Json&lt;api::ExerciseSlideSubmission&gt;,
+<a href=#380 id=380 data-nosnippet>380</a>    user: UserFromOAuthToken,
+<a href=#381 id=381 data-nosnippet>381</a>    app_conf: web::Data&lt;ApplicationConfiguration&gt;,
+<a href=#382 id=382 data-nosnippet>382</a>    _client: SupportedClient,
+<a href=#383 id=383 data-nosnippet>383</a>) -&gt; ControllerResult&lt;web::Json&lt;api::PasteResult&gt;&gt; {
+<a href=#384 id=384 data-nosnippet>384</a>    <span class="kw">let </span><span class="kw-2">mut </span>conn = pool.acquire().<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#385 id=385 data-nosnippet>385</a>    <span class="kw">let </span>token = authorize(
+<a href=#386 id=386 data-nosnippet>386</a>        <span class="kw-2">&amp;mut </span>conn,
+<a href=#387 id=387 data-nosnippet>387</a>        Act::View,
+<a href=#388 id=388 data-nosnippet>388</a>        <span class="prelude-val">Some</span>(user.id),
+<a href=#389 id=389 data-nosnippet>389</a>        Res::Exercise(<span class="kw-2">*</span>exercise_id),
+<a href=#390 id=390 data-nosnippet>390</a>    )
+<a href=#391 id=391 data-nosnippet>391</a>    .<span class="kw">await
+<a href=#392 id=392 data-nosnippet>392</a>    </span>.map_err(keyed_no_access)<span class="question-mark">?</span>;
+<a href=#393 id=393 data-nosnippet>393</a>    <span class="kw">let </span>(owner, verified) =
+<a href=#394 id=394 data-nosnippet>394</a>        verify_client_snapshot(<span class="kw-2">&amp;mut </span>conn, user.id, <span class="kw-2">*</span>exercise_id, answer.into_inner()).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#395 id=395 data-nosnippet>395</a>    <span class="kw">let </span>share =
+<a href=#396 id=396 data-nosnippet>396</a>        domain::exercise_services::answer_snapshots::create_paste(<span class="kw-2">&amp;mut </span>conn, owner, verified)
+<a href=#397 id=397 data-nosnippet>397</a>            .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#398 id=398 data-nosnippet>398</a>    token.authorized_ok(web::Json(api::PasteResult {
+<a href=#399 id=399 data-nosnippet>399</a>        paste_url: domain::exercise_services::submission_sharing::shared_submission_url(
+<a href=#400 id=400 data-nosnippet>400</a>            <span class="kw-2">&amp;</span>app_conf, share.id,
+<a href=#401 id=401 data-nosnippet>401</a>        ),
+<a href=#402 id=402 data-nosnippet>402</a>    }))
+<a href=#403 id=403 data-nosnippet>403</a>}
+<a href=#404 id=404 data-nosnippet>404</a>
+<a href=#405 id=405 data-nosnippet>405</a><span class="doccomment">/**
+<a href=#406 id=406 data-nosnippet>406</a> * POST /api/v0/exercise-services/client/exercises/:id/backups
+<a href=#407 id=407 data-nosnippet>407</a> *
+<a href=#408 id=408 data-nosnippet>408</a> * Stores an ungraded copy of an answer before the client discards local changes. Only the newest
+<a href=#409 id=409 data-nosnippet>409</a> * few backups per user and exercise are kept, a number the host sets; storing another deletes the
+<a href=#410 id=410 data-nosnippet>410</a> * oldest. Accepted after the deadline and when out of tries, like a paste.
+<a href=#411 id=411 data-nosnippet>411</a> */
+<a href=#412 id=412 data-nosnippet>412</a></span><span class="attr">#[utoipa::path(
+<a href=#413 id=413 data-nosnippet>413</a>    post,
+<a href=#414 id=414 data-nosnippet>414</a>    path = <span class="string">"/exercises/{id}/backups"</span>,
+<a href=#415 id=415 data-nosnippet>415</a>    operation_id = <span class="string">"createClientAnswerBackup"</span>,
+<a href=#416 id=416 data-nosnippet>416</a>    tag = <span class="string">"exercise-services-client"</span>,
+<a href=#417 id=417 data-nosnippet>417</a>    security((<span class="string">"bearer_auth" </span>= []</span>)),
+<a href=#418 id=418 data-nosnippet>418</a>    params(
+<a href=#419 id=419 data-nosnippet>419</a>        (<span class="string">"id" </span>= Uuid, Path, description = <span class="string">"Exercise id"</span>),
+<a href=#420 id=420 data-nosnippet>420</a>        (<span class="string">"X-Client-Version" </span>= <span class="prelude-ty">Option</span>&lt;String&gt;, Header, description = <span class="string">"Optional client version; obsolete clients get 426"</span>)
+<a href=#421 id=421 data-nosnippet>421</a>    ),
+<a href=#422 id=422 data-nosnippet>422</a>    request_body(content = api::ExerciseSlideSubmission, description = <span class="string">"The slide and task the answer is for, and the answer: its JSON, the ids of the files it consists of, or both"</span>),
+<a href=#423 id=423 data-nosnippet>423</a>    responses(
+<a href=#424 id=424 data-nosnippet>424</a>        (status = <span class="number">200</span>, description = <span class="string">"The stored backup's id"</span>, body = api::AnswerBackupResult),
+<a href=#425 id=425 data-nosnippet>425</a>        (status = <span class="number">401</span>, description = <span class="string">"The bearer token is missing or was rejected"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
+<a href=#426 id=426 data-nosnippet>426</a>        (status = <span class="number">403</span>, description = <span class="string">"The token lacks the `exercise-services` scope (message_key `insufficient_scope`), the user may not view this exercise (`no_access`), or its chapter has not opened yet (`chapter_not_open_yet`)"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
+<a href=#427 id=427 data-nosnippet>427</a>        (status = <span class="number">404</span>, description = <span class="string">"No exercise with the given id exists, the exercise belongs to an exam, or the referenced slide/task does not exist"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
+<a href=#428 id=428 data-nosnippet>428</a>        (status = <span class="number">422</span>, description = <span class="string">"The user never enrolled on this exercise's course (message_key `not_enrolled`), the referenced slide/task belongs to another exercise, the task's exercise service cannot be served to this client, a `file` answer names no files or a `json` one names files, or a named upload was reaped (`upload_expired`), was never uploaded for this exercise by this user (`unknown_upload`) or was named more than once (`duplicate_upload`)"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
+<a href=#429 id=429 data-nosnippet>429</a>        (status = <span class="number">426</span>, description = <span class="string">"The client is obsolete and must be upgraded"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse)
+<a href=#430 id=430 data-nosnippet>430</a>    )
+<a href=#431 id=431 data-nosnippet>431</a>)]
+<a href=#432 id=432 data-nosnippet>432</a><span class="attr">#[instrument(skip_all, fields(exercise_id = <span class="question-mark">?</span>exercise_id))]
+<a href=#433 id=433 data-nosnippet>433</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">async fn </span>create_answer_backup(
+<a href=#434 id=434 data-nosnippet>434</a>    pool: web::Data&lt;PgPool&gt;,
+<a href=#435 id=435 data-nosnippet>435</a>    exercise_id: web::Path&lt;Uuid&gt;,
+<a href=#436 id=436 data-nosnippet>436</a>    answer: web::Json&lt;api::ExerciseSlideSubmission&gt;,
+<a href=#437 id=437 data-nosnippet>437</a>    user: UserFromOAuthToken,
+<a href=#438 id=438 data-nosnippet>438</a>    _client: SupportedClient,
+<a href=#439 id=439 data-nosnippet>439</a>) -&gt; ControllerResult&lt;web::Json&lt;api::AnswerBackupResult&gt;&gt; {
+<a href=#440 id=440 data-nosnippet>440</a>    <span class="kw">let </span><span class="kw-2">mut </span>conn = pool.acquire().<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#441 id=441 data-nosnippet>441</a>    <span class="kw">let </span>token = authorize(
+<a href=#442 id=442 data-nosnippet>442</a>        <span class="kw-2">&amp;mut </span>conn,
+<a href=#443 id=443 data-nosnippet>443</a>        Act::View,
+<a href=#444 id=444 data-nosnippet>444</a>        <span class="prelude-val">Some</span>(user.id),
+<a href=#445 id=445 data-nosnippet>445</a>        Res::Exercise(<span class="kw-2">*</span>exercise_id),
+<a href=#446 id=446 data-nosnippet>446</a>    )
+<a href=#447 id=447 data-nosnippet>447</a>    .<span class="kw">await
+<a href=#448 id=448 data-nosnippet>448</a>    </span>.map_err(keyed_no_access)<span class="question-mark">?</span>;
+<a href=#449 id=449 data-nosnippet>449</a>    <span class="kw">let </span>(owner, verified) =
+<a href=#450 id=450 data-nosnippet>450</a>        verify_client_snapshot(<span class="kw-2">&amp;mut </span>conn, user.id, <span class="kw-2">*</span>exercise_id, answer.into_inner()).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#451 id=451 data-nosnippet>451</a>    <span class="kw">let </span>stored =
+<a href=#452 id=452 data-nosnippet>452</a>        domain::exercise_services::answer_snapshots::store_backup(<span class="kw-2">&amp;mut </span>conn, owner, verified)
+<a href=#453 id=453 data-nosnippet>453</a>            .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#454 id=454 data-nosnippet>454</a>    token.authorized_ok(web::Json(api::AnswerBackupResult {
+<a href=#455 id=455 data-nosnippet>455</a>        backup_id: stored.id,
+<a href=#456 id=456 data-nosnippet>456</a>    }))
+<a href=#457 id=457 data-nosnippet>457</a>}
+<a href=#458 id=458 data-nosnippet>458</a>
+<a href=#459 id=459 data-nosnippet>459</a><span class="doccomment">/**
+<a href=#460 id=460 data-nosnippet>460</a> * GET /api/v0/exercise-services/client/submissions/:id/grading
+<a href=#461 id=461 data-nosnippet>461</a> *
+<a href=#462 id=462 data-nosnippet>462</a> * Returns the grading status of the given submission.
+<a href=#463 id=463 data-nosnippet>463</a> */
+<a href=#464 id=464 data-nosnippet>464</a></span><span class="attr">#[utoipa::path(
+<a href=#465 id=465 data-nosnippet>465</a>    get,
+<a href=#466 id=466 data-nosnippet>466</a>    path = <span class="string">"/submissions/{id}/grading"</span>,
+<a href=#467 id=467 data-nosnippet>467</a>    operation_id = <span class="string">"getClientSubmissionGrading"</span>,
+<a href=#468 id=468 data-nosnippet>468</a>    tag = <span class="string">"exercise-services-client"</span>,
+<a href=#469 id=469 data-nosnippet>469</a>    security((<span class="string">"bearer_auth" </span>= []</span>)),
+<a href=#470 id=470 data-nosnippet>470</a>    params(
+<a href=#471 id=471 data-nosnippet>471</a>        (<span class="string">"id" </span>= Uuid, Path, description = <span class="string">"Submission id"</span>),
+<a href=#472 id=472 data-nosnippet>472</a>        (<span class="string">"X-Client-Version" </span>= <span class="prelude-ty">Option</span>&lt;String&gt;, Header, description = <span class="string">"Optional client version; obsolete clients get 426"</span>)
+<a href=#473 id=473 data-nosnippet>473</a>    ),
+<a href=#474 id=474 data-nosnippet>474</a>    responses(
+<a href=#475 id=475 data-nosnippet>475</a>        (status = <span class="number">200</span>, description = <span class="string">"The grading status of the submission; `GradingHidden` while the submission's exam can still be answered, and always in a manually graded exam"</span>, body = api::ExerciseTaskSubmissionStatus),
+<a href=#476 id=476 data-nosnippet>476</a>        (status = <span class="number">401</span>, description = <span class="string">"The bearer token is missing or was rejected"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
+<a href=#477 id=477 data-nosnippet>477</a>        (status = <span class="number">403</span>, description = <span class="string">"Cannot view another user's submission grading (message_key `no_access`)"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
+<a href=#478 id=478 data-nosnippet>478</a>        (status = <span class="number">404</span>, description = <span class="string">"No submission with the given id exists"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
+<a href=#479 id=479 data-nosnippet>479</a>        (status = <span class="number">426</span>, description = <span class="string">"The client is obsolete and must be upgraded"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse)
+<a href=#480 id=480 data-nosnippet>480</a>    )
+<a href=#481 id=481 data-nosnippet>481</a>)]
+<a href=#482 id=482 data-nosnippet>482</a><span class="attr">#[instrument(skip_all, fields(submission_id = <span class="question-mark">?</span>submission_id))]
+<a href=#483 id=483 data-nosnippet>483</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">async fn </span>get_submission_grading(
+<a href=#484 id=484 data-nosnippet>484</a>    pool: web::Data&lt;PgPool&gt;,
+<a href=#485 id=485 data-nosnippet>485</a>    submission_id: web::Path&lt;Uuid&gt;,
+<a href=#486 id=486 data-nosnippet>486</a>    user: UserFromOAuthToken,
+<a href=#487 id=487 data-nosnippet>487</a>    file_store: web::Data&lt;<span class="kw">dyn </span>FileStore&gt;,
+<a href=#488 id=488 data-nosnippet>488</a>    app_conf: web::Data&lt;ApplicationConfiguration&gt;,
+<a href=#489 id=489 data-nosnippet>489</a>    _client: SupportedClient,
+<a href=#490 id=490 data-nosnippet>490</a>) -&gt; ControllerResult&lt;web::Json&lt;api::ExerciseTaskSubmissionStatus&gt;&gt; {
+<a href=#491 id=491 data-nosnippet>491</a>    <span class="kw">let </span><span class="kw-2">mut </span>conn = pool.acquire().<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#492 id=492 data-nosnippet>492</a>    <span class="kw">let </span>submission = models::exercise_task_submissions::get_by_id(
+<a href=#493 id=493 data-nosnippet>493</a>        <span class="kw-2">&amp;mut </span>conn,
+<a href=#494 id=494 data-nosnippet>494</a>        <span class="kw-2">*</span>submission_id,
+<a href=#495 id=495 data-nosnippet>495</a>        file_store.as_ref(),
+<a href=#496 id=496 data-nosnippet>496</a>        app_conf.as_ref(),
+<a href=#497 id=497 data-nosnippet>497</a>    )
+<a href=#498 id=498 data-nosnippet>498</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#499 id=499 data-nosnippet>499</a>    <span class="kw">let </span>slide_submission = models::exercise_slide_submissions::get_by_id(
+<a href=#500 id=500 data-nosnippet>500</a>        <span class="kw-2">&amp;mut </span>conn,
+<a href=#501 id=501 data-nosnippet>501</a>        submission.exercise_slide_submission_id,
+<a href=#502 id=502 data-nosnippet>502</a>    )
+<a href=#503 id=503 data-nosnippet>503</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#504 id=504 data-nosnippet>504</a>    verify_submission_owner(
+<a href=#505 id=505 data-nosnippet>505</a>        slide_submission.user_id,
+<a href=#506 id=506 data-nosnippet>506</a>        user.id,
+<a href=#507 id=507 data-nosnippet>507</a>        <span class="string">"Cannot view another user's submission grading"</span>.to_string(),
+<a href=#508 id=508 data-nosnippet>508</a>    )<span class="question-mark">?</span>;
+<a href=#509 id=509 data-nosnippet>509</a>    <span class="kw">let </span>token = skip_authorize();
+<a href=#510 id=510 data-nosnippet>510</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(exam_id) = slide_submission.exam_id
+<a href=#511 id=511 data-nosnippet>511</a>        &amp;&amp; exam_hides_gradings(<span class="kw-2">&amp;mut </span>conn, exam_id, user.id).<span class="kw">await</span><span class="question-mark">?
+<a href=#512 id=512 data-nosnippet>512</a>    </span>{
+<a href=#513 id=513 data-nosnippet>513</a>        <span class="kw">return </span>token.authorized_ok(web::Json(api::ExerciseTaskSubmissionStatus::GradingHidden));
+<a href=#514 id=514 data-nosnippet>514</a>    }
+<a href=#515 id=515 data-nosnippet>515</a>
+<a href=#516 id=516 data-nosnippet>516</a>    <span class="kw">let </span>grading = models::exercise_task_gradings::get_by_exercise_task_submission_id(
+<a href=#517 id=517 data-nosnippet>517</a>        <span class="kw-2">&amp;mut </span>conn,
+<a href=#518 id=518 data-nosnippet>518</a>        <span class="kw-2">*</span>submission_id,
+<a href=#519 id=519 data-nosnippet>519</a>    )
+<a href=#520 id=520 data-nosnippet>520</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#521 id=521 data-nosnippet>521</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(grading) = grading <span class="kw">else </span>{
+<a href=#522 id=522 data-nosnippet>522</a>        <span class="kw">return </span>token.authorized_ok(web::Json(api::ExerciseTaskSubmissionStatus::NoGradingYet));
+<a href=#523 id=523 data-nosnippet>523</a>    };
+<a href=#524 id=524 data-nosnippet>524</a>    <span class="kw">let </span>(exercise_progress, submission_page_url) = <span class="kw">match </span>slide_submission.course_id {
+<a href=#525 id=525 data-nosnippet>525</a>        <span class="prelude-val">Some</span>(course_id) =&gt; {
+<a href=#526 id=526 data-nosnippet>526</a>            <span class="kw">let </span>exercise =
+<a href=#527 id=527 data-nosnippet>527</a>                models::exercises::get_by_id(<span class="kw-2">&amp;mut </span>conn, slide_submission.exercise_id).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#528 id=528 data-nosnippet>528</a>            <span class="kw">let </span>course = models::courses::get_course(<span class="kw-2">&amp;mut </span>conn, course_id).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#529 id=529 data-nosnippet>529</a>            <span class="kw">let </span>state = models::user_exercise_states::get_user_exercise_state_if_exists(
+<a href=#530 id=530 data-nosnippet>530</a>                <span class="kw-2">&amp;mut </span>conn,
+<a href=#531 id=531 data-nosnippet>531</a>                user.id,
+<a href=#532 id=532 data-nosnippet>532</a>                exercise.id,
+<a href=#533 id=533 data-nosnippet>533</a>                CourseOrExamId::Course(course_id),
+<a href=#534 id=534 data-nosnippet>534</a>            )
+<a href=#535 id=535 data-nosnippet>535</a>            .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#536 id=536 data-nosnippet>536</a>            <span class="kw">let </span>organization =
+<a href=#537 id=537 data-nosnippet>537</a>                models::organizations::get_organization(<span class="kw-2">&amp;mut </span>conn, course.organization_id).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#538 id=538 data-nosnippet>538</a>            <span class="kw">let </span>page = models::pages::get_page(<span class="kw-2">&amp;mut </span>conn, exercise.page_id).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#539 id=539 data-nosnippet>539</a>            <span class="comment">// The course material scrolls to the element named by the exercise id.
+<a href=#540 id=540 data-nosnippet>540</a>            </span><span class="kw">let </span>submission_page_url = course_page_url(
+<a href=#541 id=541 data-nosnippet>541</a>                <span class="kw-2">&amp;</span>app_conf.base_url,
+<a href=#542 id=542 data-nosnippet>542</a>                <span class="kw-2">&amp;</span>organization.slug,
+<a href=#543 id=543 data-nosnippet>543</a>                <span class="kw-2">&amp;</span>course.slug,
+<a href=#544 id=544 data-nosnippet>544</a>                <span class="kw-2">&amp;</span>page.url_path,
+<a href=#545 id=545 data-nosnippet>545</a>            )
+<a href=#546 id=546 data-nosnippet>546</a>            .map(|url| <span class="macro">format!</span>(<span class="string">"{url}#{}"</span>, exercise.id));
+<a href=#547 id=547 data-nosnippet>547</a>            (
+<a href=#548 id=548 data-nosnippet>548</a>                <span class="prelude-val">Some</span>(Box::new(
+<a href=#549 id=549 data-nosnippet>549</a>                    exercise_progress(<span class="kw-2">&amp;mut </span>conn, user.id, <span class="kw-2">&amp;</span>exercise, <span class="kw-2">&amp;</span>course, state.as_ref())
+<a href=#550 id=550 data-nosnippet>550</a>                        .<span class="kw">await</span><span class="question-mark">?</span>,
+<a href=#551 id=551 data-nosnippet>551</a>                )),
+<a href=#552 id=552 data-nosnippet>552</a>                submission_page_url,
+<a href=#553 id=553 data-nosnippet>553</a>            )
+<a href=#554 id=554 data-nosnippet>554</a>        }
+<a href=#555 id=555 data-nosnippet>555</a>        <span class="prelude-val">None </span>=&gt; (<span class="prelude-val">None</span>, <span class="prelude-val">None</span>),
+<a href=#556 id=556 data-nosnippet>556</a>    };
+<a href=#557 id=557 data-nosnippet>557</a>    token.authorized_ok(web::Json(api::ExerciseTaskSubmissionStatus::Grading {
+<a href=#558 id=558 data-nosnippet>558</a>        grading_progress: map_grading_progress(grading.grading_progress),
+<a href=#559 id=559 data-nosnippet>559</a>        score_given: grading.score_given,
+<a href=#560 id=560 data-nosnippet>560</a>        grading_started_at: grading.grading_started_at,
+<a href=#561 id=561 data-nosnippet>561</a>        grading_completed_at: grading.grading_completed_at,
+<a href=#562 id=562 data-nosnippet>562</a>        feedback_json: grading.feedback_json,
+<a href=#563 id=563 data-nosnippet>563</a>        feedback_text: grading.feedback_text,
+<a href=#564 id=564 data-nosnippet>564</a>        exercise_progress,
+<a href=#565 id=565 data-nosnippet>565</a>        submission_page_url,
+<a href=#566 id=566 data-nosnippet>566</a>    }))
+<a href=#567 id=567 data-nosnippet>567</a>}
+<a href=#568 id=568 data-nosnippet>568</a>
+<a href=#569 id=569 data-nosnippet>569</a><span class="doccomment">/// Maps the internal grading-progress enum to the exercise-services-api one.
+<a href=#570 id=570 data-nosnippet>570</a></span><span class="kw">fn </span>map_grading_progress(progress: GradingProgress) -&gt; api::GradingProgress {
+<a href=#571 id=571 data-nosnippet>571</a>    <span class="kw">match </span>progress {
+<a href=#572 id=572 data-nosnippet>572</a>        GradingProgress::Failed =&gt; api::GradingProgress::Failed,
+<a href=#573 id=573 data-nosnippet>573</a>        GradingProgress::NotReady =&gt; api::GradingProgress::NotReady,
+<a href=#574 id=574 data-nosnippet>574</a>        GradingProgress::PendingManual =&gt; api::GradingProgress::PendingManual,
+<a href=#575 id=575 data-nosnippet>575</a>        GradingProgress::Pending =&gt; api::GradingProgress::Pending,
+<a href=#576 id=576 data-nosnippet>576</a>        GradingProgress::FullyGraded =&gt; api::GradingProgress::FullyGraded,
+<a href=#577 id=577 data-nosnippet>577</a>    }
+<a href=#578 id=578 data-nosnippet>578</a>}
+<a href=#579 id=579 data-nosnippet>579</a>
+<a href=#580 id=580 data-nosnippet>580</a><span class="doccomment">/**
+<a href=#581 id=581 data-nosnippet>581</a> * GET /api/v0/exercise-services/client/exercises/:id/submissions
+<a href=#582 id=582 data-nosnippet>582</a> *
+<a href=#583 id=583 data-nosnippet>583</a> * Returns the current user's past submissions and snapshots of the given exercise, newest first,
+<a href=#584 id=584 data-nosnippet>584</a> * each annotated with what it is, its grading score and progress if graded, and whether it has a
+<a href=#585 id=585 data-nosnippet>585</a> * live share link.
+<a href=#586 id=586 data-nosnippet>586</a> */
+<a href=#587 id=587 data-nosnippet>587</a></span><span class="attr">#[utoipa::path(
+<a href=#588 id=588 data-nosnippet>588</a>    get,
+<a href=#589 id=589 data-nosnippet>589</a>    path = <span class="string">"/exercises/{id}/submissions"</span>,
+<a href=#590 id=590 data-nosnippet>590</a>    operation_id = <span class="string">"getClientExerciseSubmissions"</span>,
+<a href=#591 id=591 data-nosnippet>591</a>    tag = <span class="string">"exercise-services-client"</span>,
+<a href=#592 id=592 data-nosnippet>592</a>    security((<span class="string">"bearer_auth" </span>= []</span>)),
+<a href=#593 id=593 data-nosnippet>593</a>    params(
+<a href=#594 id=594 data-nosnippet>594</a>        (<span class="string">"id" </span>= Uuid, Path, description = <span class="string">"Exercise id"</span>),
+<a href=#595 id=595 data-nosnippet>595</a>        (<span class="string">"X-Client-Version" </span>= <span class="prelude-ty">Option</span>&lt;String&gt;, Header, description = <span class="string">"Optional client version; obsolete clients get 426"</span>)
+<a href=#596 id=596 data-nosnippet>596</a>    ),
+<a href=#597 id=597 data-nosnippet>597</a>    responses(
+<a href=#598 id=598 data-nosnippet>598</a>        (status = <span class="number">200</span>, description = <span class="string">"The current user's submissions and snapshots of the exercise, newest first; without scores while the exercise's exam can still be answered, and always in a manually graded exam"</span>, body = Vec&lt;api::ExerciseSlideSubmissionListItem&gt;),
+<a href=#599 id=599 data-nosnippet>599</a>        (status = <span class="number">401</span>, description = <span class="string">"The bearer token is missing or was rejected"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
+<a href=#600 id=600 data-nosnippet>600</a>        (status = <span class="number">403</span>, description = <span class="string">"The token lacks the `exercise-services` scope (message_key `insufficient_scope`)"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
+<a href=#601 id=601 data-nosnippet>601</a>        (status = <span class="number">404</span>, description = <span class="string">"No exercise with the given id exists"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
+<a href=#602 id=602 data-nosnippet>602</a>        (status = <span class="number">426</span>, description = <span class="string">"The client is obsolete and must be upgraded"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse)
+<a href=#603 id=603 data-nosnippet>603</a>    )
+<a href=#604 id=604 data-nosnippet>604</a>)]
+<a href=#605 id=605 data-nosnippet>605</a><span class="attr">#[instrument(skip_all, fields(exercise_id = <span class="question-mark">?</span>exercise_id))]
+<a href=#606 id=606 data-nosnippet>606</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">async fn </span>get_exercise_submissions(
+<a href=#607 id=607 data-nosnippet>607</a>    pool: web::Data&lt;PgPool&gt;,
+<a href=#608 id=608 data-nosnippet>608</a>    exercise_id: web::Path&lt;Uuid&gt;,
+<a href=#609 id=609 data-nosnippet>609</a>    user: UserFromOAuthToken,
+<a href=#610 id=610 data-nosnippet>610</a>    _client: SupportedClient,
+<a href=#611 id=611 data-nosnippet>611</a>) -&gt; ControllerResult&lt;web::Json&lt;Vec&lt;api::ExerciseSlideSubmissionListItem&gt;&gt;&gt; {
+<a href=#612 id=612 data-nosnippet>612</a>    <span class="kw">let </span><span class="kw-2">mut </span>conn = pool.acquire().<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#613 id=613 data-nosnippet>613</a>    <span class="comment">// The query is scoped to the current user, so no further authorization is needed.
+<a href=#614 id=614 data-nosnippet>614</a>    </span><span class="kw">let </span>token = skip_authorize();
+<a href=#615 id=615 data-nosnippet>615</a>    <span class="kw">let </span>grading_is_hidden = <span class="kw">match </span>models::exercises::get_by_id(<span class="kw-2">&amp;mut </span>conn, <span class="kw-2">*</span>exercise_id)
+<a href=#616 id=616 data-nosnippet>616</a>        .<span class="kw">await</span><span class="question-mark">?
+<a href=#617 id=617 data-nosnippet>617</a>        </span>.exam_id
+<a href=#618 id=618 data-nosnippet>618</a>    {
+<a href=#619 id=619 data-nosnippet>619</a>        <span class="prelude-val">Some</span>(exam_id) =&gt; exam_hides_gradings(<span class="kw-2">&amp;mut </span>conn, exam_id, user.id).<span class="kw">await</span><span class="question-mark">?</span>,
+<a href=#620 id=620 data-nosnippet>620</a>        <span class="prelude-val">None </span>=&gt; <span class="bool-val">false</span>,
+<a href=#621 id=621 data-nosnippet>621</a>    };
+<a href=#622 id=622 data-nosnippet>622</a>
+<a href=#623 id=623 data-nosnippet>623</a>    <span class="comment">// One query for the whole listing, gradings joined in: an editor slide has a single task, so
+<a href=#624 id=624 data-nosnippet>624</a>    // its grading is the slide's grading.
+<a href=#625 id=625 data-nosnippet>625</a>    </span><span class="kw">let </span>submissions =
+<a href=#626 id=626 data-nosnippet>626</a>        models::exercise_slide_submissions::get_users_submissions_for_exercise_with_gradings(
+<a href=#627 id=627 data-nosnippet>627</a>            <span class="kw-2">&amp;mut </span>conn,
+<a href=#628 id=628 data-nosnippet>628</a>            user.id,
+<a href=#629 id=629 data-nosnippet>629</a>            <span class="kw-2">*</span>exercise_id,
+<a href=#630 id=630 data-nosnippet>630</a>        )
+<a href=#631 id=631 data-nosnippet>631</a>        .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#632 id=632 data-nosnippet>632</a>
+<a href=#633 id=633 data-nosnippet>633</a>    <span class="kw">let </span>snapshots = models::exercise_answer_snapshots::get_by_user_and_exercise(
+<a href=#634 id=634 data-nosnippet>634</a>        <span class="kw-2">&amp;mut </span>conn,
+<a href=#635 id=635 data-nosnippet>635</a>        user.id,
+<a href=#636 id=636 data-nosnippet>636</a>        <span class="kw-2">*</span>exercise_id,
+<a href=#637 id=637 data-nosnippet>637</a>    )
+<a href=#638 id=638 data-nosnippet>638</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#639 id=639 data-nosnippet>639</a>
+<a href=#640 id=640 data-nosnippet>640</a>    <span class="kw">let </span>listed_ids: Vec&lt;Uuid&gt; = submissions
+<a href=#641 id=641 data-nosnippet>641</a>        .iter()
+<a href=#642 id=642 data-nosnippet>642</a>        .map(|submission| submission.id)
+<a href=#643 id=643 data-nosnippet>643</a>        .chain(snapshots.iter().map(|snapshot| snapshot.id))
+<a href=#644 id=644 data-nosnippet>644</a>        .collect();
+<a href=#645 id=645 data-nosnippet>645</a>    <span class="kw">let </span>shared_ids =
+<a href=#646 id=646 data-nosnippet>646</a>        models::exercise_slide_submission_shares::shared_among(<span class="kw-2">&amp;mut </span>conn, user.id, <span class="kw-2">&amp;</span>listed_ids)
+<a href=#647 id=647 data-nosnippet>647</a>            .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#648 id=648 data-nosnippet>648</a>
+<a href=#649 id=649 data-nosnippet>649</a>    <span class="kw">let </span><span class="kw-2">mut </span>items = submission_list_items(submissions, snapshots, <span class="kw-2">&amp;</span>shared_ids);
+<a href=#650 id=650 data-nosnippet>650</a>    <span class="kw">if </span>grading_is_hidden {
+<a href=#651 id=651 data-nosnippet>651</a>        <span class="kw">for </span>item <span class="kw">in </span><span class="kw-2">&amp;mut </span>items {
+<a href=#652 id=652 data-nosnippet>652</a>            item.score_given = <span class="prelude-val">None</span>;
+<a href=#653 id=653 data-nosnippet>653</a>            item.grading_progress = <span class="prelude-val">None</span>;
+<a href=#654 id=654 data-nosnippet>654</a>        }
+<a href=#655 id=655 data-nosnippet>655</a>    }
+<a href=#656 id=656 data-nosnippet>656</a>    token.authorized_ok(web::Json(items))
+<a href=#657 id=657 data-nosnippet>657</a>}
+<a href=#658 id=658 data-nosnippet>658</a>
+<a href=#659 id=659 data-nosnippet>659</a><span class="doccomment">/// Submissions and snapshots in one list, newest first.
+<a href=#660 id=660 data-nosnippet>660</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>submission_list_items(
+<a href=#661 id=661 data-nosnippet>661</a>    submissions: Vec&lt;UserExerciseSlideSubmissionWithGrading&gt;,
+<a href=#662 id=662 data-nosnippet>662</a>    snapshots: Vec&lt;ExerciseAnswerSnapshot&gt;,
+<a href=#663 id=663 data-nosnippet>663</a>    shared_ids: <span class="kw-2">&amp;</span>HashSet&lt;Uuid&gt;,
+<a href=#664 id=664 data-nosnippet>664</a>) -&gt; Vec&lt;api::ExerciseSlideSubmissionListItem&gt; {
+<a href=#665 id=665 data-nosnippet>665</a>    <span class="kw">let </span>submissions =
+<a href=#666 id=666 data-nosnippet>666</a>        submissions
+<a href=#667 id=667 data-nosnippet>667</a>            .into_iter()
+<a href=#668 id=668 data-nosnippet>668</a>            .map(|submission| api::ExerciseSlideSubmissionListItem {
+<a href=#669 id=669 data-nosnippet>669</a>                id: submission.id,
+<a href=#670 id=670 data-nosnippet>670</a>                exercise_id: submission.exercise_id,
+<a href=#671 id=671 data-nosnippet>671</a>                created_at: submission.created_at,
+<a href=#672 id=672 data-nosnippet>672</a>                score_given: submission.score_given,
+<a href=#673 id=673 data-nosnippet>673</a>                grading_progress: submission.grading_progress.map(map_grading_progress),
+<a href=#674 id=674 data-nosnippet>674</a>                kind: api::SubmissionKind::Submission,
+<a href=#675 id=675 data-nosnippet>675</a>                is_shared: shared_ids.contains(<span class="kw-2">&amp;</span>submission.id),
+<a href=#676 id=676 data-nosnippet>676</a>            });
+<a href=#677 id=677 data-nosnippet>677</a>    <span class="kw">let </span>snapshots = snapshots
+<a href=#678 id=678 data-nosnippet>678</a>        .into_iter()
+<a href=#679 id=679 data-nosnippet>679</a>        .map(|snapshot| api::ExerciseSlideSubmissionListItem {
+<a href=#680 id=680 data-nosnippet>680</a>            id: snapshot.id,
+<a href=#681 id=681 data-nosnippet>681</a>            exercise_id: snapshot.exercise_id,
+<a href=#682 id=682 data-nosnippet>682</a>            created_at: snapshot.created_at,
+<a href=#683 id=683 data-nosnippet>683</a>            score_given: <span class="prelude-val">None</span>,
+<a href=#684 id=684 data-nosnippet>684</a>            grading_progress: <span class="prelude-val">None</span>,
+<a href=#685 id=685 data-nosnippet>685</a>            kind: <span class="kw">match </span>snapshot.purpose {
+<a href=#686 id=686 data-nosnippet>686</a>                SnapshotPurpose::Paste =&gt; api::SubmissionKind::Paste,
+<a href=#687 id=687 data-nosnippet>687</a>                SnapshotPurpose::Backup =&gt; api::SubmissionKind::Backup,
+<a href=#688 id=688 data-nosnippet>688</a>            },
+<a href=#689 id=689 data-nosnippet>689</a>            is_shared: shared_ids.contains(<span class="kw-2">&amp;</span>snapshot.id),
+<a href=#690 id=690 data-nosnippet>690</a>        });
+<a href=#691 id=691 data-nosnippet>691</a>    <span class="kw">let </span><span class="kw-2">mut </span>items: Vec&lt;<span class="kw">_</span>&gt; = submissions.chain(snapshots).collect();
+<a href=#692 id=692 data-nosnippet>692</a>    items.sort_by(|a, b| b.created_at.cmp(<span class="kw-2">&amp;</span>a.created_at).then(b.id.cmp(<span class="kw-2">&amp;</span>a.id)));
+<a href=#693 id=693 data-nosnippet>693</a>    items
+<a href=#694 id=694 data-nosnippet>694</a>}
+<a href=#695 id=695 data-nosnippet>695</a>
+<a href=#696 id=696 data-nosnippet>696</a><span class="doccomment">/**
+<a href=#697 id=697 data-nosnippet>697</a> * GET /api/v0/exercise-services/client/submissions/:id/download
+<a href=#698 id=698 data-nosnippet>698</a> *
+<a href=#699 id=699 data-nosnippet>699</a> * Resolves an exercise-slide submission (by the id returned from the submissions list, or by
+<a href=#700 id=700 data-nosnippet>700</a> * a submit's `slide_submission_id`) or a snapshot (by its `snapshot_id`) to the files it was made
+<a href=#701 id=701 data-nosnippet>701</a> * from, so the client can restore it.
+<a href=#702 id=702 data-nosnippet>702</a> */
+<a href=#703 id=703 data-nosnippet>703</a></span><span class="attr">#[utoipa::path(
+<a href=#704 id=704 data-nosnippet>704</a>    get,
+<a href=#705 id=705 data-nosnippet>705</a>    path = <span class="string">"/submissions/{id}/download"</span>,
+<a href=#706 id=706 data-nosnippet>706</a>    operation_id = <span class="string">"downloadClientSubmission"</span>,
+<a href=#707 id=707 data-nosnippet>707</a>    tag = <span class="string">"exercise-services-client"</span>,
+<a href=#708 id=708 data-nosnippet>708</a>    security((<span class="string">"bearer_auth" </span>= []</span>)),
+<a href=#709 id=709 data-nosnippet>709</a>    params(
+<a href=#710 id=710 data-nosnippet>710</a>        (<span class="string">"id" </span>= Uuid, Path, description = <span class="string">"Exercise-slide-submission or snapshot id"</span>),
+<a href=#711 id=711 data-nosnippet>711</a>        (<span class="string">"X-Client-Version" </span>= <span class="prelude-ty">Option</span>&lt;String&gt;, Header, description = <span class="string">"Optional client version; obsolete clients get 426"</span>)
+<a href=#712 id=712 data-nosnippet>712</a>    ),
+<a href=#713 id=713 data-nosnippet>713</a>    responses(
+<a href=#714 id=714 data-nosnippet>714</a>        (status = <span class="number">200</span>, description = <span class="string">"The files the submission or snapshot was made from, in the order they were recorded; the same shape whether the submission came from a native client or the service's IFrame"</span>, body = api::SubmissionFiles),
+<a href=#715 id=715 data-nosnippet>715</a>        (status = <span class="number">401</span>, description = <span class="string">"The bearer token is missing or was rejected"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
+<a href=#716 id=716 data-nosnippet>716</a>        (status = <span class="number">403</span>, description = <span class="string">"Cannot download another user's submission (message_key `no_access`)"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
+<a href=#717 id=717 data-nosnippet>717</a>        (status = <span class="number">404</span>, description = <span class="string">"No submission with the given id exists"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
+<a href=#718 id=718 data-nosnippet>718</a>        (status = <span class="number">426</span>, description = <span class="string">"The client is obsolete and must be upgraded"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse)
+<a href=#719 id=719 data-nosnippet>719</a>    )
+<a href=#720 id=720 data-nosnippet>720</a>)]
+<a href=#721 id=721 data-nosnippet>721</a><span class="attr">#[instrument(skip_all, fields(submission_id = <span class="question-mark">?</span>submission_id))]
+<a href=#722 id=722 data-nosnippet>722</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">async fn </span>download_submission(
+<a href=#723 id=723 data-nosnippet>723</a>    pool: web::Data&lt;PgPool&gt;,
+<a href=#724 id=724 data-nosnippet>724</a>    file_store: web::Data&lt;<span class="kw">dyn </span>FileStore&gt;,
+<a href=#725 id=725 data-nosnippet>725</a>    submission_id: web::Path&lt;Uuid&gt;,
+<a href=#726 id=726 data-nosnippet>726</a>    user: UserFromOAuthToken,
+<a href=#727 id=727 data-nosnippet>727</a>    app_conf: web::Data&lt;ApplicationConfiguration&gt;,
+<a href=#728 id=728 data-nosnippet>728</a>    _client: SupportedClient,
+<a href=#729 id=729 data-nosnippet>729</a>) -&gt; ControllerResult&lt;web::Json&lt;api::SubmissionFiles&gt;&gt; {
+<a href=#730 id=730 data-nosnippet>730</a>    <span class="kw">let </span><span class="kw-2">mut </span>conn = pool.acquire().<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#731 id=731 data-nosnippet>731</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(snapshot) =
+<a href=#732 id=732 data-nosnippet>732</a>        models::exercise_answer_snapshots::try_get_by_id(<span class="kw-2">&amp;mut </span>conn, <span class="kw-2">*</span>submission_id).<span class="kw">await</span><span class="question-mark">?
+<a href=#733 id=733 data-nosnippet>733</a>    </span>{
+<a href=#734 id=734 data-nosnippet>734</a>        verify_submission_owner(
+<a href=#735 id=735 data-nosnippet>735</a>            snapshot.user_id,
+<a href=#736 id=736 data-nosnippet>736</a>            user.id,
+<a href=#737 id=737 data-nosnippet>737</a>            <span class="string">"Cannot download another user's submission"</span>.to_string(),
+<a href=#738 id=738 data-nosnippet>738</a>        )<span class="question-mark">?</span>;
+<a href=#739 id=739 data-nosnippet>739</a>        <span class="kw">let </span>token = skip_authorize();
+<a href=#740 id=740 data-nosnippet>740</a>        <span class="kw">let </span>files = models::exercise_answer_snapshots::get_files(<span class="kw-2">&amp;mut </span>conn, snapshot.id).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#741 id=741 data-nosnippet>741</a>        <span class="kw">return </span>token.authorized_ok(web::Json(submission_files_response(
+<a href=#742 id=742 data-nosnippet>742</a>            files,
+<a href=#743 id=743 data-nosnippet>743</a>            file_store.as_ref(),
+<a href=#744 id=744 data-nosnippet>744</a>            app_conf.as_ref(),
+<a href=#745 id=745 data-nosnippet>745</a>        )<span class="question-mark">?</span>));
+<a href=#746 id=746 data-nosnippet>746</a>    }
+<a href=#747 id=747 data-nosnippet>747</a>    <span class="kw">let </span>slide_submission =
+<a href=#748 id=748 data-nosnippet>748</a>        models::exercise_slide_submissions::get_by_id(<span class="kw-2">&amp;mut </span>conn, <span class="kw-2">*</span>submission_id).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#749 id=749 data-nosnippet>749</a>    verify_submission_owner(
+<a href=#750 id=750 data-nosnippet>750</a>        slide_submission.user_id,
+<a href=#751 id=751 data-nosnippet>751</a>        user.id,
+<a href=#752 id=752 data-nosnippet>752</a>        <span class="string">"Cannot download another user's submission"</span>.to_string(),
+<a href=#753 id=753 data-nosnippet>753</a>    )<span class="question-mark">?</span>;
+<a href=#754 id=754 data-nosnippet>754</a>    <span class="kw">let </span>token = skip_authorize();
+<a href=#755 id=755 data-nosnippet>755</a>
+<a href=#756 id=756 data-nosnippet>756</a>    <span class="kw">let </span>task_submissions = models::exercise_task_submissions::get_by_exercise_slide_submission_id(
+<a href=#757 id=757 data-nosnippet>757</a>        <span class="kw-2">&amp;mut </span>conn,
+<a href=#758 id=758 data-nosnippet>758</a>        <span class="kw-2">*</span>submission_id,
+<a href=#759 id=759 data-nosnippet>759</a>        file_store.as_ref(),
+<a href=#760 id=760 data-nosnippet>760</a>        app_conf.as_ref(),
+<a href=#761 id=761 data-nosnippet>761</a>    )
+<a href=#762 id=762 data-nosnippet>762</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#763 id=763 data-nosnippet>763</a>    <span class="comment">// Resolved from the host's own file records, never from the exercise service's answer: the
+<a href=#764 id=764 data-nosnippet>764</a>    // answer is an opaque plugin-owned blob and reading it would tie this endpoint to one plugin's
+<a href=#765 id=765 data-nosnippet>765</a>    // shape. Both native-client and IFrame-made file answers are recorded here at submit time, so
+<a href=#766 id=766 data-nosnippet>766</a>    // both origins are served by this one read.
+<a href=#767 id=767 data-nosnippet>767</a>    </span><span class="kw">let </span>task_submission_ids: Vec&lt;Uuid&gt; = task_submissions.iter().map(|ts| ts.id).collect();
+<a href=#768 id=768 data-nosnippet>768</a>    <span class="kw">let </span>files = models::exercise_task_submission_files::get_by_task_submission_ids(
+<a href=#769 id=769 data-nosnippet>769</a>        <span class="kw-2">&amp;mut </span>conn,
+<a href=#770 id=770 data-nosnippet>770</a>        <span class="kw-2">&amp;</span>task_submission_ids,
+<a href=#771 id=771 data-nosnippet>771</a>    )
+<a href=#772 id=772 data-nosnippet>772</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#773 id=773 data-nosnippet>773</a>
+<a href=#774 id=774 data-nosnippet>774</a>    token.authorized_ok(web::Json(submission_files_response(
+<a href=#775 id=775 data-nosnippet>775</a>        files,
+<a href=#776 id=776 data-nosnippet>776</a>        file_store.as_ref(),
+<a href=#777 id=777 data-nosnippet>777</a>        app_conf.as_ref(),
+<a href=#778 id=778 data-nosnippet>778</a>    )<span class="question-mark">?</span>))
+<a href=#779 id=779 data-nosnippet>779</a>}
+<a href=#780 id=780 data-nosnippet>780</a>
+<a href=#781 id=781 data-nosnippet>781</a><span class="doccomment">/// The client API's answer kind as the model's. Two enums rather than one because the client crate
+<a href=#782 id=782 data-nosnippet>782</a>/// stays free of server-internal dependencies.
+<a href=#783 id=783 data-nosnippet>783</a></span><span class="kw">fn </span>model_answer_kind(kind: api::AnswerKind) -&gt; AnswerKind {
+<a href=#784 id=784 data-nosnippet>784</a>    <span class="kw">match </span>kind {
+<a href=#785 id=785 data-nosnippet>785</a>        api::AnswerKind::Json =&gt; AnswerKind::Json,
+<a href=#786 id=786 data-nosnippet>786</a>        api::AnswerKind::File =&gt; AnswerKind::File,
+<a href=#787 id=787 data-nosnippet>787</a>    }
+<a href=#788 id=788 data-nosnippet>788</a>}
+<a href=#789 id=789 data-nosnippet>789</a>
+<a href=#790 id=790 data-nosnippet>790</a><span class="doccomment">/// One host-recorded file of a submission or snapshot.
+<a href=#791 id=791 data-nosnippet>791</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">struct </span>StoredAnswerFile {
+<a href=#792 id=792 data-nosnippet>792</a>    file_upload_id: Uuid,
+<a href=#793 id=793 data-nosnippet>793</a>    name: String,
+<a href=#794 id=794 data-nosnippet>794</a>    mime: String,
+<a href=#795 id=795 data-nosnippet>795</a>    size_bytes: <span class="prelude-ty">Option</span>&lt;i64&gt;,
+<a href=#796 id=796 data-nosnippet>796</a>    order_number: i32,
+<a href=#797 id=797 data-nosnippet>797</a>}
+<a href=#798 id=798 data-nosnippet>798</a>
+<a href=#799 id=799 data-nosnippet>799</a><span class="kw">impl </span>From&lt;models::exercise_task_submission_files::SubmissionFile&gt; <span class="kw">for </span>StoredAnswerFile {
+<a href=#800 id=800 data-nosnippet>800</a>    <span class="kw">fn </span>from(file: models::exercise_task_submission_files::SubmissionFile) -&gt; <span class="self">Self </span>{
+<a href=#801 id=801 data-nosnippet>801</a>        <span class="self">Self </span>{
+<a href=#802 id=802 data-nosnippet>802</a>            file_upload_id: file.file_upload_id,
+<a href=#803 id=803 data-nosnippet>803</a>            name: file.name,
+<a href=#804 id=804 data-nosnippet>804</a>            mime: file.mime,
+<a href=#805 id=805 data-nosnippet>805</a>            size_bytes: file.size_bytes,
+<a href=#806 id=806 data-nosnippet>806</a>            order_number: file.order_number,
+<a href=#807 id=807 data-nosnippet>807</a>        }
+<a href=#808 id=808 data-nosnippet>808</a>    }
+<a href=#809 id=809 data-nosnippet>809</a>}
+<a href=#810 id=810 data-nosnippet>810</a>
+<a href=#811 id=811 data-nosnippet>811</a><span class="kw">impl </span>From&lt;models::exercise_answer_snapshots::SnapshotFile&gt; <span class="kw">for </span>StoredAnswerFile {
+<a href=#812 id=812 data-nosnippet>812</a>    <span class="kw">fn </span>from(file: models::exercise_answer_snapshots::SnapshotFile) -&gt; <span class="self">Self </span>{
+<a href=#813 id=813 data-nosnippet>813</a>        <span class="self">Self </span>{
+<a href=#814 id=814 data-nosnippet>814</a>            file_upload_id: file.file_upload_id,
+<a href=#815 id=815 data-nosnippet>815</a>            name: file.name,
+<a href=#816 id=816 data-nosnippet>816</a>            mime: file.mime,
+<a href=#817 id=817 data-nosnippet>817</a>            size_bytes: file.size_bytes,
+<a href=#818 id=818 data-nosnippet>818</a>            order_number: file.order_number,
+<a href=#819 id=819 data-nosnippet>819</a>        }
+<a href=#820 id=820 data-nosnippet>820</a>    }
+<a href=#821 id=821 data-nosnippet>821</a>}
+<a href=#822 id=822 data-nosnippet>822</a>
+<a href=#823 id=823 data-nosnippet>823</a><span class="doccomment">/// Turns the host's own file records into the download response. Every tracked file is reachable,
+<a href=#824 id=824 data-nosnippet>824</a>/// not just the first, so a multi-file submission is fully restorable.
+<a href=#825 id=825 data-nosnippet>825</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>submission_files_response(
+<a href=#826 id=826 data-nosnippet>826</a>    files: Vec&lt;<span class="kw">impl </span>Into&lt;StoredAnswerFile&gt;&gt;,
+<a href=#827 id=827 data-nosnippet>827</a>    file_store: <span class="kw-2">&amp;</span><span class="kw">dyn </span>FileStore,
+<a href=#828 id=828 data-nosnippet>828</a>    app_conf: <span class="kw-2">&amp;</span>ApplicationConfiguration,
+<a href=#829 id=829 data-nosnippet>829</a>) -&gt; UtilResult&lt;api::SubmissionFiles&gt; {
+<a href=#830 id=830 data-nosnippet>830</a>    <span class="prelude-val">Ok</span>(api::SubmissionFiles {
+<a href=#831 id=831 data-nosnippet>831</a>        data_files: files
+<a href=#832 id=832 data-nosnippet>832</a>            .into_iter()
+<a href=#833 id=833 data-nosnippet>833</a>            .map(Into::into)
+<a href=#834 id=834 data-nosnippet>834</a>            .map(|file: StoredAnswerFile| {
+<a href=#835 id=835 data-nosnippet>835</a>                <span class="prelude-val">Ok</span>(api::AnswerFile {
+<a href=#836 id=836 data-nosnippet>836</a>                    id: file.file_upload_id,
+<a href=#837 id=837 data-nosnippet>837</a>                    name: file.name,
+<a href=#838 id=838 data-nosnippet>838</a>                    mime: file.mime,
+<a href=#839 id=839 data-nosnippet>839</a>                    size_bytes: file.size_bytes,
+<a href=#840 id=840 data-nosnippet>840</a>                    order_number: <span class="prelude-val">Some</span>(file.order_number),
+<a href=#841 id=841 data-nosnippet>841</a>                    url: file_store.get_claimed_download_url(file.file_upload_id, app_conf)<span class="question-mark">?</span>,
+<a href=#842 id=842 data-nosnippet>842</a>                })
+<a href=#843 id=843 data-nosnippet>843</a>            })
+<a href=#844 id=844 data-nosnippet>844</a>            .collect::&lt;UtilResult&lt;<span class="kw">_</span>&gt;&gt;()<span class="question-mark">?</span>,
+<a href=#845 id=845 data-nosnippet>845</a>    })
+<a href=#846 id=846 data-nosnippet>846</a>}
+<a href=#847 id=847 data-nosnippet>847</a>
+<a href=#848 id=848 data-nosnippet>848</a><span class="doccomment">/**
+<a href=#849 id=849 data-nosnippet>849</a> * POST /api/v0/exercise-services/client/submissions/:id/share
+<a href=#850 id=850 data-nosnippet>850</a> *
+<a href=#851 id=851 data-nosnippet>851</a> * Mints a shareable link to an existing graded submission of the current user and returns its URL.
+<a href=#852 id=852 data-nosnippet>852</a> * A paste gets its link when it is made, from `exercises/{id}/pastes`.
+<a href=#853 id=853 data-nosnippet>853</a> */
+<a href=#854 id=854 data-nosnippet>854</a></span><span class="attr">#[utoipa::path(
+<a href=#855 id=855 data-nosnippet>855</a>    post,
+<a href=#856 id=856 data-nosnippet>856</a>    path = <span class="string">"/submissions/{id}/share"</span>,
+<a href=#857 id=857 data-nosnippet>857</a>    operation_id = <span class="string">"shareClientSubmission"</span>,
+<a href=#858 id=858 data-nosnippet>858</a>    tag = <span class="string">"exercise-services-client"</span>,
+<a href=#859 id=859 data-nosnippet>859</a>    security((<span class="string">"bearer_auth" </span>= []</span>)),
+<a href=#860 id=860 data-nosnippet>860</a>    params(
+<a href=#861 id=861 data-nosnippet>861</a>        (<span class="string">"id" </span>= Uuid, Path, description = <span class="string">"Exercise-slide-submission id"</span>),
+<a href=#862 id=862 data-nosnippet>862</a>        (<span class="string">"X-Client-Version" </span>= <span class="prelude-ty">Option</span>&lt;String&gt;, Header, description = <span class="string">"Optional client version; obsolete clients get 426"</span>)
+<a href=#863 id=863 data-nosnippet>863</a>    ),
+<a href=#864 id=864 data-nosnippet>864</a>    responses(
+<a href=#865 id=865 data-nosnippet>865</a>        (status = <span class="number">200</span>, description = <span class="string">"The shareable URL for the submission"</span>, body = api::PasteResult),
+<a href=#866 id=866 data-nosnippet>866</a>        (status = <span class="number">401</span>, description = <span class="string">"The bearer token is missing or was rejected"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
+<a href=#867 id=867 data-nosnippet>867</a>        (status = <span class="number">404</span>, description = <span class="string">"The current user has no submission with the given id, or it belongs to an exam"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
+<a href=#868 id=868 data-nosnippet>868</a>        (status = <span class="number">426</span>, description = <span class="string">"The client is obsolete and must be upgraded"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse),
+<a href=#869 id=869 data-nosnippet>869</a>        (status = <span class="number">429</span>, description = <span class="string">"The user has created too many share links recently (`share_rate_limited`), with `Retry-After`"</span>, body = <span class="kw">crate</span>::domain::error::ApiErrorResponse)
+<a href=#870 id=870 data-nosnippet>870</a>    )
+<a href=#871 id=871 data-nosnippet>871</a>)]
+<a href=#872 id=872 data-nosnippet>872</a><span class="attr">#[instrument(skip_all, fields(submission_id = <span class="question-mark">?</span>submission_id))]
+<a href=#873 id=873 data-nosnippet>873</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">async fn </span>share_submission(
+<a href=#874 id=874 data-nosnippet>874</a>    pool: web::Data&lt;PgPool&gt;,
+<a href=#875 id=875 data-nosnippet>875</a>    submission_id: web::Path&lt;Uuid&gt;,
+<a href=#876 id=876 data-nosnippet>876</a>    user: UserFromOAuthToken,
+<a href=#877 id=877 data-nosnippet>877</a>    app_conf: web::Data&lt;ApplicationConfiguration&gt;,
+<a href=#878 id=878 data-nosnippet>878</a>    _client: SupportedClient,
+<a href=#879 id=879 data-nosnippet>879</a>) -&gt; ControllerResult&lt;web::Json&lt;api::PasteResult&gt;&gt; {
+<a href=#880 id=880 data-nosnippet>880</a>    <span class="kw">let </span><span class="kw-2">mut </span>conn = pool.acquire().<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#881 id=881 data-nosnippet>881</a>    <span class="comment">// `share_submission` refuses any submission that is not the caller's own.
+<a href=#882 id=882 data-nosnippet>882</a>    </span><span class="kw">let </span>token = skip_authorize();
+<a href=#883 id=883 data-nosnippet>883</a>    <span class="kw">let </span>share = domain::exercise_services::submission_sharing::share_submission(
+<a href=#884 id=884 data-nosnippet>884</a>        <span class="kw-2">&amp;mut </span>conn,
+<a href=#885 id=885 data-nosnippet>885</a>        <span class="kw-2">*</span>submission_id,
+<a href=#886 id=886 data-nosnippet>886</a>        <span class="prelude-val">None</span>,
+<a href=#887 id=887 data-nosnippet>887</a>        user.id,
+<a href=#888 id=888 data-nosnippet>888</a>    )
+<a href=#889 id=889 data-nosnippet>889</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#890 id=890 data-nosnippet>890</a>    <span class="kw">let </span>paste_url =
+<a href=#891 id=891 data-nosnippet>891</a>        domain::exercise_services::submission_sharing::shared_submission_url(<span class="kw-2">&amp;</span>app_conf, share.id);
+<a href=#892 id=892 data-nosnippet>892</a>
+<a href=#893 id=893 data-nosnippet>893</a>    token.authorized_ok(web::Json(api::PasteResult { paste_url }))
+<a href=#894 id=894 data-nosnippet>894</a>}
 </code></pre></div></section></main></body></html>

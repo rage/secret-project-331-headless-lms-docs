@@ -1246,7 +1246,7 @@
 <a href=#1246 id=1246 data-nosnippet>1246</a>    <span class="kw">let </span><span class="kw-2">mut </span>successful_resets = Vec::new();
 <a href=#1247 id=1247 data-nosnippet>1247</a>    <span class="kw">let </span><span class="kw-2">mut </span>tx = conn.begin().<span class="kw">await</span><span class="question-mark">?</span>;
 <a href=#1248 id=1248 data-nosnippet>1248</a>    <span class="kw">for </span>(user_id, exercise_ids) <span class="kw">in </span>users_and_exercises {
-<a href=#1249 id=1249 data-nosnippet>1249</a>        <span class="kw">crate</span>::exercise_slide_submission_shares::revoke_snapshot_shares_for_reset(
+<a href=#1249 id=1249 data-nosnippet>1249</a>        <span class="kw">crate</span>::exercise_answer_snapshots::delete_for_reset(
 <a href=#1250 id=1250 data-nosnippet>1250</a>            <span class="kw-2">&amp;mut </span>tx,
 <a href=#1251 id=1251 data-nosnippet>1251</a>            <span class="kw-2">*</span>user_id,
 <a href=#1252 id=1252 data-nosnippet>1252</a>            course_id,

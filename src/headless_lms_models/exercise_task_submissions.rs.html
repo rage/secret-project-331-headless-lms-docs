@@ -311,15 +311,15 @@
 <a href=#311 id=311 data-nosnippet>311</a>}
 <a href=#312 id=312 data-nosnippet>312</a>
 <a href=#313 id=313 data-nosnippet>313</a><span class="doccomment">/// The columns a `SubmittedAnswer` writes, plus the files that must be recorded alongside them.
-<a href=#314 id=314 data-nosnippet>314</a></span><span class="kw">struct </span>AnswerColumns&lt;<span class="lifetime">'a</span>&gt; {
-<a href=#315 id=315 data-nosnippet>315</a>    data_json: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>serde_json::Value&gt;,
-<a href=#316 id=316 data-nosnippet>316</a>    answer_kind: AnswerKind,
-<a href=#317 id=317 data-nosnippet>317</a>    file_upload_ids: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>[Uuid]&gt;,
+<a href=#314 id=314 data-nosnippet>314</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">struct </span>AnswerColumns&lt;<span class="lifetime">'a</span>&gt; {
+<a href=#315 id=315 data-nosnippet>315</a>    <span class="kw">pub </span>data_json: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>serde_json::Value&gt;,
+<a href=#316 id=316 data-nosnippet>316</a>    <span class="kw">pub </span>answer_kind: AnswerKind,
+<a href=#317 id=317 data-nosnippet>317</a>    <span class="kw">pub </span>file_upload_ids: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>[Uuid]&gt;,
 <a href=#318 id=318 data-nosnippet>318</a>}
 <a href=#319 id=319 data-nosnippet>319</a>
 <a href=#320 id=320 data-nosnippet>320</a><span class="doccomment">/// Splits a submitted answer into the columns it is stored in. The ids are assumed to be uploads
 <a href=#321 id=321 data-nosnippet>321</a>/// the submitter is allowed to name; this does not check that.
-<a href=#322 id=322 data-nosnippet>322</a></span><span class="kw">fn </span>answer_columns(answer: <span class="kw-2">&amp;</span>SubmittedAnswer) -&gt; ModelResult&lt;AnswerColumns&lt;<span class="lifetime">'_</span>&gt;&gt; {
+<a href=#322 id=322 data-nosnippet>322</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>answer_columns(answer: <span class="kw-2">&amp;</span>SubmittedAnswer) -&gt; ModelResult&lt;AnswerColumns&lt;<span class="lifetime">'_</span>&gt;&gt; {
 <a href=#323 id=323 data-nosnippet>323</a>    <span class="kw">match </span>answer {
 <a href=#324 id=324 data-nosnippet>324</a>        SubmittedAnswer::Json { data } =&gt; <span class="prelude-val">Ok</span>(AnswerColumns {
 <a href=#325 id=325 data-nosnippet>325</a>            data_json: <span class="prelude-val">Some</span>(data),

@@ -342,167 +342,133 @@
 <a href=#342 id=342 data-nosnippet>342</a>    <span class="prelude-val">Ok</span>(())
 <a href=#343 id=343 data-nosnippet>343</a>}
 <a href=#344 id=344 data-nosnippet>344</a>
-<a href=#345 id=345 data-nosnippet>345</a><span class="doccomment">/// Rejects a user who never enrolled on the exercise's course. Unlike [verify_enrolled], passes a
-<a href=#346 id=346 data-nosnippet>346</a>/// user whose enrollment was removed, who may still keep ungraded snapshots of their own work.
-<a href=#347 id=347 data-nosnippet>347</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">async fn </span>verify_was_enrolled(
-<a href=#348 id=348 data-nosnippet>348</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
-<a href=#349 id=349 data-nosnippet>349</a>    user_id: Uuid,
-<a href=#350 id=350 data-nosnippet>350</a>    course_id: Uuid,
-<a href=#351 id=351 data-nosnippet>351</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(), ControllerError&gt; {
-<a href=#352 id=352 data-nosnippet>352</a>    <span class="kw">if </span>models::user_course_settings::get_user_course_settings_by_course_id(conn, user_id, course_id)
-<a href=#353 id=353 data-nosnippet>353</a>        .<span class="kw">await</span><span class="question-mark">?
-<a href=#354 id=354 data-nosnippet>354</a>        </span>.is_some()
-<a href=#355 id=355 data-nosnippet>355</a>    {
-<a href=#356 id=356 data-nosnippet>356</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(());
-<a href=#357 id=357 data-nosnippet>357</a>    }
-<a href=#358 id=358 data-nosnippet>358</a>    <span class="prelude-val">Err</span>(not_enrolled_error())
-<a href=#359 id=359 data-nosnippet>359</a>}
-<a href=#360 id=360 data-nosnippet>360</a>
-<a href=#361 id=361 data-nosnippet>361</a><span class="doccomment">/// The refusal both enrollment checks report, with the `not_enrolled` key clients branch on.
-<a href=#362 id=362 data-nosnippet>362</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>not_enrolled_error() -&gt; ControllerError {
-<a href=#363 id=363 data-nosnippet>363</a>    <span class="macro">controller_err!</span>(
-<a href=#364 id=364 data-nosnippet>364</a>        BadRequest,
-<a href=#365 id=365 data-nosnippet>365</a>        <span class="string">"User is not enrolled to this exercise's course"</span>.to_string()
-<a href=#366 id=366 data-nosnippet>366</a>    )
-<a href=#367 id=367 data-nosnippet>367</a>    .with_message_key(MessageKey::NotEnrolled)
-<a href=#368 id=368 data-nosnippet>368</a>}
-<a href=#369 id=369 data-nosnippet>369</a>
-<a href=#370 id=370 data-nosnippet>370</a><span class="doccomment">/// Rejects a user who may not answer the exercise here: a course exercise needs an enrollment (one
-<a href=#371 id=371 data-nosnippet>371</a>/// that once existed, for a snapshot) and an open chapter, an exam exercise an exam the user can
-<a href=#372 id=372 data-nosnippet>372</a>/// still answer, and takes no snapshots. Returns whose the answers are.
-<a href=#373 id=373 data-nosnippet>373</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">async fn </span>verify_can_answer(
-<a href=#374 id=374 data-nosnippet>374</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
-<a href=#375 id=375 data-nosnippet>375</a>    user_id: Uuid,
-<a href=#376 id=376 data-nosnippet>376</a>    exercise: <span class="kw-2">&amp;</span>models::exercises::Exercise,
-<a href=#377 id=377 data-nosnippet>377</a>    is_for_snapshot: bool,
-<a href=#378 id=378 data-nosnippet>378</a>) -&gt; <span class="prelude-ty">Result</span>&lt;CourseOrExamId, ControllerError&gt; {
-<a href=#379 id=379 data-nosnippet>379</a>    <span class="kw">match </span>(exercise.course_id, exercise.exam_id) {
-<a href=#380 id=380 data-nosnippet>380</a>        (<span class="prelude-val">Some</span>(course_id), <span class="kw">_</span>) =&gt; {
-<a href=#381 id=381 data-nosnippet>381</a>            <span class="kw">if </span>is_for_snapshot {
-<a href=#382 id=382 data-nosnippet>382</a>                verify_was_enrolled(conn, user_id, course_id).<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#383 id=383 data-nosnippet>383</a>            } <span class="kw">else </span>{
-<a href=#384 id=384 data-nosnippet>384</a>                verify_enrolled(conn, user_id, course_id).<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#385 id=385 data-nosnippet>385</a>            }
-<a href=#386 id=386 data-nosnippet>386</a>            authorize_access_to_exercise_chapter(conn, user_id, course_id, exercise.chapter_id)
-<a href=#387 id=387 data-nosnippet>387</a>                .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#388 id=388 data-nosnippet>388</a>            <span class="prelude-val">Ok</span>(CourseOrExamId::Course(course_id))
-<a href=#389 id=389 data-nosnippet>389</a>        }
-<a href=#390 id=390 data-nosnippet>390</a>        (<span class="prelude-val">None</span>, <span class="prelude-val">Some</span>(exam_id)) <span class="kw">if </span>!is_for_snapshot =&gt; {
-<a href=#391 id=391 data-nosnippet>391</a>            answerable_exam_or_not_found(conn, exam_id, user_id).<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#392 id=392 data-nosnippet>392</a>            <span class="prelude-val">Ok</span>(CourseOrExamId::Exam(exam_id))
-<a href=#393 id=393 data-nosnippet>393</a>        }
-<a href=#394 id=394 data-nosnippet>394</a>        <span class="kw">_ </span>=&gt; <span class="prelude-val">Err</span>(<span class="macro">controller_err!</span>(
-<a href=#395 id=395 data-nosnippet>395</a>            NotFound,
-<a href=#396 id=396 data-nosnippet>396</a>            <span class="string">"Exam exercises take no snapshots"</span>.to_string()
-<a href=#397 id=397 data-nosnippet>397</a>        )),
-<a href=#398 id=398 data-nosnippet>398</a>    }
-<a href=#399 id=399 data-nosnippet>399</a>}
-<a href=#400 id=400 data-nosnippet>400</a>
-<a href=#401 id=401 data-nosnippet>401</a><span class="doccomment">/// The URL path authorizes `exercise_id`; the slide/task ids come from the request body,
-<a href=#402 id=402 data-nosnippet>402</a>/// so without this check a caller could submit into an unrelated exercise's slide/task.
-<a href=#403 id=403 data-nosnippet>403</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>verify_slide_and_task_belong(
-<a href=#404 id=404 data-nosnippet>404</a>    exercise_id: Uuid,
-<a href=#405 id=405 data-nosnippet>405</a>    slide_id: Uuid,
-<a href=#406 id=406 data-nosnippet>406</a>    slide_exercise_id: Uuid,
-<a href=#407 id=407 data-nosnippet>407</a>    task_id: Uuid,
-<a href=#408 id=408 data-nosnippet>408</a>    task_slide_id: Uuid,
+<a href=#345 id=345 data-nosnippet>345</a><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">use </span><span class="kw">crate</span>::domain::exercise_services::answer_snapshots::{
+<a href=#346 id=346 data-nosnippet>346</a>    not_enrolled_error, verify_was_enrolled,
+<a href=#347 id=347 data-nosnippet>347</a>};
+<a href=#348 id=348 data-nosnippet>348</a>
+<a href=#349 id=349 data-nosnippet>349</a><span class="doccomment">/// Rejects a user who may not answer the exercise here: a course exercise needs an enrollment (one
+<a href=#350 id=350 data-nosnippet>350</a>/// that once existed, for a snapshot) and an open chapter, an exam exercise an exam the user can
+<a href=#351 id=351 data-nosnippet>351</a>/// still answer, and takes no snapshots. Returns whose the answers are.
+<a href=#352 id=352 data-nosnippet>352</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">async fn </span>verify_can_answer(
+<a href=#353 id=353 data-nosnippet>353</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
+<a href=#354 id=354 data-nosnippet>354</a>    user_id: Uuid,
+<a href=#355 id=355 data-nosnippet>355</a>    exercise: <span class="kw-2">&amp;</span>models::exercises::Exercise,
+<a href=#356 id=356 data-nosnippet>356</a>    is_for_snapshot: bool,
+<a href=#357 id=357 data-nosnippet>357</a>) -&gt; <span class="prelude-ty">Result</span>&lt;CourseOrExamId, ControllerError&gt; {
+<a href=#358 id=358 data-nosnippet>358</a>    <span class="kw">match </span>(exercise.course_id, exercise.exam_id) {
+<a href=#359 id=359 data-nosnippet>359</a>        (<span class="prelude-val">Some</span>(course_id), <span class="kw">_</span>) =&gt; {
+<a href=#360 id=360 data-nosnippet>360</a>            <span class="kw">if </span>is_for_snapshot {
+<a href=#361 id=361 data-nosnippet>361</a>                verify_was_enrolled(conn, user_id, course_id).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#362 id=362 data-nosnippet>362</a>            } <span class="kw">else </span>{
+<a href=#363 id=363 data-nosnippet>363</a>                verify_enrolled(conn, user_id, course_id).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#364 id=364 data-nosnippet>364</a>            }
+<a href=#365 id=365 data-nosnippet>365</a>            authorize_access_to_exercise_chapter(conn, user_id, course_id, exercise.chapter_id)
+<a href=#366 id=366 data-nosnippet>366</a>                .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#367 id=367 data-nosnippet>367</a>            <span class="prelude-val">Ok</span>(CourseOrExamId::Course(course_id))
+<a href=#368 id=368 data-nosnippet>368</a>        }
+<a href=#369 id=369 data-nosnippet>369</a>        (<span class="prelude-val">None</span>, <span class="prelude-val">Some</span>(exam_id)) <span class="kw">if </span>!is_for_snapshot =&gt; {
+<a href=#370 id=370 data-nosnippet>370</a>            answerable_exam_or_not_found(conn, exam_id, user_id).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#371 id=371 data-nosnippet>371</a>            <span class="prelude-val">Ok</span>(CourseOrExamId::Exam(exam_id))
+<a href=#372 id=372 data-nosnippet>372</a>        }
+<a href=#373 id=373 data-nosnippet>373</a>        <span class="kw">_ </span>=&gt; <span class="prelude-val">Err</span>(<span class="macro">controller_err!</span>(
+<a href=#374 id=374 data-nosnippet>374</a>            NotFound,
+<a href=#375 id=375 data-nosnippet>375</a>            <span class="string">"Exam exercises take no snapshots"</span>.to_string()
+<a href=#376 id=376 data-nosnippet>376</a>        )),
+<a href=#377 id=377 data-nosnippet>377</a>    }
+<a href=#378 id=378 data-nosnippet>378</a>}
+<a href=#379 id=379 data-nosnippet>379</a>
+<a href=#380 id=380 data-nosnippet>380</a><span class="doccomment">/// The URL path authorizes `exercise_id`; the slide/task ids come from the request body,
+<a href=#381 id=381 data-nosnippet>381</a>/// so without this check a caller could submit into an unrelated exercise's slide/task.
+<a href=#382 id=382 data-nosnippet>382</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>verify_slide_and_task_belong(
+<a href=#383 id=383 data-nosnippet>383</a>    exercise_id: Uuid,
+<a href=#384 id=384 data-nosnippet>384</a>    slide_id: Uuid,
+<a href=#385 id=385 data-nosnippet>385</a>    slide_exercise_id: Uuid,
+<a href=#386 id=386 data-nosnippet>386</a>    task_id: Uuid,
+<a href=#387 id=387 data-nosnippet>387</a>    task_slide_id: Uuid,
+<a href=#388 id=388 data-nosnippet>388</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(), ControllerError&gt; {
+<a href=#389 id=389 data-nosnippet>389</a>    <span class="kw">if </span>slide_exercise_id != exercise_id {
+<a href=#390 id=390 data-nosnippet>390</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="macro">controller_err!</span>(
+<a href=#391 id=391 data-nosnippet>391</a>            BadRequest,
+<a href=#392 id=392 data-nosnippet>392</a>            <span class="macro">format!</span>(<span class="string">"Exercise slide {slide_id} does not belong to exercise {exercise_id}"</span>)
+<a href=#393 id=393 data-nosnippet>393</a>        ));
+<a href=#394 id=394 data-nosnippet>394</a>    }
+<a href=#395 id=395 data-nosnippet>395</a>    <span class="kw">if </span>task_slide_id != slide_id {
+<a href=#396 id=396 data-nosnippet>396</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="macro">controller_err!</span>(
+<a href=#397 id=397 data-nosnippet>397</a>            BadRequest,
+<a href=#398 id=398 data-nosnippet>398</a>            <span class="macro">format!</span>(<span class="string">"Exercise task {task_id} does not belong to exercise slide {slide_id}"</span>)
+<a href=#399 id=399 data-nosnippet>399</a>        ));
+<a href=#400 id=400 data-nosnippet>400</a>    }
+<a href=#401 id=401 data-nosnippet>401</a>    <span class="prelude-val">Ok</span>(())
+<a href=#402 id=402 data-nosnippet>402</a>}
+<a href=#403 id=403 data-nosnippet>403</a>
+<a href=#404 id=404 data-nosnippet>404</a><span class="doccomment">/// Rejects access to a submission owned by a different user.
+<a href=#405 id=405 data-nosnippet>405</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>verify_submission_owner(
+<a href=#406 id=406 data-nosnippet>406</a>    submission_user_id: Uuid,
+<a href=#407 id=407 data-nosnippet>407</a>    user_id: Uuid,
+<a href=#408 id=408 data-nosnippet>408</a>    forbidden_message: String,
 <a href=#409 id=409 data-nosnippet>409</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(), ControllerError&gt; {
-<a href=#410 id=410 data-nosnippet>410</a>    <span class="kw">if </span>slide_exercise_id != exercise_id {
-<a href=#411 id=411 data-nosnippet>411</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="macro">controller_err!</span>(
-<a href=#412 id=412 data-nosnippet>412</a>            BadRequest,
-<a href=#413 id=413 data-nosnippet>413</a>            <span class="macro">format!</span>(<span class="string">"Exercise slide {slide_id} does not belong to exercise {exercise_id}"</span>)
-<a href=#414 id=414 data-nosnippet>414</a>        ));
-<a href=#415 id=415 data-nosnippet>415</a>    }
-<a href=#416 id=416 data-nosnippet>416</a>    <span class="kw">if </span>task_slide_id != slide_id {
-<a href=#417 id=417 data-nosnippet>417</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="macro">controller_err!</span>(
-<a href=#418 id=418 data-nosnippet>418</a>            BadRequest,
-<a href=#419 id=419 data-nosnippet>419</a>            <span class="macro">format!</span>(<span class="string">"Exercise task {task_id} does not belong to exercise slide {slide_id}"</span>)
-<a href=#420 id=420 data-nosnippet>420</a>        ));
-<a href=#421 id=421 data-nosnippet>421</a>    }
-<a href=#422 id=422 data-nosnippet>422</a>    <span class="prelude-val">Ok</span>(())
-<a href=#423 id=423 data-nosnippet>423</a>}
-<a href=#424 id=424 data-nosnippet>424</a>
-<a href=#425 id=425 data-nosnippet>425</a><span class="doccomment">/// Rejects access to a submission owned by a different user.
-<a href=#426 id=426 data-nosnippet>426</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>verify_submission_owner(
-<a href=#427 id=427 data-nosnippet>427</a>    submission_user_id: Uuid,
-<a href=#428 id=428 data-nosnippet>428</a>    user_id: Uuid,
-<a href=#429 id=429 data-nosnippet>429</a>    forbidden_message: String,
-<a href=#430 id=430 data-nosnippet>430</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(), ControllerError&gt; {
-<a href=#431 id=431 data-nosnippet>431</a>    <span class="kw">if </span>submission_user_id != user_id {
-<a href=#432 id=432 data-nosnippet>432</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(
-<a href=#433 id=433 data-nosnippet>433</a>            <span class="macro">controller_err!</span>(Forbidden, forbidden_message).with_message_key(MessageKey::NoAccess)
-<a href=#434 id=434 data-nosnippet>434</a>        );
-<a href=#435 id=435 data-nosnippet>435</a>    }
-<a href=#436 id=436 data-nosnippet>436</a>    <span class="prelude-val">Ok</span>(())
-<a href=#437 id=437 data-nosnippet>437</a>}
-<a href=#438 id=438 data-nosnippet>438</a>
-<a href=#439 id=439 data-nosnippet>439</a><span class="doccomment">/// Whether the exam's automatic gradings are hidden from the user: while they can still answer it,
-<a href=#440 id=440 data-nosnippet>440</a>/// and always in a manually graded exam, whose results are the teacher's decisions.
-<a href=#441 id=441 data-nosnippet>441</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">async fn </span>exam_hides_gradings(
-<a href=#442 id=442 data-nosnippet>442</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
-<a href=#443 id=443 data-nosnippet>443</a>    exam_id: Uuid,
-<a href=#444 id=444 data-nosnippet>444</a>    user_id: Uuid,
-<a href=#445 id=445 data-nosnippet>445</a>) -&gt; <span class="prelude-ty">Result</span>&lt;bool, ControllerError&gt; {
-<a href=#446 id=446 data-nosnippet>446</a>    <span class="kw">if </span>models::exams::get(conn, exam_id).<span class="kw">await</span><span class="question-mark">?</span>.grade_manually {
-<a href=#447 id=447 data-nosnippet>447</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="bool-val">true</span>);
-<a href=#448 id=448 data-nosnippet>448</a>    }
-<a href=#449 id=449 data-nosnippet>449</a>    <span class="prelude-val">Ok</span>(answerable_exam(conn, exam_id, user_id).<span class="kw">await</span><span class="question-mark">?</span>.is_some())
+<a href=#410 id=410 data-nosnippet>410</a>    <span class="kw">if </span>submission_user_id != user_id {
+<a href=#411 id=411 data-nosnippet>411</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(
+<a href=#412 id=412 data-nosnippet>412</a>            <span class="macro">controller_err!</span>(Forbidden, forbidden_message).with_message_key(MessageKey::NoAccess)
+<a href=#413 id=413 data-nosnippet>413</a>        );
+<a href=#414 id=414 data-nosnippet>414</a>    }
+<a href=#415 id=415 data-nosnippet>415</a>    <span class="prelude-val">Ok</span>(())
+<a href=#416 id=416 data-nosnippet>416</a>}
+<a href=#417 id=417 data-nosnippet>417</a>
+<a href=#418 id=418 data-nosnippet>418</a><span class="doccomment">/// Whether the exam's automatic gradings are hidden from the user: while they can still answer it,
+<a href=#419 id=419 data-nosnippet>419</a>/// and always in a manually graded exam, whose results are the teacher's decisions.
+<a href=#420 id=420 data-nosnippet>420</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">async fn </span>exam_hides_gradings(
+<a href=#421 id=421 data-nosnippet>421</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
+<a href=#422 id=422 data-nosnippet>422</a>    exam_id: Uuid,
+<a href=#423 id=423 data-nosnippet>423</a>    user_id: Uuid,
+<a href=#424 id=424 data-nosnippet>424</a>) -&gt; <span class="prelude-ty">Result</span>&lt;bool, ControllerError&gt; {
+<a href=#425 id=425 data-nosnippet>425</a>    <span class="kw">if </span>models::exams::get(conn, exam_id).<span class="kw">await</span><span class="question-mark">?</span>.grade_manually {
+<a href=#426 id=426 data-nosnippet>426</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="bool-val">true</span>);
+<a href=#427 id=427 data-nosnippet>427</a>    }
+<a href=#428 id=428 data-nosnippet>428</a>    <span class="prelude-val">Ok</span>(answerable_exam(conn, exam_id, user_id).<span class="kw">await</span><span class="question-mark">?</span>.is_some())
+<a href=#429 id=429 data-nosnippet>429</a>}
+<a href=#430 id=430 data-nosnippet>430</a>
+<a href=#431 id=431 data-nosnippet>431</a><span class="doccomment">/// Rejects a submission to a task whose exercise service cannot serve a native client.
+<a href=#432 id=432 data-nosnippet>432</a>///
+<a href=#433 id=433 data-nosnippet>433</a>/// The slide/task ids come from the request body, so without this a caller holding any task id
+<a href=#434 id=434 data-nosnippet>434</a>/// could persist an answer to a service that will never understand it, and grading would fail
+<a href=#435 id=435 data-nosnippet>435</a>/// deep inside that service instead of at the edge.
+<a href=#436 id=436 data-nosnippet>436</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>verify_task_is_client_capable(
+<a href=#437 id=437 data-nosnippet>437</a>    task_id: Uuid,
+<a href=#438 id=438 data-nosnippet>438</a>    exercise_type: <span class="kw-2">&amp;</span>str,
+<a href=#439 id=439 data-nosnippet>439</a>    capable_slugs: <span class="kw-2">&amp;</span>[String],
+<a href=#440 id=440 data-nosnippet>440</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(), ControllerError&gt; {
+<a href=#441 id=441 data-nosnippet>441</a>    <span class="kw">if </span>is_client_capable(exercise_type, capable_slugs) {
+<a href=#442 id=442 data-nosnippet>442</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(());
+<a href=#443 id=443 data-nosnippet>443</a>    }
+<a href=#444 id=444 data-nosnippet>444</a>    <span class="prelude-val">Err</span>(<span class="macro">controller_err!</span>(
+<a href=#445 id=445 data-nosnippet>445</a>        BadRequest,
+<a href=#446 id=446 data-nosnippet>446</a>        <span class="macro">format!</span>(
+<a href=#447 id=447 data-nosnippet>447</a>            <span class="string">"Exercise task {task_id} belongs to the exercise service '{exercise_type}', which cannot be served to this client"
+<a href=#448 id=448 data-nosnippet>448</a>        </span>)
+<a href=#449 id=449 data-nosnippet>449</a>    ))
 <a href=#450 id=450 data-nosnippet>450</a>}
 <a href=#451 id=451 data-nosnippet>451</a>
-<a href=#452 id=452 data-nosnippet>452</a><span class="doccomment">/// Answers an exam submission as not found where this API offers nothing for exams.
-<a href=#453 id=453 data-nosnippet>453</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>verify_not_exam_submission(
-<a href=#454 id=454 data-nosnippet>454</a>    slide_submission: <span class="kw-2">&amp;</span>models::exercise_slide_submissions::ExerciseSlideSubmission,
-<a href=#455 id=455 data-nosnippet>455</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(), ControllerError&gt; {
-<a href=#456 id=456 data-nosnippet>456</a>    <span class="kw">if </span>slide_submission.exam_id.is_some() {
-<a href=#457 id=457 data-nosnippet>457</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="macro">controller_err!</span>(
-<a href=#458 id=458 data-nosnippet>458</a>            NotFound,
-<a href=#459 id=459 data-nosnippet>459</a>            <span class="string">"This submission belongs to an exam, which the client API does not serve"</span>.to_string()
-<a href=#460 id=460 data-nosnippet>460</a>        ));
-<a href=#461 id=461 data-nosnippet>461</a>    }
-<a href=#462 id=462 data-nosnippet>462</a>    <span class="prelude-val">Ok</span>(())
-<a href=#463 id=463 data-nosnippet>463</a>}
-<a href=#464 id=464 data-nosnippet>464</a>
-<a href=#465 id=465 data-nosnippet>465</a><span class="doccomment">/// Rejects a submission to a task whose exercise service cannot serve a native client.
-<a href=#466 id=466 data-nosnippet>466</a>///
-<a href=#467 id=467 data-nosnippet>467</a>/// The slide/task ids come from the request body, so without this a caller holding any task id
-<a href=#468 id=468 data-nosnippet>468</a>/// could persist an answer to a service that will never understand it, and grading would fail
-<a href=#469 id=469 data-nosnippet>469</a>/// deep inside that service instead of at the edge.
-<a href=#470 id=470 data-nosnippet>470</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>verify_task_is_client_capable(
-<a href=#471 id=471 data-nosnippet>471</a>    task_id: Uuid,
-<a href=#472 id=472 data-nosnippet>472</a>    exercise_type: <span class="kw-2">&amp;</span>str,
-<a href=#473 id=473 data-nosnippet>473</a>    capable_slugs: <span class="kw-2">&amp;</span>[String],
-<a href=#474 id=474 data-nosnippet>474</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(), ControllerError&gt; {
-<a href=#475 id=475 data-nosnippet>475</a>    <span class="kw">if </span>is_client_capable(exercise_type, capable_slugs) {
-<a href=#476 id=476 data-nosnippet>476</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(());
-<a href=#477 id=477 data-nosnippet>477</a>    }
-<a href=#478 id=478 data-nosnippet>478</a>    <span class="prelude-val">Err</span>(<span class="macro">controller_err!</span>(
-<a href=#479 id=479 data-nosnippet>479</a>        BadRequest,
-<a href=#480 id=480 data-nosnippet>480</a>        <span class="macro">format!</span>(
-<a href=#481 id=481 data-nosnippet>481</a>            <span class="string">"Exercise task {task_id} belongs to the exercise service '{exercise_type}', which cannot be served to this client"
-<a href=#482 id=482 data-nosnippet>482</a>        </span>)
-<a href=#483 id=483 data-nosnippet>483</a>    ))
-<a href=#484 id=484 data-nosnippet>484</a>}
-<a href=#485 id=485 data-nosnippet>485</a>
-<a href=#486 id=486 data-nosnippet>486</a><span class="doccomment">/// Rejects a submit to a slide that also has a task this client cannot answer: the submission would
-<a href=#487 id=487 data-nosnippet>487</a>/// leave that task unanswered, and the slide could never reach full points.
-<a href=#488 id=488 data-nosnippet>488</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">async fn </span>verify_slide_is_client_answerable(
-<a href=#489 id=489 data-nosnippet>489</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
-<a href=#490 id=490 data-nosnippet>490</a>    slide_id: Uuid,
-<a href=#491 id=491 data-nosnippet>491</a>    capable_slugs: <span class="kw-2">&amp;</span>[String],
-<a href=#492 id=492 data-nosnippet>492</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(), ControllerError&gt; {
-<a href=#493 id=493 data-nosnippet>493</a>    <span class="kw">let </span>tasks =
-<a href=#494 id=494 data-nosnippet>494</a>        models::exercise_tasks::get_exercise_tasks_by_exercise_slide_ids(conn, <span class="kw-2">&amp;</span>[slide_id]).<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#495 id=495 data-nosnippet>495</a>    <span class="kw">if </span>is_slide_client_answerable(
-<a href=#496 id=496 data-nosnippet>496</a>        tasks.iter().map(|task| task.exercise_type.as_str()),
-<a href=#497 id=497 data-nosnippet>497</a>        capable_slugs,
-<a href=#498 id=498 data-nosnippet>498</a>    ) {
-<a href=#499 id=499 data-nosnippet>499</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(());
-<a href=#500 id=500 data-nosnippet>500</a>    }
-<a href=#501 id=501 data-nosnippet>501</a>    <span class="prelude-val">Err</span>(<span class="macro">controller_err!</span>(
-<a href=#502 id=502 data-nosnippet>502</a>        BadRequest,
-<a href=#503 id=503 data-nosnippet>503</a>        <span class="macro">format!</span>(
-<a href=#504 id=504 data-nosnippet>504</a>            <span class="string">"Exercise slide {slide_id} has a task this client cannot answer, so it must be answered in the course material"
-<a href=#505 id=505 data-nosnippet>505</a>        </span>)
-<a href=#506 id=506 data-nosnippet>506</a>    ))
-<a href=#507 id=507 data-nosnippet>507</a>}
+<a href=#452 id=452 data-nosnippet>452</a><span class="doccomment">/// Rejects a submit to a slide that also has a task this client cannot answer: the submission would
+<a href=#453 id=453 data-nosnippet>453</a>/// leave that task unanswered, and the slide could never reach full points.
+<a href=#454 id=454 data-nosnippet>454</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">async fn </span>verify_slide_is_client_answerable(
+<a href=#455 id=455 data-nosnippet>455</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
+<a href=#456 id=456 data-nosnippet>456</a>    slide_id: Uuid,
+<a href=#457 id=457 data-nosnippet>457</a>    capable_slugs: <span class="kw-2">&amp;</span>[String],
+<a href=#458 id=458 data-nosnippet>458</a>) -&gt; <span class="prelude-ty">Result</span>&lt;(), ControllerError&gt; {
+<a href=#459 id=459 data-nosnippet>459</a>    <span class="kw">let </span>tasks =
+<a href=#460 id=460 data-nosnippet>460</a>        models::exercise_tasks::get_exercise_tasks_by_exercise_slide_ids(conn, <span class="kw-2">&amp;</span>[slide_id]).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#461 id=461 data-nosnippet>461</a>    <span class="kw">if </span>is_slide_client_answerable(
+<a href=#462 id=462 data-nosnippet>462</a>        tasks.iter().map(|task| task.exercise_type.as_str()),
+<a href=#463 id=463 data-nosnippet>463</a>        capable_slugs,
+<a href=#464 id=464 data-nosnippet>464</a>    ) {
+<a href=#465 id=465 data-nosnippet>465</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(());
+<a href=#466 id=466 data-nosnippet>466</a>    }
+<a href=#467 id=467 data-nosnippet>467</a>    <span class="prelude-val">Err</span>(<span class="macro">controller_err!</span>(
+<a href=#468 id=468 data-nosnippet>468</a>        BadRequest,
+<a href=#469 id=469 data-nosnippet>469</a>        <span class="macro">format!</span>(
+<a href=#470 id=470 data-nosnippet>470</a>            <span class="string">"Exercise slide {slide_id} has a task this client cannot answer, so it must be answered in the course material"
+<a href=#471 id=471 data-nosnippet>471</a>        </span>)
+<a href=#472 id=472 data-nosnippet>472</a>    ))
+<a href=#473 id=473 data-nosnippet>473</a>}
 </code></pre></div></section></main></body></html>
