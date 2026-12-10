@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["get_completions","get_module_completions"],"struct":["GetCompletionsQueryParamers"]};
+window.SIDEBAR_ITEMS = {"fn":["get_completions","get_module_completions","spawn_completion_stream","streaming_error"],"struct":["GetCompletionsQueryParamers"]};
