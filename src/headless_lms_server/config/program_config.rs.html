@@ -32,13 +32,12 @@
 <a href=#32 id=32 data-nosnippet>32</a>        <span class="self">Self</span>::ensure_default_rust_log(<span class="string">"info,actix_web=info,sqlx=warn"</span>);
 <a href=#33 id=33 data-nosnippet>33</a>    }
 <a href=#34 id=34 data-nosnippet>34</a>
-<a href=#35 id=35 data-nosnippet>35</a>    <span class="doccomment">/// Sets `RUST_LOG` to `default_filter` unless the operator already set it. Call after loading
-<a href=#36 id=36 data-nosnippet>36</a>    /// `.env`, so a `RUST_LOG` from there counts as already set.
-<a href=#37 id=37 data-nosnippet>37</a>    </span><span class="kw">pub fn </span>ensure_default_rust_log(default_filter: <span class="kw-2">&amp;</span>str) {
-<a href=#38 id=38 data-nosnippet>38</a>        <span class="kw">if </span>env::var(<span class="string">"RUST_LOG"</span>).is_err() {
-<a href=#39 id=39 data-nosnippet>39</a>            <span class="comment">// TODO: Audit that the environment access only happens in single-threaded code.
-<a href=#40 id=40 data-nosnippet>40</a>            </span><span class="kw">unsafe </span>{ env::set_var(<span class="string">"RUST_LOG"</span>, default_filter) };
-<a href=#41 id=41 data-nosnippet>41</a>        }
-<a href=#42 id=42 data-nosnippet>42</a>    }
-<a href=#43 id=43 data-nosnippet>43</a>}
+<a href=#35 id=35 data-nosnippet>35</a>    <span class="doccomment">/// Sets `RUST_LOG` to `default_filter` unless the operator already set it.
+<a href=#36 id=36 data-nosnippet>36</a>    </span><span class="kw">pub fn </span>ensure_default_rust_log(default_filter: <span class="kw-2">&amp;</span>str) {
+<a href=#37 id=37 data-nosnippet>37</a>        <span class="kw">if </span>env::var(<span class="string">"RUST_LOG"</span>).is_err() {
+<a href=#38 id=38 data-nosnippet>38</a>            <span class="comment">// TODO: Audit that the environment access only happens in single-threaded code.
+<a href=#39 id=39 data-nosnippet>39</a>            </span><span class="kw">unsafe </span>{ env::set_var(<span class="string">"RUST_LOG"</span>, default_filter) };
+<a href=#40 id=40 data-nosnippet>40</a>        }
+<a href=#41 id=41 data-nosnippet>41</a>    }
+<a href=#42 id=42 data-nosnippet>42</a>}
 </code></pre></div></section></main></body></html>
