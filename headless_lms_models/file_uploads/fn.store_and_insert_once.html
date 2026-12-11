@@ -2,7 +2,7 @@
     conn: &amp;mut <a class="struct" href="../re_exports/struct.PgConnection.html" title="struct headless_lms_models::re_exports::PgConnection">PgConnection</a>,
     file_store: &amp;dyn <a class="trait" href="../prelude/trait.FileStore.html" title="trait headless_lms_models::prelude::FileStore">FileStore</a>,
     upload: <a class="struct" href="struct.NewUpload.html" title="struct headless_lms_models::file_uploads::NewUpload">NewUpload</a>&lt;'_&gt;,
-    contents: <a class="type" href="../../headless_lms_utils/file_store/type.GenericPayload.html" title="type headless_lms_utils::file_store::GenericPayload">GenericPayload</a>,
+    contents: GenericPayload,
 ) -&gt; <a class="type" href="../error/type.ModelResult.html" title="type headless_lms_models::error::ModelResult">ModelResult</a>&lt;<a class="enum" href="enum.StoreOnceOutcome.html" title="enum headless_lms_models::file_uploads::StoreOnceOutcome">StoreOnceOutcome</a>&gt;</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Like <a href="fn.store_and_insert.html" title="fn headless_lms_models::file_uploads::store_and_insert"><code>store_and_insert</code></a>, but only if no row has ever had the upload’s path. Holds <code>conn</code> for
 the whole upload.</p>
 </div></details></section></div></main></body></html>

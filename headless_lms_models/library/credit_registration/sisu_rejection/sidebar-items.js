@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["KNOWN_VIOLATIONS","MESSAGE_PREFIX","VIOLATION_SEPARATOR"],"enum":["SisuRejectionReason"],"fn":["reason_of","rejection_reasons_of","sisu_rejection_reasons","validator_names"],"struct":["KnownViolation"]};
