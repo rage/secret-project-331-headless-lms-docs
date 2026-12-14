@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["get_course_exercise_numbers","get_exercise_numbers"],"struct":["CourseExerciseNumbers","ExerciseNumber"]};
