@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["READ_THROUGH_MAX_AGE","RETENTION_DAYS"],"enum":["SisuDocumentKind"],"fn":["delete_older_than","get","get_many","set_linked_ids","upsert_many"],"struct":["StoredSisuDocument"]};

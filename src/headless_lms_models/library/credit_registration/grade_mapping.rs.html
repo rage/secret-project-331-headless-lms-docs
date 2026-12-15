@@ -19,7 +19,7 @@
 <a href=#19 id=19 data-nosnippet>19</a>    Numeric,
 <a href=#20 id=20 data-nosnippet>20</a>}
 <a href=#21 id=21 data-nosnippet>21</a>
-<a href=#22 id=22 data-nosnippet>22</a><span class="kw">fn </span>grade_scale_family(grade_scale_id: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Option</span>&lt;GradeScaleFamily&gt; {
+<a href=#22 id=22 data-nosnippet>22</a><span class="kw">pub fn </span>grade_scale_family(grade_scale_id: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Option</span>&lt;GradeScaleFamily&gt; {
 <a href=#23 id=23 data-nosnippet>23</a>    <span class="kw">match </span>grade_scale_id {
 <a href=#24 id=24 data-nosnippet>24</a>        PASS_FAIL_GRADE_SCALE_ID | PASS_FAIL_GRADE_SCALE_ID_ALT =&gt; <span class="prelude-val">Some</span>(GradeScaleFamily::PassFail),
 <a href=#25 id=25 data-nosnippet>25</a>        NUMERIC_GRADE_SCALE_ID =&gt; <span class="prelude-val">Some</span>(GradeScaleFamily::Numeric),

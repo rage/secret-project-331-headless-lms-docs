@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DAILY_BACKGROUND_CAP","RETENTION_DAYS"],"enum":["KoriEndpoint","SisuCaller"],"fn":["count_background_calls_today","delete_older_than","get_daily_calls","helsinki_today","insert"],"struct":["NewSisuApiCall","PgSisuCallLog","SisuDailyCalls"]};

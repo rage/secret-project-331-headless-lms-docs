@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["KORI_URL","SEARCH_LIMIT","TIMEOUT"],"enum":["KoriEndpoint","KoriErrorVariant","SisuCaller"],"fn":["document_id","into_list","json_kind"],"struct":["BufferedSisuCallLog","CourseUnitSearch","KoriCall","KoriClient","KoriError","NoSisuCallLog","SearchHit","SearchResponse"],"trait":["SisuCallLog"],"type":["KoriResult"]};

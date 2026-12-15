@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["BUSY_INTERVAL","FAILURE_BACKOFF_SECS","QUIET_INTERVAL","SLOT_KEY_PREFIX","SLOT_STEP"],"enum":["SisuCatalogCheckOutcome"],"fn":["ensure_rows","get","get_codes_needing_study_plan","get_credit_unit_facts","record_checked","record_could_not_check","record_group"],"struct":["CheckedCode","SisuCatalogCode"]};

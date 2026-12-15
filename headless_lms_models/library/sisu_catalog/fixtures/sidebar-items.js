@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["HEALTHY_CODE"],"fn":["id_of"],"static":["FIXTURES"],"struct":["FixtureCode","FixtureWorld"]};
