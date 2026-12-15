@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["CALLOUT_BACKGROUND_COLOR","CALLOUT_BORDER_COLOR","EMAIL_ASSET_BASE_URL"],"struct":["CalloutEmailBlock"]};

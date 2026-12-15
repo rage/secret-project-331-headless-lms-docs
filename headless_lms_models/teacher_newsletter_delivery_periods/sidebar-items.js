@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["get_teacher_newsletter_period_by_email_delivery_id","save_teacher_newsletter_delivery"],"struct":["TeacherNewsletterDeliveryPeriod"]};

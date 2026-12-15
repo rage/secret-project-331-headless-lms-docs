@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["QUOTE_BORDER_COLOR","QUOTE_TEXT_COLOR"],"static":["QUOTE_VALUE_SANITIZER"],"struct":["QuoteEmailBlock"]};

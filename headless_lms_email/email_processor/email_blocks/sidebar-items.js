@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["EmailBlockType"],"mod":["button","buttons","callout","code","heading","image","list","list_item","one_time_code","paragraph","quote","separator","spacer","table","teacher_newsletter"],"struct":["EmailBlockLoadDataInput"],"trait":["EmailBlock"]};

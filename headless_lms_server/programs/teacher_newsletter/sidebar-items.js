@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["create_newsletter_items","get_newsletter_period","main"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["create_newsletter_item","get_newsletter_items"],"struct":["CourseStats","TeacherNewsletterItem"]};

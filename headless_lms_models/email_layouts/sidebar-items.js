@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["find_for_language","get_all_live"],"struct":["EmailLayout","ResolvedLayout"]};
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_EMAIL_LAYOUT","DEFAULT_EMAIL_THEME"],"fn":["find_for_language","get_all_live"],"struct":["EmailLayout","EmailTheme","ResolvedLayout"]};

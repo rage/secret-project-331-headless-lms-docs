@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["EmailErrorType"],"macro":[["email_err",1]],"struct":["EmailError"],"type":["EmailResult"]};
