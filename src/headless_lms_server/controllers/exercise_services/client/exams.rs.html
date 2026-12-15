@@ -95,7 +95,7 @@
 <a href=#95 id=95 data-nosnippet>95</a>    tag = <span class="string">"exercise-services-client"</span>,
 <a href=#96 id=96 data-nosnippet>96</a>    security((<span class="string">"bearer_auth" </span>= []</span>)),
 <a href=#97 id=97 data-nosnippet>97</a>    params(
-<a href=#98 id=98 data-nosnippet>98</a>        (<span class="string">"X-Client-Version" </span>= <span class="prelude-ty">Option</span>&lt;String&gt;, Header, description = <span class="string">"Optional client version; obsolete clients get 426"</span>)
+<a href=#98 id=98 data-nosnippet>98</a>        (<span class="string">"X-Client-Version" </span>= <span class="prelude-ty">Option</span>&lt;String&gt;, Header, description = <span class="string">"Client version; clients older than 0.47.0, or sending none, get 426"</span>)
 <a href=#99 id=99 data-nosnippet>99</a>    ),
 <a href=#100 id=100 data-nosnippet>100</a>    responses(
 <a href=#101 id=101 data-nosnippet>101</a>        (status = <span class="number">200</span>, description = <span class="string">"The user's answerable exams with client-servable exercises"</span>, body = Vec&lt;api::Exam&gt;),
@@ -151,7 +151,7 @@
 <a href=#151 id=151 data-nosnippet>151</a>    security((<span class="string">"bearer_auth" </span>= []</span>)),
 <a href=#152 id=152 data-nosnippet>152</a>    params(
 <a href=#153 id=153 data-nosnippet>153</a>        (<span class="string">"id" </span>= Uuid, Path, description = <span class="string">"Exam id"</span>),
-<a href=#154 id=154 data-nosnippet>154</a>        (<span class="string">"X-Client-Version" </span>= <span class="prelude-ty">Option</span>&lt;String&gt;, Header, description = <span class="string">"Optional client version; obsolete clients get 426"</span>)
+<a href=#154 id=154 data-nosnippet>154</a>        (<span class="string">"X-Client-Version" </span>= <span class="prelude-ty">Option</span>&lt;String&gt;, Header, description = <span class="string">"Client version; clients older than 0.47.0, or sending none, get 426"</span>)
 <a href=#155 id=155 data-nosnippet>155</a>    ),
 <a href=#156 id=156 data-nosnippet>156</a>    responses(
 <a href=#157 id=157 data-nosnippet>157</a>        (status = <span class="number">200</span>, description = <span class="string">"The user's client-servable exercise slides of the exam"</span>, body = Vec&lt;api::ExerciseSlide&gt;),

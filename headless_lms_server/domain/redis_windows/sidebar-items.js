@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["REDIS_TIMEOUT"],"enum":["Shape"],"fn":["admit","bucket_key","bucket_keys","buckets","millis","now_ms","parse","push_remove","push_set_flag","read","record","remove","time_until_below"],"struct":["Limit","Reading","Refusal","Window"]};

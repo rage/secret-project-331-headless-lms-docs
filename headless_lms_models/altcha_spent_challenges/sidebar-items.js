@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["delete_expired","try_spend"]};
+window.SIDEBAR_ITEMS = {"fn":["delete_expired","is_spent","signature_digest","try_spend"]};

@@ -52,9 +52,9 @@
 <a href=#52 id=52 data-nosnippet>52</a>    )
 <a href=#53 id=53 data-nosnippet>53</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
 <a href=#54 id=54 data-nosnippet>54</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(wait) = retry_after(<span class="kw-2">&amp;</span>recent, now, SHARE_LIMITS) {
-<a href=#55 id=55 data-nosnippet>55</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="macro">controller_err!</span>(
-<a href=#56 id=56 data-nosnippet>56</a>            TooManyRequests(<span class="prelude-val">Some</span>(wait)),
-<a href=#57 id=57 data-nosnippet>57</a>            <span class="string">"Too many share links created recently; try again later."</span>.to_string()
+<a href=#55 id=55 data-nosnippet>55</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(ControllerError::too_many_requests(
+<a href=#56 id=56 data-nosnippet>56</a>            wait,
+<a href=#57 id=57 data-nosnippet>57</a>            <span class="string">"Too many share links created recently; try again later."</span>,
 <a href=#58 id=58 data-nosnippet>58</a>        )
 <a href=#59 id=59 data-nosnippet>59</a>        .with_message_key(MessageKey::ShareRateLimited));
 <a href=#60 id=60 data-nosnippet>60</a>    }
