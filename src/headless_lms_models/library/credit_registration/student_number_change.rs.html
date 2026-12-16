@@ -49,20 +49,32 @@
 <a href=#49 id=49 data-nosnippet>49</a>/// the person's unused linking mails so a new one can go out. Both the student's own unlink and the
 <a href=#50 id=50 data-nosnippet>50</a>/// admin unlink call this rather than each doing the soft-delete and the recompute themselves;
 <a href=#51 id=51 data-nosnippet>51</a>/// callers keep owning the transaction and any admin-action row around it.
-<a href=#52 id=52 data-nosnippet>52</a></span><span class="kw">pub async fn </span>unlink_verified_student_number(
-<a href=#53 id=53 data-nosnippet>53</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
-<a href=#54 id=54 data-nosnippet>54</a>    verified_student_number_id: Uuid,
-<a href=#55 id=55 data-nosnippet>55</a>    subject_user_id: Uuid,
-<a href=#56 id=56 data-nosnippet>56</a>    actor_user_id: <span class="prelude-ty">Option</span>&lt;Uuid&gt;,
-<a href=#57 id=57 data-nosnippet>57</a>    event_kind: CreditRegistrationEventKind,
-<a href=#58 id=58 data-nosnippet>58</a>    message: <span class="kw-2">&amp;</span>str,
-<a href=#59 id=59 data-nosnippet>59</a>) -&gt; ModelResult&lt;i64&gt; {
-<a href=#60 id=60 data-nosnippet>60</a>    <span class="kw">crate</span>::credit_registration_account_linking_emails::retire_unused_for_link(
-<a href=#61 id=61 data-nosnippet>61</a>        conn,
-<a href=#62 id=62 data-nosnippet>62</a>        verified_student_number_id,
-<a href=#63 id=63 data-nosnippet>63</a>    )
-<a href=#64 id=64 data-nosnippet>64</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#65 id=65 data-nosnippet>65</a>    verified_student_numbers::soft_delete(conn, verified_student_number_id).<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#66 id=66 data-nosnippet>66</a>    record_student_number_change(conn, subject_user_id, actor_user_id, event_kind, message).<span class="kw">await
-<a href=#67 id=67 data-nosnippet>67</a></span>}
+<a href=#52 id=52 data-nosnippet>52</a>///
+<a href=#53 id=53 data-nosnippet>53</a>/// When a newer account of the student waits for the number (an old-account case), its course
+<a href=#54 id=54 data-nosnippet>54</a>/// code's enrollment list is made due at once, so the linking email follows within minutes.
+<a href=#55 id=55 data-nosnippet>55</a></span><span class="kw">pub async fn </span>unlink_verified_student_number(
+<a href=#56 id=56 data-nosnippet>56</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
+<a href=#57 id=57 data-nosnippet>57</a>    verified_student_number_id: Uuid,
+<a href=#58 id=58 data-nosnippet>58</a>    subject_user_id: Uuid,
+<a href=#59 id=59 data-nosnippet>59</a>    actor_user_id: <span class="prelude-ty">Option</span>&lt;Uuid&gt;,
+<a href=#60 id=60 data-nosnippet>60</a>    event_kind: CreditRegistrationEventKind,
+<a href=#61 id=61 data-nosnippet>61</a>    message: <span class="kw-2">&amp;</span>str,
+<a href=#62 id=62 data-nosnippet>62</a>) -&gt; ModelResult&lt;i64&gt; {
+<a href=#63 id=63 data-nosnippet>63</a>    <span class="kw">crate</span>::credit_registration_account_linking_emails::retire_unused_for_link(
+<a href=#64 id=64 data-nosnippet>64</a>        conn,
+<a href=#65 id=65 data-nosnippet>65</a>        verified_student_number_id,
+<a href=#66 id=66 data-nosnippet>66</a>    )
+<a href=#67 id=67 data-nosnippet>67</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#68 id=68 data-nosnippet>68</a>    verified_student_numbers::soft_delete(conn, verified_student_number_id).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#69 id=69 data-nosnippet>69</a>    <span class="kw">for </span>course_code <span class="kw">in
+<a href=#70 id=70 data-nosnippet>70</a>        </span><span class="kw">crate</span>::credit_registration_old_account_cases::get_standing_course_codes_by_old_user(
+<a href=#71 id=71 data-nosnippet>71</a>            conn,
+<a href=#72 id=72 data-nosnippet>72</a>            subject_user_id,
+<a href=#73 id=73 data-nosnippet>73</a>        )
+<a href=#74 id=74 data-nosnippet>74</a>        .<span class="kw">await</span><span class="question-mark">?
+<a href=#75 id=75 data-nosnippet>75</a>    </span>{
+<a href=#76 id=76 data-nosnippet>76</a>        <span class="kw">crate</span>::credit_registration_roster_schedules::request_fetch(conn, <span class="kw-2">&amp;</span>course_code).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#77 id=77 data-nosnippet>77</a>    }
+<a href=#78 id=78 data-nosnippet>78</a>    record_student_number_change(conn, subject_user_id, actor_user_id, event_kind, message).<span class="kw">await
+<a href=#79 id=79 data-nosnippet>79</a></span>}
 </code></pre></div></section></main></body></html>

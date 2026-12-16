@@ -506,7 +506,7 @@
 <a href=#506 id=506 data-nosnippet>506</a>    <span class="prelude-val">Ok</span>(())
 <a href=#507 id=507 data-nosnippet>507</a>}
 <a href=#508 id=508 data-nosnippet>508</a>
-<a href=#509 id=509 data-nosnippet>509</a><span class="doccomment">/// Makes every due-later `failed_retryable` row due now; returns how many. The button pressed once
+<a href=#509 id=509 data-nosnippet>509</a><span class="doccomment">/// Makes every due-later `failed_retryable` row due now; returns their ids. The button pressed once
 <a href=#510 id=510 data-nosnippet>510</a>/// the study registry says an outage is over.
 <a href=#511 id=511 data-nosnippet>511</a>///
 <a href=#512 id=512 data-nosnippet>512</a>/// Only `failed_retryable`: no other state's backoff means "waiting out an outage", and
@@ -518,8 +518,8 @@
 <a href=#518 id=518 data-nosnippet>518</a>    external_credit_target_id: <span class="prelude-ty">Option</span>&lt;Uuid&gt;,
 <a href=#519 id=519 data-nosnippet>519</a>    credit_unit_id: <span class="prelude-ty">Option</span>&lt;Uuid&gt;,
 <a href=#520 id=520 data-nosnippet>520</a>    limit: i64,
-<a href=#521 id=521 data-nosnippet>521</a>) -&gt; ModelResult&lt;i64&gt; {
-<a href=#522 id=522 data-nosnippet>522</a>    <span class="kw">let </span>count = <span class="macro">sqlx::query_scalar!</span>(
+<a href=#521 id=521 data-nosnippet>521</a>) -&gt; ModelResult&lt;Vec&lt;Uuid&gt;&gt; {
+<a href=#522 id=522 data-nosnippet>522</a>    <span class="kw">let </span>ids = <span class="macro">sqlx::query_scalar!</span>(
 <a href=#523 id=523 data-nosnippet>523</a>        <span class="string">r#"
 <a href=#524 id=524 data-nosnippet>524</a>WITH due AS (
 <a href=#525 id=525 data-nosnippet>525</a>  SELECT id
@@ -533,24 +533,20 @@
 <a href=#533 id=533 data-nosnippet>533</a>    AND ($3::uuid IS NULL OR credit_unit_id = $3)
 <a href=#534 id=534 data-nosnippet>534</a>  ORDER BY next_attempt_at
 <a href=#535 id=535 data-nosnippet>535</a>  LIMIT $1
-<a href=#536 id=536 data-nosnippet>536</a>),
-<a href=#537 id=537 data-nosnippet>537</a>updated AS (
-<a href=#538 id=538 data-nosnippet>538</a>  UPDATE credit_registrations cr
-<a href=#539 id=539 data-nosnippet>539</a>  SET next_attempt_at = now()
-<a href=#540 id=540 data-nosnippet>540</a>  FROM due
-<a href=#541 id=541 data-nosnippet>541</a>  WHERE cr.id = due.id
-<a href=#542 id=542 data-nosnippet>542</a>  RETURNING cr.id
-<a href=#543 id=543 data-nosnippet>543</a>)
-<a href=#544 id=544 data-nosnippet>544</a>SELECT COUNT(*) AS "count!"
-<a href=#545 id=545 data-nosnippet>545</a>FROM updated
-<a href=#546 id=546 data-nosnippet>546</a>        "#</span>,
-<a href=#547 id=547 data-nosnippet>547</a>        limit,
-<a href=#548 id=548 data-nosnippet>548</a>        course_id,
-<a href=#549 id=549 data-nosnippet>549</a>        credit_unit_id,
-<a href=#550 id=550 data-nosnippet>550</a>        external_credit_target_id,
-<a href=#551 id=551 data-nosnippet>551</a>    )
-<a href=#552 id=552 data-nosnippet>552</a>    .fetch_one(conn)
-<a href=#553 id=553 data-nosnippet>553</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#554 id=554 data-nosnippet>554</a>    <span class="prelude-val">Ok</span>(count)
-<a href=#555 id=555 data-nosnippet>555</a>}
+<a href=#536 id=536 data-nosnippet>536</a>)
+<a href=#537 id=537 data-nosnippet>537</a>UPDATE credit_registrations cr
+<a href=#538 id=538 data-nosnippet>538</a>SET next_attempt_at = now()
+<a href=#539 id=539 data-nosnippet>539</a>FROM due
+<a href=#540 id=540 data-nosnippet>540</a>WHERE cr.id = due.id
+<a href=#541 id=541 data-nosnippet>541</a>RETURNING cr.id
+<a href=#542 id=542 data-nosnippet>542</a>        "#</span>,
+<a href=#543 id=543 data-nosnippet>543</a>        limit,
+<a href=#544 id=544 data-nosnippet>544</a>        course_id,
+<a href=#545 id=545 data-nosnippet>545</a>        credit_unit_id,
+<a href=#546 id=546 data-nosnippet>546</a>        external_credit_target_id,
+<a href=#547 id=547 data-nosnippet>547</a>    )
+<a href=#548 id=548 data-nosnippet>548</a>    .fetch_all(conn)
+<a href=#549 id=549 data-nosnippet>549</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#550 id=550 data-nosnippet>550</a>    <span class="prelude-val">Ok</span>(ids)
+<a href=#551 id=551 data-nosnippet>551</a>}
 </code></pre></div></section></main></body></html>

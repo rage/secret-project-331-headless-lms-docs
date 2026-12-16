@@ -311,7 +311,7 @@
 <a href=#311 id=311 data-nosnippet>311</a>  p.completion_eligible AS "completion_eligible!",
 <a href=#312 id=312 data-nosnippet>312</a>  p.has_verified_student_number AS "has_verified_student_number!",
 <a href=#313 id=313 data-nosnippet>313</a>  p.course_code_allowed AS "course_code_allowed!",
-<a href=#314 id=314 data-nosnippet>314</a>  route.enrolment_confirmed_at AS "pressed_at?",
+<a href=#314 id=314 data-nosnippet>314</a>  CASE WHEN sv.id IS NULL THEN route.enrolment_confirmed_at END AS "pressed_at?",
 <a href=#315 id=315 data-nosnippet>315</a>  route.route AS "enrolment_route?: CreditRegistrationEnrolmentRoute",
 <a href=#316 id=316 data-nosnippet>316</a>  sig.last_visited_at AS "last_visited_at?",
 <a href=#317 id=317 data-nosnippet>317</a>  COUNT(*) OVER () AS "total_count!"
@@ -335,442 +335,526 @@
 <a href=#335 id=335 data-nosnippet>335</a>    route.external_completion_id
 <a href=#336 id=336 data-nosnippet>336</a>  ) = cr.subject_id
 <a href=#337 id=337 data-nosnippet>337</a>  AND route.deleted_at IS NULL
-<a href=#338 id=338 data-nosnippet>338</a>  LEFT JOIN credit_registration_enrolment_check_signals sig ON COALESCE(
-<a href=#339 id=339 data-nosnippet>339</a>    sig.course_module_completion_id,
-<a href=#340 id=340 data-nosnippet>340</a>    sig.external_completion_id
-<a href=#341 id=341 data-nosnippet>341</a>  ) = cr.subject_id
-<a href=#342 id=342 data-nosnippet>342</a>  AND sig.deleted_at IS NULL
-<a href=#343 id=343 data-nosnippet>343</a>  -- The step and engagement are computed exactly as in count_by_step_and_engagement, so a list
-<a href=#344 id=344 data-nosnippet>344</a>  -- filtered to a step and engagement holds as many rows as that function counts.
-<a href=#345 id=345 data-nosnippet>345</a>  LEFT JOIN LATERAL (
-<a href=#346 id=346 data-nosnippet>346</a>    SELECT m.step
-<a href=#347 id=347 data-nosnippet>347</a>    FROM UNNEST(
-<a href=#348 id=348 data-nosnippet>348</a>        $19::credit_registration_state [],
-<a href=#349 id=349 data-nosnippet>349</a>        $20::boolean [],
-<a href=#350 id=350 data-nosnippet>350</a>        $21::boolean [],
-<a href=#351 id=351 data-nosnippet>351</a>        $22::boolean [],
-<a href=#352 id=352 data-nosnippet>352</a>        $23::boolean [],
-<a href=#353 id=353 data-nosnippet>353</a>        $24::credit_registration_timeline_step []
-<a href=#354 id=354 data-nosnippet>354</a>      ) AS m(
-<a href=#355 id=355 data-nosnippet>355</a>        state,
-<a href=#356 id=356 data-nosnippet>356</a>        completion_eligible,
-<a href=#357 id=357 data-nosnippet>357</a>        has_verified_student_number,
-<a href=#358 id=358 data-nosnippet>358</a>        course_code_allowed,
-<a href=#359 id=359 data-nosnippet>359</a>        enrolment_resolved,
-<a href=#360 id=360 data-nosnippet>360</a>        step
-<a href=#361 id=361 data-nosnippet>361</a>      )
-<a href=#362 id=362 data-nosnippet>362</a>    WHERE m.state = cr.state
-<a href=#363 id=363 data-nosnippet>363</a>      AND m.completion_eligible = p.completion_eligible
-<a href=#364 id=364 data-nosnippet>364</a>      AND m.has_verified_student_number = p.has_verified_student_number
-<a href=#365 id=365 data-nosnippet>365</a>      AND m.course_code_allowed = p.course_code_allowed
-<a href=#366 id=366 data-nosnippet>366</a>      AND m.enrolment_resolved = (cr.selected_enrolment_id IS NOT NULL)
-<a href=#367 id=367 data-nosnippet>367</a>  ) ts ON TRUE
-<a href=#368 id=368 data-nosnippet>368</a>  CROSS JOIN LATERAL (
-<a href=#369 id=369 data-nosnippet>369</a>    SELECT CASE
-<a href=#370 id=370 data-nosnippet>370</a>        WHEN ts.step = ANY($25::credit_registration_timeline_step []) THEN CASE
-<a href=#371 id=371 data-nosnippet>371</a>          WHEN route.enrolment_confirmed_at IS NOT NULL THEN 'pressed'::credit_registration_engagement
-<a href=#372 id=372 data-nosnippet>372</a>          WHEN sig.last_visited_at IS NOT NULL THEN 'visited'::credit_registration_engagement
-<a href=#373 id=373 data-nosnippet>373</a>          ELSE 'not_started'::credit_registration_engagement
-<a href=#374 id=374 data-nosnippet>374</a>        END
-<a href=#375 id=375 data-nosnippet>375</a>      END AS engagement,
-<a href=#376 id=376 data-nosnippet>376</a>      ts.step = 'waiting_for_student_number'
-<a href=#377 id=377 data-nosnippet>377</a>      AND s.completion_date &lt; $29::timestamptz AS is_before_linking
-<a href=#378 id=378 data-nosnippet>378</a>  ) eng
-<a href=#379 id=379 data-nosnippet>379</a>WHERE cr.deleted_at IS NULL
-<a href=#380 id=380 data-nosnippet>380</a>  AND ($1::bool OR cr.superseded_by_id IS NULL)
-<a href=#381 id=381 data-nosnippet>381</a>  AND (
-<a href=#382 id=382 data-nosnippet>382</a>    $2::credit_registration_state [] IS NULL
-<a href=#383 id=383 data-nosnippet>383</a>    OR cr.state = ANY($2)
-<a href=#384 id=384 data-nosnippet>384</a>  )
-<a href=#385 id=385 data-nosnippet>385</a>  AND (
-<a href=#386 id=386 data-nosnippet>386</a>    $3::credit_registration_error_code [] IS NULL
-<a href=#387 id=387 data-nosnippet>387</a>    OR cr.error_code = ANY($3)
-<a href=#388 id=388 data-nosnippet>388</a>  )
-<a href=#389 id=389 data-nosnippet>389</a>  AND (
-<a href=#390 id=390 data-nosnippet>390</a>    $4::uuid IS NULL
-<a href=#391 id=391 data-nosnippet>391</a>    OR cr.course_id = $4
-<a href=#392 id=392 data-nosnippet>392</a>    OR cr.external_credit_target_id = $4
+<a href=#338 id=338 data-nosnippet>338</a>  -- A standing verdict answered the press, which counts again only once the verdict ends.
+<a href=#339 id=339 data-nosnippet>339</a>  LEFT JOIN LATERAL (
+<a href=#340 id=340 data-nosnippet>340</a>    SELECT standing.id
+<a href=#341 id=341 data-nosnippet>341</a>    FROM credit_registration_standing_verdicts standing
+<a href=#342 id=342 data-nosnippet>342</a>    WHERE standing.credit_registration_id = cr.id
+<a href=#343 id=343 data-nosnippet>343</a>    ORDER BY standing.created_at DESC
+<a href=#344 id=344 data-nosnippet>344</a>    LIMIT 1
+<a href=#345 id=345 data-nosnippet>345</a>  ) sv ON TRUE
+<a href=#346 id=346 data-nosnippet>346</a>  LEFT JOIN credit_registration_enrolment_check_signals sig ON COALESCE(
+<a href=#347 id=347 data-nosnippet>347</a>    sig.course_module_completion_id,
+<a href=#348 id=348 data-nosnippet>348</a>    sig.external_completion_id
+<a href=#349 id=349 data-nosnippet>349</a>  ) = cr.subject_id
+<a href=#350 id=350 data-nosnippet>350</a>  AND sig.deleted_at IS NULL
+<a href=#351 id=351 data-nosnippet>351</a>  -- The step and engagement are computed exactly as in count_by_step_and_engagement, so a list
+<a href=#352 id=352 data-nosnippet>352</a>  -- filtered to a step and engagement holds as many rows as that function counts.
+<a href=#353 id=353 data-nosnippet>353</a>  LEFT JOIN LATERAL (
+<a href=#354 id=354 data-nosnippet>354</a>    SELECT m.step
+<a href=#355 id=355 data-nosnippet>355</a>    FROM UNNEST(
+<a href=#356 id=356 data-nosnippet>356</a>        $19::credit_registration_state [],
+<a href=#357 id=357 data-nosnippet>357</a>        $20::boolean [],
+<a href=#358 id=358 data-nosnippet>358</a>        $21::boolean [],
+<a href=#359 id=359 data-nosnippet>359</a>        $22::boolean [],
+<a href=#360 id=360 data-nosnippet>360</a>        $23::boolean [],
+<a href=#361 id=361 data-nosnippet>361</a>        $24::credit_registration_timeline_step []
+<a href=#362 id=362 data-nosnippet>362</a>      ) AS m(
+<a href=#363 id=363 data-nosnippet>363</a>        state,
+<a href=#364 id=364 data-nosnippet>364</a>        completion_eligible,
+<a href=#365 id=365 data-nosnippet>365</a>        has_verified_student_number,
+<a href=#366 id=366 data-nosnippet>366</a>        course_code_allowed,
+<a href=#367 id=367 data-nosnippet>367</a>        enrolment_resolved,
+<a href=#368 id=368 data-nosnippet>368</a>        step
+<a href=#369 id=369 data-nosnippet>369</a>      )
+<a href=#370 id=370 data-nosnippet>370</a>    WHERE m.state = cr.state
+<a href=#371 id=371 data-nosnippet>371</a>      AND m.completion_eligible = p.completion_eligible
+<a href=#372 id=372 data-nosnippet>372</a>      AND m.has_verified_student_number = p.has_verified_student_number
+<a href=#373 id=373 data-nosnippet>373</a>      AND m.course_code_allowed = p.course_code_allowed
+<a href=#374 id=374 data-nosnippet>374</a>      AND m.enrolment_resolved = (cr.selected_enrolment_id IS NOT NULL)
+<a href=#375 id=375 data-nosnippet>375</a>  ) ts ON TRUE
+<a href=#376 id=376 data-nosnippet>376</a>  CROSS JOIN LATERAL (
+<a href=#377 id=377 data-nosnippet>377</a>    SELECT CASE
+<a href=#378 id=378 data-nosnippet>378</a>        WHEN ts.step = ANY($25::credit_registration_timeline_step []) THEN CASE
+<a href=#379 id=379 data-nosnippet>379</a>          WHEN sv.id IS NULL
+<a href=#380 id=380 data-nosnippet>380</a>          AND route.enrolment_confirmed_at IS NOT NULL THEN 'pressed'::credit_registration_engagement
+<a href=#381 id=381 data-nosnippet>381</a>          WHEN sig.last_visited_at IS NOT NULL THEN 'visited'::credit_registration_engagement
+<a href=#382 id=382 data-nosnippet>382</a>          ELSE 'not_started'::credit_registration_engagement
+<a href=#383 id=383 data-nosnippet>383</a>        END
+<a href=#384 id=384 data-nosnippet>384</a>      END AS engagement,
+<a href=#385 id=385 data-nosnippet>385</a>      ts.step = 'waiting_for_student_number'
+<a href=#386 id=386 data-nosnippet>386</a>      AND s.completion_date &lt; $29::timestamptz AS is_before_linking
+<a href=#387 id=387 data-nosnippet>387</a>  ) eng
+<a href=#388 id=388 data-nosnippet>388</a>WHERE cr.deleted_at IS NULL
+<a href=#389 id=389 data-nosnippet>389</a>  AND ($1::bool OR cr.superseded_by_id IS NULL)
+<a href=#390 id=390 data-nosnippet>390</a>  AND (
+<a href=#391 id=391 data-nosnippet>391</a>    $2::credit_registration_state [] IS NULL
+<a href=#392 id=392 data-nosnippet>392</a>    OR cr.state = ANY($2)
 <a href=#393 id=393 data-nosnippet>393</a>  )
-<a href=#394 id=394 data-nosnippet>394</a>  AND ($5::uuid IS NULL OR cr.credit_unit_id = $5)
-<a href=#395 id=395 data-nosnippet>395</a>  AND ($6::uuid IS NULL OR cr.user_id = $6)
-<a href=#396 id=396 data-nosnippet>396</a>  AND (
-<a href=#397 id=397 data-nosnippet>397</a>    $7::text IS NULL
-<a href=#398 id=398 data-nosnippet>398</a>    OR cr.student_number = $7
-<a href=#399 id=399 data-nosnippet>399</a>    OR vsn.student_number = $7
-<a href=#400 id=400 data-nosnippet>400</a>  )
-<a href=#401 id=401 data-nosnippet>401</a>  AND (
-<a href=#402 id=402 data-nosnippet>402</a>    CARDINALITY($8::credit_registration_timeline_step []) = 0
-<a href=#403 id=403 data-nosnippet>403</a>    OR (
-<a href=#404 id=404 data-nosnippet>404</a>      ts.step = ANY($8)
-<a href=#405 id=405 data-nosnippet>405</a>      AND eng.is_before_linking IS NOT TRUE
-<a href=#406 id=406 data-nosnippet>406</a>    )
-<a href=#407 id=407 data-nosnippet>407</a>  )
-<a href=#408 id=408 data-nosnippet>408</a>  AND (
-<a href=#409 id=409 data-nosnippet>409</a>    CARDINALITY($26::credit_registration_engagement []) = 0
-<a href=#410 id=410 data-nosnippet>410</a>    OR eng.engagement = ANY($26)
-<a href=#411 id=411 data-nosnippet>411</a>  )
-<a href=#412 id=412 data-nosnippet>412</a>  AND (
-<a href=#413 id=413 data-nosnippet>413</a>    NOT $27::bool
-<a href=#414 id=414 data-nosnippet>414</a>    OR eng.engagement IS DISTINCT FROM 'not_started'
-<a href=#415 id=415 data-nosnippet>415</a>  )
-<a href=#416 id=416 data-nosnippet>416</a>  AND ($9::timestamptz IS NULL OR cr.submitted_at &gt;= $9)
-<a href=#417 id=417 data-nosnippet>417</a>  AND ($10::timestamptz IS NULL OR cr.submitted_at &lt;= $10)
-<a href=#418 id=418 data-nosnippet>418</a>  AND (
-<a href=#419 id=419 data-nosnippet>419</a>    $11::text IS NULL
-<a href=#420 id=420 data-nosnippet>420</a>    OR (ud.name_search_helper || ' ' || ud.email_search_helper) LIKE ALL ($30::text [])
-<a href=#421 id=421 data-nosnippet>421</a>    OR word_similarity($31::text, ud.name_search_helper || ' ' || ud.email_search_helper) &gt;= 0.5
-<a href=#422 id=422 data-nosnippet>422</a>    OR LOWER(cr.student_number) LIKE '%' || $11 || '%' ESCAPE '\'
-<a href=#423 id=423 data-nosnippet>423</a>    OR LOWER(vsn.student_number) LIKE '%' || $11 || '%' ESCAPE '\'
-<a href=#424 id=424 data-nosnippet>424</a>    OR LOWER(cr.submitted_attainment_id) LIKE '%' || $11 || '%' ESCAPE '\'
-<a href=#425 id=425 data-nosnippet>425</a>    OR LOWER(cr.sisu_attainment_id) LIKE '%' || $11 || '%' ESCAPE '\'
-<a href=#426 id=426 data-nosnippet>426</a>    OR LOWER(cr.error_message) LIKE '%' || $11 || '%' ESCAPE '\'
-<a href=#427 id=427 data-nosnippet>427</a>  )
-<a href=#428 id=428 data-nosnippet>428</a>  AND (
-<a href=#429 id=429 data-nosnippet>429</a>    $12::uuid IS NULL
-<a href=#430 id=430 data-nosnippet>430</a>    OR cr.id = $12
-<a href=#431 id=431 data-nosnippet>431</a>    OR cr.user_id = $12
-<a href=#432 id=432 data-nosnippet>432</a>    OR cr.subject_id = $12
-<a href=#433 id=433 data-nosnippet>433</a>  )
-<a href=#434 id=434 data-nosnippet>434</a>  AND (
-<a href=#435 id=435 data-nosnippet>435</a>    $13::uuid [] IS NULL
-<a href=#436 id=436 data-nosnippet>436</a>    OR cr.id = ANY($13)
-<a href=#437 id=437 data-nosnippet>437</a>  )
-<a href=#438 id=438 data-nosnippet>438</a>  AND ($17::uuid IS NULL OR cr.id = $17)
-<a href=#439 id=439 data-nosnippet>439</a>  AND (
-<a href=#440 id=440 data-nosnippet>440</a>    $18::uuid IS NULL
-<a href=#441 id=441 data-nosnippet>441</a>    OR cr.subject_id = $18
+<a href=#394 id=394 data-nosnippet>394</a>  AND (
+<a href=#395 id=395 data-nosnippet>395</a>    $3::credit_registration_error_code [] IS NULL
+<a href=#396 id=396 data-nosnippet>396</a>    OR cr.error_code = ANY($3)
+<a href=#397 id=397 data-nosnippet>397</a>  )
+<a href=#398 id=398 data-nosnippet>398</a>  AND (
+<a href=#399 id=399 data-nosnippet>399</a>    $4::uuid IS NULL
+<a href=#400 id=400 data-nosnippet>400</a>    OR cr.course_id = $4
+<a href=#401 id=401 data-nosnippet>401</a>    OR cr.external_credit_target_id = $4
+<a href=#402 id=402 data-nosnippet>402</a>  )
+<a href=#403 id=403 data-nosnippet>403</a>  AND ($5::uuid IS NULL OR cr.credit_unit_id = $5)
+<a href=#404 id=404 data-nosnippet>404</a>  AND ($6::uuid IS NULL OR cr.user_id = $6)
+<a href=#405 id=405 data-nosnippet>405</a>  AND (
+<a href=#406 id=406 data-nosnippet>406</a>    $7::text IS NULL
+<a href=#407 id=407 data-nosnippet>407</a>    OR cr.student_number = $7
+<a href=#408 id=408 data-nosnippet>408</a>    OR vsn.student_number = $7
+<a href=#409 id=409 data-nosnippet>409</a>  )
+<a href=#410 id=410 data-nosnippet>410</a>  AND (
+<a href=#411 id=411 data-nosnippet>411</a>    CARDINALITY($8::credit_registration_timeline_step []) = 0
+<a href=#412 id=412 data-nosnippet>412</a>    OR (
+<a href=#413 id=413 data-nosnippet>413</a>      ts.step = ANY($8)
+<a href=#414 id=414 data-nosnippet>414</a>      AND eng.is_before_linking IS NOT TRUE
+<a href=#415 id=415 data-nosnippet>415</a>    )
+<a href=#416 id=416 data-nosnippet>416</a>  )
+<a href=#417 id=417 data-nosnippet>417</a>  AND (
+<a href=#418 id=418 data-nosnippet>418</a>    CARDINALITY($26::credit_registration_engagement []) = 0
+<a href=#419 id=419 data-nosnippet>419</a>    OR eng.engagement = ANY($26)
+<a href=#420 id=420 data-nosnippet>420</a>  )
+<a href=#421 id=421 data-nosnippet>421</a>  AND (
+<a href=#422 id=422 data-nosnippet>422</a>    NOT $27::bool
+<a href=#423 id=423 data-nosnippet>423</a>    OR eng.engagement IS DISTINCT FROM 'not_started'
+<a href=#424 id=424 data-nosnippet>424</a>  )
+<a href=#425 id=425 data-nosnippet>425</a>  AND ($9::timestamptz IS NULL OR cr.submitted_at &gt;= $9)
+<a href=#426 id=426 data-nosnippet>426</a>  AND ($10::timestamptz IS NULL OR cr.submitted_at &lt;= $10)
+<a href=#427 id=427 data-nosnippet>427</a>  AND (
+<a href=#428 id=428 data-nosnippet>428</a>    $11::text IS NULL
+<a href=#429 id=429 data-nosnippet>429</a>    OR (ud.name_search_helper || ' ' || ud.email_search_helper) LIKE ALL ($30::text [])
+<a href=#430 id=430 data-nosnippet>430</a>    OR word_similarity($31::text, ud.name_search_helper || ' ' || ud.email_search_helper) &gt;= 0.5
+<a href=#431 id=431 data-nosnippet>431</a>    OR LOWER(cr.student_number) LIKE '%' || $11 || '%' ESCAPE '\'
+<a href=#432 id=432 data-nosnippet>432</a>    OR LOWER(vsn.student_number) LIKE '%' || $11 || '%' ESCAPE '\'
+<a href=#433 id=433 data-nosnippet>433</a>    OR LOWER(cr.submitted_attainment_id) LIKE '%' || $11 || '%' ESCAPE '\'
+<a href=#434 id=434 data-nosnippet>434</a>    OR LOWER(cr.sisu_attainment_id) LIKE '%' || $11 || '%' ESCAPE '\'
+<a href=#435 id=435 data-nosnippet>435</a>    OR LOWER(cr.error_message) LIKE '%' || $11 || '%' ESCAPE '\'
+<a href=#436 id=436 data-nosnippet>436</a>  )
+<a href=#437 id=437 data-nosnippet>437</a>  AND (
+<a href=#438 id=438 data-nosnippet>438</a>    $12::uuid IS NULL
+<a href=#439 id=439 data-nosnippet>439</a>    OR cr.id = $12
+<a href=#440 id=440 data-nosnippet>440</a>    OR cr.user_id = $12
+<a href=#441 id=441 data-nosnippet>441</a>    OR cr.subject_id = $12
 <a href=#442 id=442 data-nosnippet>442</a>  )
-<a href=#443 id=443 data-nosnippet>443</a>ORDER BY COALESCE(cr.id = ANY($28::uuid []), FALSE) DESC,
-<a href=#444 id=444 data-nosnippet>444</a>  CASE
-<a href=#445 id=445 data-nosnippet>445</a>    WHEN $14::text = 'attempts' THEN cr.submit_retry_count + cr.verify_attempt_count
-<a href=#446 id=446 data-nosnippet>446</a>  END DESC NULLS LAST,
-<a href=#447 id=447 data-nosnippet>447</a>  CASE $14::text
-<a href=#448 id=448 data-nosnippet>448</a>    WHEN 'created' THEN cr.created_at
-<a href=#449 id=449 data-nosnippet>449</a>    WHEN 'time_in_state' THEN cr.state_changed_at
-<a href=#450 id=450 data-nosnippet>450</a>    ELSE COALESCE(cr.last_attempt_at, cr.state_entered_at)
-<a href=#451 id=451 data-nosnippet>451</a>  END DESC,
-<a href=#452 id=452 data-nosnippet>452</a>  cr.id
-<a href=#453 id=453 data-nosnippet>453</a>LIMIT $15 OFFSET $16
-<a href=#454 id=454 data-nosnippet>454</a>        "#</span>,
-<a href=#455 id=455 data-nosnippet>455</a>        filters.include_superseded,
-<a href=#456 id=456 data-nosnippet>456</a>        filters.states <span class="kw">as </span><span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>[CreditRegistrationState]&gt;,
-<a href=#457 id=457 data-nosnippet>457</a>        filters.error_codes <span class="kw">as </span><span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>[CreditRegistrationErrorCode]&gt;,
-<a href=#458 id=458 data-nosnippet>458</a>        filters.course_id,
-<a href=#459 id=459 data-nosnippet>459</a>        filters.credit_unit_id,
-<a href=#460 id=460 data-nosnippet>460</a>        filters.user_id,
-<a href=#461 id=461 data-nosnippet>461</a>        filters.student_number,
-<a href=#462 id=462 data-nosnippet>462</a>        filters.steps <span class="kw">as </span><span class="kw-2">&amp;</span>[TimelineStep],
-<a href=#463 id=463 data-nosnippet>463</a>        filters.submitted_after,
-<a href=#464 id=464 data-nosnippet>464</a>        filters.submitted_before,
-<a href=#465 id=465 data-nosnippet>465</a>        search_pattern.as_deref(),
-<a href=#466 id=466 data-nosnippet>466</a>        filters.search_id,
-<a href=#467 id=467 data-nosnippet>467</a>        filters.credit_registration_ids <span class="kw">as </span><span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>[Uuid]&gt;,
-<a href=#468 id=468 data-nosnippet>468</a>        sort.as_str(),
-<a href=#469 id=469 data-nosnippet>469</a>        limit,
-<a href=#470 id=470 data-nosnippet>470</a>        offset,
-<a href=#471 id=471 data-nosnippet>471</a>        filters.id,
-<a href=#472 id=472 data-nosnippet>472</a>        filters.subject_id,
-<a href=#473 id=473 data-nosnippet>473</a>        <span class="kw-2">&amp;</span>step_match.states <span class="kw">as </span><span class="kw-2">&amp;</span>[CreditRegistrationState],
-<a href=#474 id=474 data-nosnippet>474</a>        <span class="kw-2">&amp;</span>step_match.completion_eligible,
-<a href=#475 id=475 data-nosnippet>475</a>        <span class="kw-2">&amp;</span>step_match.has_verified_student_number,
-<a href=#476 id=476 data-nosnippet>476</a>        <span class="kw-2">&amp;</span>step_match.course_code_allowed,
-<a href=#477 id=477 data-nosnippet>477</a>        <span class="kw-2">&amp;</span>step_match.enrolment_resolved,
-<a href=#478 id=478 data-nosnippet>478</a>        <span class="kw-2">&amp;</span>step_match.steps <span class="kw">as </span><span class="kw-2">&amp;</span>[TimelineStep],
-<a href=#479 id=479 data-nosnippet>479</a>        <span class="kw-2">&amp;</span>TimelineStep::ENGAGEMENT_STEPS <span class="kw">as </span><span class="kw-2">&amp;</span>[TimelineStep],
-<a href=#480 id=480 data-nosnippet>480</a>        filters.engagements <span class="kw">as </span><span class="kw-2">&amp;</span>[Engagement],
-<a href=#481 id=481 data-nosnippet>481</a>        filters.hide_not_started,
-<a href=#482 id=482 data-nosnippet>482</a>        filters.first_ids <span class="kw">as </span><span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>[Uuid]&gt;,
-<a href=#483 id=483 data-nosnippet>483</a>        filters.account_linking_since,
-<a href=#484 id=484 data-nosnippet>484</a>        <span class="kw-2">&amp;</span>user_search.word_patterns,
-<a href=#485 id=485 data-nosnippet>485</a>        user_search.misspelling_term.as_deref(),
-<a href=#486 id=486 data-nosnippet>486</a>    )
-<a href=#487 id=487 data-nosnippet>487</a>    .fetch_all(conn)
-<a href=#488 id=488 data-nosnippet>488</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#489 id=489 data-nosnippet>489</a>    <span class="prelude-val">Ok</span>(res)
-<a href=#490 id=490 data-nosnippet>490</a>}
-<a href=#491 id=491 data-nosnippet>491</a>
-<a href=#492 id=492 data-nosnippet>492</a><span class="doccomment">/// An account's newest unsuperseded registration under one course code.
-<a href=#493 id=493 data-nosnippet>493</a></span><span class="attr">#[derive(Debug, Clone)]
-<a href=#494 id=494 data-nosnippet>494</a></span><span class="kw">pub struct </span>LatestRegistrationByCode {
-<a href=#495 id=495 data-nosnippet>495</a>    <span class="kw">pub </span>user_id: Uuid,
-<a href=#496 id=496 data-nosnippet>496</a>    <span class="kw">pub </span>credit_registration_id: Uuid,
-<a href=#497 id=497 data-nosnippet>497</a>    <span class="kw">pub </span>created_at: DateTime&lt;Utc&gt;,
-<a href=#498 id=498 data-nosnippet>498</a>    <span class="doccomment">/// The module's or mooc.fi code's course code now, trimmed and upper-cased.
-<a href=#499 id=499 data-nosnippet>499</a>    </span><span class="kw">pub </span>uh_course_code: <span class="prelude-ty">Option</span>&lt;String&gt;,
-<a href=#500 id=500 data-nosnippet>500</a>}
-<a href=#501 id=501 data-nosnippet>501</a>
-<a href=#502 id=502 data-nosnippet>502</a><span class="doccomment">/// Each of these accounts' newest unsuperseded registration per course code on one course or
-<a href=#503 id=503 data-nosnippet>503</a>/// mooc.fi target.
-<a href=#504 id=504 data-nosnippet>504</a></span><span class="kw">pub async fn </span>get_latest_by_users_and_codes_on_course_or_target(
-<a href=#505 id=505 data-nosnippet>505</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
-<a href=#506 id=506 data-nosnippet>506</a>    user_ids: <span class="kw-2">&amp;</span>[Uuid],
-<a href=#507 id=507 data-nosnippet>507</a>    course_or_target_id: Uuid,
-<a href=#508 id=508 data-nosnippet>508</a>) -&gt; ModelResult&lt;Vec&lt;LatestRegistrationByCode&gt;&gt; {
-<a href=#509 id=509 data-nosnippet>509</a>    <span class="kw">let </span>res = <span class="macro">sqlx::query_as!</span>(
-<a href=#510 id=510 data-nosnippet>510</a>        LatestRegistrationByCode,
-<a href=#511 id=511 data-nosnippet>511</a>        <span class="string">r#"
-<a href=#512 id=512 data-nosnippet>512</a>SELECT DISTINCT ON (cr.user_id, UPPER(TRIM(s.uh_course_code))) cr.user_id,
-<a href=#513 id=513 data-nosnippet>513</a>  cr.id AS credit_registration_id,
-<a href=#514 id=514 data-nosnippet>514</a>  cr.created_at,
-<a href=#515 id=515 data-nosnippet>515</a>  UPPER(TRIM(s.uh_course_code)) AS uh_course_code
-<a href=#516 id=516 data-nosnippet>516</a>FROM credit_registrations cr
-<a href=#517 id=517 data-nosnippet>517</a>  JOIN credit_registration_subjects s ON s.subject_id = cr.subject_id
-<a href=#518 id=518 data-nosnippet>518</a>WHERE cr.user_id = ANY($1::uuid [])
-<a href=#519 id=519 data-nosnippet>519</a>  AND (
-<a href=#520 id=520 data-nosnippet>520</a>    cr.course_id = $2
-<a href=#521 id=521 data-nosnippet>521</a>    OR cr.external_credit_target_id = $2
-<a href=#522 id=522 data-nosnippet>522</a>  )
-<a href=#523 id=523 data-nosnippet>523</a>  AND cr.superseded_by_id IS NULL
-<a href=#524 id=524 data-nosnippet>524</a>  AND cr.deleted_at IS NULL
-<a href=#525 id=525 data-nosnippet>525</a>ORDER BY cr.user_id,
-<a href=#526 id=526 data-nosnippet>526</a>  UPPER(TRIM(s.uh_course_code)),
-<a href=#527 id=527 data-nosnippet>527</a>  cr.created_at DESC
-<a href=#528 id=528 data-nosnippet>528</a>        "#</span>,
-<a href=#529 id=529 data-nosnippet>529</a>        user_ids,
-<a href=#530 id=530 data-nosnippet>530</a>        course_or_target_id
-<a href=#531 id=531 data-nosnippet>531</a>    )
-<a href=#532 id=532 data-nosnippet>532</a>    .fetch_all(conn)
-<a href=#533 id=533 data-nosnippet>533</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#534 id=534 data-nosnippet>534</a>    <span class="prelude-val">Ok</span>(res)
-<a href=#535 id=535 data-nosnippet>535</a>}
-<a href=#536 id=536 data-nosnippet>536</a>
-<a href=#537 id=537 data-nosnippet>537</a><span class="doccomment">/// A page of the ledger for the admin explorer, cross-course.
-<a href=#538 id=538 data-nosnippet>538</a></span><span class="kw">pub async fn </span>get_admin_facing(
-<a href=#539 id=539 data-nosnippet>539</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
-<a href=#540 id=540 data-nosnippet>540</a>    filters: <span class="kw-2">&amp;</span>AdminCreditRegistrationFilters&lt;<span class="lifetime">'_</span>&gt;,
-<a href=#541 id=541 data-nosnippet>541</a>    sort: AdminCreditRegistrationSort,
-<a href=#542 id=542 data-nosnippet>542</a>    limit: i64,
-<a href=#543 id=543 data-nosnippet>543</a>    offset: i64,
-<a href=#544 id=544 data-nosnippet>544</a>) -&gt; ModelResult&lt;Vec&lt;AdminCreditRegistration&gt;&gt; {
-<a href=#545 id=545 data-nosnippet>545</a>    admin_facing_page(conn, filters, sort, limit, offset).<span class="kw">await
-<a href=#546 id=546 data-nosnippet>546</a></span>}
-<a href=#547 id=547 data-nosnippet>547</a>
-<a href=#548 id=548 data-nosnippet>548</a><span class="doccomment">/// Live rows of one module or mooc.fi code at one step, with one engagement where the step waits
-<a href=#549 id=549 data-nosnippet>549</a>/// on the student.
-<a href=#550 id=550 data-nosnippet>550</a></span><span class="attr">#[derive(Debug, Clone, PartialEq)]
-<a href=#551 id=551 data-nosnippet>551</a></span><span class="kw">pub struct </span>StepCount {
-<a href=#552 id=552 data-nosnippet>552</a>    <span class="kw">pub </span>credit_unit_id: Uuid,
-<a href=#553 id=553 data-nosnippet>553</a>    <span class="kw">pub </span>step: TimelineStep,
-<a href=#554 id=554 data-nosnippet>554</a>    <span class="kw">pub </span>engagement: <span class="prelude-ty">Option</span>&lt;Engagement&gt;,
-<a href=#555 id=555 data-nosnippet>555</a>    <span class="kw">pub </span>count: i64,
-<a href=#556 id=556 data-nosnippet>556</a>}
-<a href=#557 id=557 data-nosnippet>557</a>
-<a href=#558 id=558 data-nosnippet>558</a><span class="doccomment">/// Live rows per module or mooc.fi code, step and engagement: the overview's "Where registrations
-<a href=#559 id=559 data-nosnippet>559</a>/// stand", the Courses tab's per-unit table and the daily snapshot.
-<a href=#560 id=560 data-nosnippet>560</a>///
-<a href=#561 id=561 data-nosnippet>561</a>/// Counts exactly what [`get_admin_facing`] lists filtered to the same step, engagement and unit,
-<a href=#562 id=562 data-nosnippet>562</a>/// superseded rows left out: a row waiting for a student number is counted only if it completed
-<a href=#563 id=563 data-nosnippet>563</a>/// since `account_linking_since`.
-<a href=#564 id=564 data-nosnippet>564</a></span><span class="kw">pub async fn </span>count_by_step_and_engagement(
-<a href=#565 id=565 data-nosnippet>565</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
-<a href=#566 id=566 data-nosnippet>566</a>    account_linking_since: <span class="prelude-ty">Option</span>&lt;DateTime&lt;Utc&gt;&gt;,
-<a href=#567 id=567 data-nosnippet>567</a>) -&gt; ModelResult&lt;Vec&lt;StepCount&gt;&gt; {
-<a href=#568 id=568 data-nosnippet>568</a>    <span class="kw">let </span>step_match = StepMatch::all();
-<a href=#569 id=569 data-nosnippet>569</a>    <span class="kw">let </span>res = <span class="macro">sqlx::query_as!</span>(
-<a href=#570 id=570 data-nosnippet>570</a>        StepCount,
-<a href=#571 id=571 data-nosnippet>571</a>        <span class="string">r#"
-<a href=#572 id=572 data-nosnippet>572</a>SELECT cr.credit_unit_id,
-<a href=#573 id=573 data-nosnippet>573</a>  ts.step AS "step!: TimelineStep",
-<a href=#574 id=574 data-nosnippet>574</a>  eng.engagement AS "engagement?: Engagement",
-<a href=#575 id=575 data-nosnippet>575</a>  COUNT(*) AS "count!"
-<a href=#576 id=576 data-nosnippet>576</a>FROM credit_registrations cr
-<a href=#577 id=577 data-nosnippet>577</a>  JOIN credit_registration_subjects s ON s.subject_id = cr.subject_id
-<a href=#578 id=578 data-nosnippet>578</a>  JOIN credit_registration_preconditions p ON p.credit_registration_id = cr.id
-<a href=#579 id=579 data-nosnippet>579</a>  LEFT JOIN credit_registration_enrolment_routes route ON COALESCE(
-<a href=#580 id=580 data-nosnippet>580</a>    route.course_module_completion_id,
-<a href=#581 id=581 data-nosnippet>581</a>    route.external_completion_id
-<a href=#582 id=582 data-nosnippet>582</a>  ) = cr.subject_id
-<a href=#583 id=583 data-nosnippet>583</a>  AND route.deleted_at IS NULL
-<a href=#584 id=584 data-nosnippet>584</a>  LEFT JOIN credit_registration_enrolment_check_signals sig ON COALESCE(
-<a href=#585 id=585 data-nosnippet>585</a>    sig.course_module_completion_id,
-<a href=#586 id=586 data-nosnippet>586</a>    sig.external_completion_id
-<a href=#587 id=587 data-nosnippet>587</a>  ) = cr.subject_id
-<a href=#588 id=588 data-nosnippet>588</a>  AND sig.deleted_at IS NULL
-<a href=#589 id=589 data-nosnippet>589</a>  -- Computed exactly as in admin_facing_page; see there.
-<a href=#590 id=590 data-nosnippet>590</a>  JOIN LATERAL (
-<a href=#591 id=591 data-nosnippet>591</a>    SELECT m.step
-<a href=#592 id=592 data-nosnippet>592</a>    FROM UNNEST(
-<a href=#593 id=593 data-nosnippet>593</a>        $1::credit_registration_state [],
-<a href=#594 id=594 data-nosnippet>594</a>        $2::boolean [],
-<a href=#595 id=595 data-nosnippet>595</a>        $3::boolean [],
-<a href=#596 id=596 data-nosnippet>596</a>        $4::boolean [],
-<a href=#597 id=597 data-nosnippet>597</a>        $5::boolean [],
-<a href=#598 id=598 data-nosnippet>598</a>        $6::credit_registration_timeline_step []
-<a href=#599 id=599 data-nosnippet>599</a>      ) AS m(
-<a href=#600 id=600 data-nosnippet>600</a>        state,
-<a href=#601 id=601 data-nosnippet>601</a>        completion_eligible,
-<a href=#602 id=602 data-nosnippet>602</a>        has_verified_student_number,
-<a href=#603 id=603 data-nosnippet>603</a>        course_code_allowed,
-<a href=#604 id=604 data-nosnippet>604</a>        enrolment_resolved,
-<a href=#605 id=605 data-nosnippet>605</a>        step
-<a href=#606 id=606 data-nosnippet>606</a>      )
-<a href=#607 id=607 data-nosnippet>607</a>    WHERE m.state = cr.state
-<a href=#608 id=608 data-nosnippet>608</a>      AND m.completion_eligible = p.completion_eligible
-<a href=#609 id=609 data-nosnippet>609</a>      AND m.has_verified_student_number = p.has_verified_student_number
-<a href=#610 id=610 data-nosnippet>610</a>      AND m.course_code_allowed = p.course_code_allowed
-<a href=#611 id=611 data-nosnippet>611</a>      AND m.enrolment_resolved = (cr.selected_enrolment_id IS NOT NULL)
-<a href=#612 id=612 data-nosnippet>612</a>  ) ts ON TRUE
-<a href=#613 id=613 data-nosnippet>613</a>  CROSS JOIN LATERAL (
-<a href=#614 id=614 data-nosnippet>614</a>    SELECT CASE
-<a href=#615 id=615 data-nosnippet>615</a>        WHEN ts.step = ANY($7::credit_registration_timeline_step []) THEN CASE
-<a href=#616 id=616 data-nosnippet>616</a>          WHEN route.enrolment_confirmed_at IS NOT NULL THEN 'pressed'::credit_registration_engagement
-<a href=#617 id=617 data-nosnippet>617</a>          WHEN sig.last_visited_at IS NOT NULL THEN 'visited'::credit_registration_engagement
-<a href=#618 id=618 data-nosnippet>618</a>          ELSE 'not_started'::credit_registration_engagement
-<a href=#619 id=619 data-nosnippet>619</a>        END
-<a href=#620 id=620 data-nosnippet>620</a>      END AS engagement,
-<a href=#621 id=621 data-nosnippet>621</a>      ts.step = 'waiting_for_student_number'
-<a href=#622 id=622 data-nosnippet>622</a>      AND s.completion_date &lt; $8::timestamptz AS is_before_linking
-<a href=#623 id=623 data-nosnippet>623</a>  ) eng
-<a href=#624 id=624 data-nosnippet>624</a>WHERE cr.deleted_at IS NULL
-<a href=#625 id=625 data-nosnippet>625</a>  AND cr.superseded_by_id IS NULL
-<a href=#626 id=626 data-nosnippet>626</a>  AND eng.is_before_linking IS NOT TRUE
-<a href=#627 id=627 data-nosnippet>627</a>GROUP BY cr.credit_unit_id,
-<a href=#628 id=628 data-nosnippet>628</a>  ts.step,
-<a href=#629 id=629 data-nosnippet>629</a>  eng.engagement
-<a href=#630 id=630 data-nosnippet>630</a>        "#</span>,
-<a href=#631 id=631 data-nosnippet>631</a>        <span class="kw-2">&amp;</span>step_match.states <span class="kw">as </span><span class="kw-2">&amp;</span>[CreditRegistrationState],
-<a href=#632 id=632 data-nosnippet>632</a>        <span class="kw-2">&amp;</span>step_match.completion_eligible,
-<a href=#633 id=633 data-nosnippet>633</a>        <span class="kw-2">&amp;</span>step_match.has_verified_student_number,
-<a href=#634 id=634 data-nosnippet>634</a>        <span class="kw-2">&amp;</span>step_match.course_code_allowed,
-<a href=#635 id=635 data-nosnippet>635</a>        <span class="kw-2">&amp;</span>step_match.enrolment_resolved,
-<a href=#636 id=636 data-nosnippet>636</a>        <span class="kw-2">&amp;</span>step_match.steps <span class="kw">as </span><span class="kw-2">&amp;</span>[TimelineStep],
-<a href=#637 id=637 data-nosnippet>637</a>        <span class="kw-2">&amp;</span>TimelineStep::ENGAGEMENT_STEPS <span class="kw">as </span><span class="kw-2">&amp;</span>[TimelineStep],
-<a href=#638 id=638 data-nosnippet>638</a>        account_linking_since,
-<a href=#639 id=639 data-nosnippet>639</a>    )
-<a href=#640 id=640 data-nosnippet>640</a>    .fetch_all(conn)
-<a href=#641 id=641 data-nosnippet>641</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#642 id=642 data-nosnippet>642</a>    <span class="prelude-val">Ok</span>(res)
-<a href=#643 id=643 data-nosnippet>643</a>}
-<a href=#644 id=644 data-nosnippet>644</a>
-<a href=#645 id=645 data-nosnippet>645</a><span class="doccomment">/// [`count_by_step_and_engagement`]'s rows summed over modules and targets, in timeline order.
-<a href=#646 id=646 data-nosnippet>646</a></span><span class="kw">pub fn </span>sum_step_counts_over_modules&lt;<span class="lifetime">'a</span>&gt;(
-<a href=#647 id=647 data-nosnippet>647</a>    rows: <span class="kw">impl </span>IntoIterator&lt;Item = <span class="kw-2">&amp;</span><span class="lifetime">'a </span>StepCount&gt;,
-<a href=#648 id=648 data-nosnippet>648</a>) -&gt; BTreeMap&lt;(TimelineStep, <span class="prelude-ty">Option</span>&lt;Engagement&gt;), i64&gt; {
-<a href=#649 id=649 data-nosnippet>649</a>    <span class="kw">let </span><span class="kw-2">mut </span>totals = BTreeMap::new();
-<a href=#650 id=650 data-nosnippet>650</a>    <span class="kw">for </span>row <span class="kw">in </span>rows {
-<a href=#651 id=651 data-nosnippet>651</a>        <span class="kw-2">*</span>totals.entry((row.step, row.engagement)).or_insert(<span class="number">0</span>) += row.count;
-<a href=#652 id=652 data-nosnippet>652</a>    }
-<a href=#653 id=653 data-nosnippet>653</a>    totals
-<a href=#654 id=654 data-nosnippet>654</a>}
-<a href=#655 id=655 data-nosnippet>655</a>
-<a href=#656 id=656 data-nosnippet>656</a><span class="doccomment">/// Live rows in each of the given states, newest activity first within each state, for the
-<a href=#657 id=657 data-nosnippet>657</a>/// Reconciliation lists. `limit_per_state` caps every state independently, via `ROW_NUMBER`, so one
-<a href=#658 id=658 data-nosnippet>658</a>/// state with many rows cannot crowd another out of a shared `LIMIT`.
-<a href=#659 id=659 data-nosnippet>659</a></span><span class="kw">pub async fn </span>get_live_by_states(
-<a href=#660 id=660 data-nosnippet>660</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
-<a href=#661 id=661 data-nosnippet>661</a>    states: <span class="kw-2">&amp;</span>[CreditRegistrationState],
-<a href=#662 id=662 data-nosnippet>662</a>    limit_per_state: i64,
-<a href=#663 id=663 data-nosnippet>663</a>) -&gt; ModelResult&lt;Vec&lt;CreditRegistration&gt;&gt; {
-<a href=#664 id=664 data-nosnippet>664</a>    <span class="kw">let </span>res = <span class="macro">sqlx::query_as!</span>(
-<a href=#665 id=665 data-nosnippet>665</a>        CreditRegistration,
-<a href=#666 id=666 data-nosnippet>666</a>        <span class="string">r#"
-<a href=#667 id=667 data-nosnippet>667</a>SELECT cr.*
-<a href=#668 id=668 data-nosnippet>668</a>FROM credit_registrations cr
-<a href=#669 id=669 data-nosnippet>669</a>  JOIN (
-<a href=#670 id=670 data-nosnippet>670</a>    SELECT id,
-<a href=#671 id=671 data-nosnippet>671</a>      ROW_NUMBER() OVER (
-<a href=#672 id=672 data-nosnippet>672</a>        PARTITION BY state
-<a href=#673 id=673 data-nosnippet>673</a>        ORDER BY state_entered_at DESC
-<a href=#674 id=674 data-nosnippet>674</a>      ) AS rn
-<a href=#675 id=675 data-nosnippet>675</a>    FROM credit_registrations
-<a href=#676 id=676 data-nosnippet>676</a>    WHERE state = ANY($1)
-<a href=#677 id=677 data-nosnippet>677</a>      AND superseded_by_id IS NULL
-<a href=#678 id=678 data-nosnippet>678</a>      AND deleted_at IS NULL
-<a href=#679 id=679 data-nosnippet>679</a>  ) ranked ON ranked.id = cr.id
-<a href=#680 id=680 data-nosnippet>680</a>WHERE ranked.rn &lt;= $2
-<a href=#681 id=681 data-nosnippet>681</a>ORDER BY cr.state_entered_at DESC
-<a href=#682 id=682 data-nosnippet>682</a>        "#</span>,
-<a href=#683 id=683 data-nosnippet>683</a>        states <span class="kw">as </span><span class="kw-2">&amp;</span>[CreditRegistrationState],
-<a href=#684 id=684 data-nosnippet>684</a>        limit_per_state,
-<a href=#685 id=685 data-nosnippet>685</a>    )
-<a href=#686 id=686 data-nosnippet>686</a>    .fetch_all(conn)
-<a href=#687 id=687 data-nosnippet>687</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#688 id=688 data-nosnippet>688</a>    <span class="prelude-val">Ok</span>(res)
-<a href=#689 id=689 data-nosnippet>689</a>}
-<a href=#690 id=690 data-nosnippet>690</a>
-<a href=#691 id=691 data-nosnippet>691</a><span class="doccomment">/// What the student did and when, around one registration's completion, for the admin timeline.
-<a href=#692 id=692 data-nosnippet>692</a></span><span class="attr">#[derive(Debug, Clone, PartialEq)]
-<a href=#693 id=693 data-nosnippet>693</a></span><span class="kw">pub struct </span>AdminRegistrationJourney {
-<a href=#694 id=694 data-nosnippet>694</a>    <span class="doccomment">/// When they first picked any language version of the course. `None` on a mooc.fi row.
-<a href=#695 id=695 data-nosnippet>695</a>    </span><span class="kw">pub </span>course_started_at: <span class="prelude-ty">Option</span>&lt;DateTime&lt;Utc&gt;&gt;,
-<a href=#696 id=696 data-nosnippet>696</a>    <span class="doccomment">/// When the completion's page signals were first recorded: the first visit, unless a check
-<a href=#697 id=697 data-nosnippet>697</a>    /// request came first.
-<a href=#698 id=698 data-nosnippet>698</a>    </span><span class="kw">pub </span>first_visited_at: <span class="prelude-ty">Option</span>&lt;DateTime&lt;Utc&gt;&gt;,
-<a href=#699 id=699 data-nosnippet>699</a>    <span class="kw">pub </span>last_visited_at: <span class="prelude-ty">Option</span>&lt;DateTime&lt;Utc&gt;&gt;,
-<a href=#700 id=700 data-nosnippet>700</a>    <span class="kw">pub </span>last_check_requested_at: <span class="prelude-ty">Option</span>&lt;DateTime&lt;Utc&gt;&gt;,
-<a href=#701 id=701 data-nosnippet>701</a>    <span class="kw">pub </span>check_request_source: <span class="prelude-ty">Option</span>&lt;EnrolmentCheckSource&gt;,
-<a href=#702 id=702 data-nosnippet>702</a>    <span class="kw">pub </span>enrolment_route: <span class="prelude-ty">Option</span>&lt;CreditRegistrationEnrolmentRoute&gt;,
-<a href=#703 id=703 data-nosnippet>703</a>    <span class="kw">pub </span>pressed_at: <span class="prelude-ty">Option</span>&lt;DateTime&lt;Utc&gt;&gt;,
-<a href=#704 id=704 data-nosnippet>704</a>    <span class="doccomment">/// Sisu's own enrolment time, from the latest enrolment check that found it.
-<a href=#705 id=705 data-nosnippet>705</a>    </span><span class="kw">pub </span>checked_enrolled_at: <span class="prelude-ty">Option</span>&lt;DateTime&lt;Utc&gt;&gt;,
-<a href=#706 id=706 data-nosnippet>706</a>    <span class="doccomment">/// Sisu's own enrolment time as the selected enrolment's lookup answer gave it, unparsed.
-<a href=#707 id=707 data-nosnippet>707</a>    </span><span class="kw">pub </span>selected_enrolment_date_time: <span class="prelude-ty">Option</span>&lt;String&gt;,
-<a href=#708 id=708 data-nosnippet>708</a>}
-<a href=#709 id=709 data-nosnippet>709</a>
-<a href=#710 id=710 data-nosnippet>710</a><span class="doccomment">/// The journey around `credit_registration_id`'s completion. `None` for no such live row.
-<a href=#711 id=711 data-nosnippet>711</a></span><span class="kw">pub async fn </span>get_registration_journey(
-<a href=#712 id=712 data-nosnippet>712</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
-<a href=#713 id=713 data-nosnippet>713</a>    credit_registration_id: Uuid,
-<a href=#714 id=714 data-nosnippet>714</a>) -&gt; ModelResult&lt;<span class="prelude-ty">Option</span>&lt;AdminRegistrationJourney&gt;&gt; {
-<a href=#715 id=715 data-nosnippet>715</a>    <span class="kw">let </span>res = <span class="macro">sqlx::query_as!</span>(
-<a href=#716 id=716 data-nosnippet>716</a>        AdminRegistrationJourney,
-<a href=#717 id=717 data-nosnippet>717</a>        <span class="string">r#"
-<a href=#718 id=718 data-nosnippet>718</a>SELECT ucs.created_at AS "course_started_at?",
-<a href=#719 id=719 data-nosnippet>719</a>  CASE
-<a href=#720 id=720 data-nosnippet>720</a>    WHEN sig.last_visited_at IS NOT NULL THEN LEAST(sig.created_at, sig.last_visited_at)
-<a href=#721 id=721 data-nosnippet>721</a>  END AS "first_visited_at?",
-<a href=#722 id=722 data-nosnippet>722</a>  sig.last_visited_at AS "last_visited_at?",
-<a href=#723 id=723 data-nosnippet>723</a>  sig.last_check_requested_at AS "last_check_requested_at?",
-<a href=#724 id=724 data-nosnippet>724</a>  sig.check_request_source AS "check_request_source?: EnrolmentCheckSource",
-<a href=#725 id=725 data-nosnippet>725</a>  route.route AS "enrolment_route?: CreditRegistrationEnrolmentRoute",
-<a href=#726 id=726 data-nosnippet>726</a>  route.enrolment_confirmed_at AS "pressed_at?",
-<a href=#727 id=727 data-nosnippet>727</a>  (
-<a href=#728 id=728 data-nosnippet>728</a>    SELECT o.enrolled_at
-<a href=#729 id=729 data-nosnippet>729</a>    FROM credit_registration_enrolment_check_outcomes o
-<a href=#730 id=730 data-nosnippet>730</a>      JOIN credit_registrations attempt ON attempt.id = o.credit_registration_id
-<a href=#731 id=731 data-nosnippet>731</a>    WHERE attempt.subject_id = cr.subject_id
-<a href=#732 id=732 data-nosnippet>732</a>      AND o.is_enrolment_found
-<a href=#733 id=733 data-nosnippet>733</a>      AND o.enrolled_at IS NOT NULL
-<a href=#734 id=734 data-nosnippet>734</a>    ORDER BY o.checked_at DESC
-<a href=#735 id=735 data-nosnippet>735</a>    LIMIT 1
-<a href=#736 id=736 data-nosnippet>736</a>  ) AS "checked_enrolled_at?",
-<a href=#737 id=737 data-nosnippet>737</a>  (
-<a href=#738 id=738 data-nosnippet>738</a>    SELECT found.value #&gt;&gt; '{}'
-<a href=#739 id=739 data-nosnippet>739</a>    FROM credit_registration_events e
-<a href=#740 id=740 data-nosnippet>740</a>      CROSS JOIN LATERAL jsonb_path_query_first(
-<a href=#741 id=741 data-nosnippet>741</a>        e.details,
-<a href=#742 id=742 data-nosnippet>742</a>        'lax $.** ? (@.id == $id).enrolmentDateTime',
-<a href=#743 id=743 data-nosnippet>743</a>        jsonb_build_object('id', cr.selected_enrolment_id)
-<a href=#744 id=744 data-nosnippet>744</a>      ) AS found(value)
-<a href=#745 id=745 data-nosnippet>745</a>    WHERE e.credit_registration_id = cr.id
-<a href=#746 id=746 data-nosnippet>746</a>      AND e.deleted_at IS NULL
-<a href=#747 id=747 data-nosnippet>747</a>      AND cr.selected_enrolment_id IS NOT NULL
-<a href=#748 id=748 data-nosnippet>748</a>      AND found.value IS NOT NULL
-<a href=#749 id=749 data-nosnippet>749</a>    ORDER BY e.created_at DESC
-<a href=#750 id=750 data-nosnippet>750</a>    LIMIT 1
-<a href=#751 id=751 data-nosnippet>751</a>  ) AS "selected_enrolment_date_time?"
-<a href=#752 id=752 data-nosnippet>752</a>FROM credit_registrations cr
-<a href=#753 id=753 data-nosnippet>753</a>  LEFT JOIN courses c ON c.id = cr.course_id
-<a href=#754 id=754 data-nosnippet>754</a>  LEFT JOIN user_course_settings ucs ON ucs.user_id = cr.user_id
-<a href=#755 id=755 data-nosnippet>755</a>  AND ucs.course_language_group_id = c.course_language_group_id
-<a href=#756 id=756 data-nosnippet>756</a>  AND ucs.deleted_at IS NULL
-<a href=#757 id=757 data-nosnippet>757</a>  LEFT JOIN credit_registration_enrolment_check_signals sig ON COALESCE(
-<a href=#758 id=758 data-nosnippet>758</a>    sig.course_module_completion_id,
-<a href=#759 id=759 data-nosnippet>759</a>    sig.external_completion_id
-<a href=#760 id=760 data-nosnippet>760</a>  ) = cr.subject_id
-<a href=#761 id=761 data-nosnippet>761</a>  AND sig.deleted_at IS NULL
-<a href=#762 id=762 data-nosnippet>762</a>  LEFT JOIN credit_registration_enrolment_routes route ON COALESCE(
-<a href=#763 id=763 data-nosnippet>763</a>    route.course_module_completion_id,
-<a href=#764 id=764 data-nosnippet>764</a>    route.external_completion_id
-<a href=#765 id=765 data-nosnippet>765</a>  ) = cr.subject_id
-<a href=#766 id=766 data-nosnippet>766</a>  AND route.deleted_at IS NULL
-<a href=#767 id=767 data-nosnippet>767</a>WHERE cr.id = $1
-<a href=#768 id=768 data-nosnippet>768</a>  AND cr.deleted_at IS NULL
-<a href=#769 id=769 data-nosnippet>769</a>        "#</span>,
-<a href=#770 id=770 data-nosnippet>770</a>        credit_registration_id,
-<a href=#771 id=771 data-nosnippet>771</a>    )
-<a href=#772 id=772 data-nosnippet>772</a>    .fetch_optional(conn)
-<a href=#773 id=773 data-nosnippet>773</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#774 id=774 data-nosnippet>774</a>    <span class="prelude-val">Ok</span>(res)
-<a href=#775 id=775 data-nosnippet>775</a>}
+<a href=#443 id=443 data-nosnippet>443</a>  AND (
+<a href=#444 id=444 data-nosnippet>444</a>    $13::uuid [] IS NULL
+<a href=#445 id=445 data-nosnippet>445</a>    OR cr.id = ANY($13)
+<a href=#446 id=446 data-nosnippet>446</a>  )
+<a href=#447 id=447 data-nosnippet>447</a>  AND ($17::uuid IS NULL OR cr.id = $17)
+<a href=#448 id=448 data-nosnippet>448</a>  AND (
+<a href=#449 id=449 data-nosnippet>449</a>    $18::uuid IS NULL
+<a href=#450 id=450 data-nosnippet>450</a>    OR cr.subject_id = $18
+<a href=#451 id=451 data-nosnippet>451</a>  )
+<a href=#452 id=452 data-nosnippet>452</a>ORDER BY COALESCE(cr.id = ANY($28::uuid []), FALSE) DESC,
+<a href=#453 id=453 data-nosnippet>453</a>  CASE
+<a href=#454 id=454 data-nosnippet>454</a>    WHEN $14::text = 'attempts' THEN cr.submit_retry_count + cr.verify_attempt_count
+<a href=#455 id=455 data-nosnippet>455</a>  END DESC NULLS LAST,
+<a href=#456 id=456 data-nosnippet>456</a>  CASE $14::text
+<a href=#457 id=457 data-nosnippet>457</a>    WHEN 'created' THEN cr.created_at
+<a href=#458 id=458 data-nosnippet>458</a>    WHEN 'time_in_state' THEN cr.state_changed_at
+<a href=#459 id=459 data-nosnippet>459</a>    ELSE COALESCE(cr.last_attempt_at, cr.state_entered_at)
+<a href=#460 id=460 data-nosnippet>460</a>  END DESC,
+<a href=#461 id=461 data-nosnippet>461</a>  cr.id
+<a href=#462 id=462 data-nosnippet>462</a>LIMIT $15 OFFSET $16
+<a href=#463 id=463 data-nosnippet>463</a>        "#</span>,
+<a href=#464 id=464 data-nosnippet>464</a>        filters.include_superseded,
+<a href=#465 id=465 data-nosnippet>465</a>        filters.states <span class="kw">as </span><span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>[CreditRegistrationState]&gt;,
+<a href=#466 id=466 data-nosnippet>466</a>        filters.error_codes <span class="kw">as </span><span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>[CreditRegistrationErrorCode]&gt;,
+<a href=#467 id=467 data-nosnippet>467</a>        filters.course_id,
+<a href=#468 id=468 data-nosnippet>468</a>        filters.credit_unit_id,
+<a href=#469 id=469 data-nosnippet>469</a>        filters.user_id,
+<a href=#470 id=470 data-nosnippet>470</a>        filters.student_number,
+<a href=#471 id=471 data-nosnippet>471</a>        filters.steps <span class="kw">as </span><span class="kw-2">&amp;</span>[TimelineStep],
+<a href=#472 id=472 data-nosnippet>472</a>        filters.submitted_after,
+<a href=#473 id=473 data-nosnippet>473</a>        filters.submitted_before,
+<a href=#474 id=474 data-nosnippet>474</a>        search_pattern.as_deref(),
+<a href=#475 id=475 data-nosnippet>475</a>        filters.search_id,
+<a href=#476 id=476 data-nosnippet>476</a>        filters.credit_registration_ids <span class="kw">as </span><span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>[Uuid]&gt;,
+<a href=#477 id=477 data-nosnippet>477</a>        sort.as_str(),
+<a href=#478 id=478 data-nosnippet>478</a>        limit,
+<a href=#479 id=479 data-nosnippet>479</a>        offset,
+<a href=#480 id=480 data-nosnippet>480</a>        filters.id,
+<a href=#481 id=481 data-nosnippet>481</a>        filters.subject_id,
+<a href=#482 id=482 data-nosnippet>482</a>        <span class="kw-2">&amp;</span>step_match.states <span class="kw">as </span><span class="kw-2">&amp;</span>[CreditRegistrationState],
+<a href=#483 id=483 data-nosnippet>483</a>        <span class="kw-2">&amp;</span>step_match.completion_eligible,
+<a href=#484 id=484 data-nosnippet>484</a>        <span class="kw-2">&amp;</span>step_match.has_verified_student_number,
+<a href=#485 id=485 data-nosnippet>485</a>        <span class="kw-2">&amp;</span>step_match.course_code_allowed,
+<a href=#486 id=486 data-nosnippet>486</a>        <span class="kw-2">&amp;</span>step_match.enrolment_resolved,
+<a href=#487 id=487 data-nosnippet>487</a>        <span class="kw-2">&amp;</span>step_match.steps <span class="kw">as </span><span class="kw-2">&amp;</span>[TimelineStep],
+<a href=#488 id=488 data-nosnippet>488</a>        <span class="kw-2">&amp;</span>TimelineStep::ENGAGEMENT_STEPS <span class="kw">as </span><span class="kw-2">&amp;</span>[TimelineStep],
+<a href=#489 id=489 data-nosnippet>489</a>        filters.engagements <span class="kw">as </span><span class="kw-2">&amp;</span>[Engagement],
+<a href=#490 id=490 data-nosnippet>490</a>        filters.hide_not_started,
+<a href=#491 id=491 data-nosnippet>491</a>        filters.first_ids <span class="kw">as </span><span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>[Uuid]&gt;,
+<a href=#492 id=492 data-nosnippet>492</a>        filters.account_linking_since,
+<a href=#493 id=493 data-nosnippet>493</a>        <span class="kw-2">&amp;</span>user_search.word_patterns,
+<a href=#494 id=494 data-nosnippet>494</a>        user_search.misspelling_term.as_deref(),
+<a href=#495 id=495 data-nosnippet>495</a>    )
+<a href=#496 id=496 data-nosnippet>496</a>    .fetch_all(conn)
+<a href=#497 id=497 data-nosnippet>497</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#498 id=498 data-nosnippet>498</a>    <span class="prelude-val">Ok</span>(res)
+<a href=#499 id=499 data-nosnippet>499</a>}
+<a href=#500 id=500 data-nosnippet>500</a>
+<a href=#501 id=501 data-nosnippet>501</a><span class="doccomment">/// An account's newest unsuperseded registration under one course code.
+<a href=#502 id=502 data-nosnippet>502</a></span><span class="attr">#[derive(Debug, Clone)]
+<a href=#503 id=503 data-nosnippet>503</a></span><span class="kw">pub struct </span>LatestRegistrationByCode {
+<a href=#504 id=504 data-nosnippet>504</a>    <span class="kw">pub </span>user_id: Uuid,
+<a href=#505 id=505 data-nosnippet>505</a>    <span class="kw">pub </span>credit_registration_id: Uuid,
+<a href=#506 id=506 data-nosnippet>506</a>    <span class="kw">pub </span>created_at: DateTime&lt;Utc&gt;,
+<a href=#507 id=507 data-nosnippet>507</a>    <span class="doccomment">/// The module's or mooc.fi code's course code now, trimmed and upper-cased.
+<a href=#508 id=508 data-nosnippet>508</a>    </span><span class="kw">pub </span>uh_course_code: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#509 id=509 data-nosnippet>509</a>}
+<a href=#510 id=510 data-nosnippet>510</a>
+<a href=#511 id=511 data-nosnippet>511</a><span class="doccomment">/// Each of these accounts' newest unsuperseded registration per course code on one course or
+<a href=#512 id=512 data-nosnippet>512</a>/// mooc.fi target.
+<a href=#513 id=513 data-nosnippet>513</a></span><span class="kw">pub async fn </span>get_latest_by_users_and_codes_on_course_or_target(
+<a href=#514 id=514 data-nosnippet>514</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
+<a href=#515 id=515 data-nosnippet>515</a>    user_ids: <span class="kw-2">&amp;</span>[Uuid],
+<a href=#516 id=516 data-nosnippet>516</a>    course_or_target_id: Uuid,
+<a href=#517 id=517 data-nosnippet>517</a>) -&gt; ModelResult&lt;Vec&lt;LatestRegistrationByCode&gt;&gt; {
+<a href=#518 id=518 data-nosnippet>518</a>    <span class="kw">let </span>res = <span class="macro">sqlx::query_as!</span>(
+<a href=#519 id=519 data-nosnippet>519</a>        LatestRegistrationByCode,
+<a href=#520 id=520 data-nosnippet>520</a>        <span class="string">r#"
+<a href=#521 id=521 data-nosnippet>521</a>SELECT DISTINCT ON (cr.user_id, UPPER(TRIM(s.uh_course_code))) cr.user_id,
+<a href=#522 id=522 data-nosnippet>522</a>  cr.id AS credit_registration_id,
+<a href=#523 id=523 data-nosnippet>523</a>  cr.created_at,
+<a href=#524 id=524 data-nosnippet>524</a>  UPPER(TRIM(s.uh_course_code)) AS uh_course_code
+<a href=#525 id=525 data-nosnippet>525</a>FROM credit_registrations cr
+<a href=#526 id=526 data-nosnippet>526</a>  JOIN credit_registration_subjects s ON s.subject_id = cr.subject_id
+<a href=#527 id=527 data-nosnippet>527</a>WHERE cr.user_id = ANY($1::uuid [])
+<a href=#528 id=528 data-nosnippet>528</a>  AND (
+<a href=#529 id=529 data-nosnippet>529</a>    cr.course_id = $2
+<a href=#530 id=530 data-nosnippet>530</a>    OR cr.external_credit_target_id = $2
+<a href=#531 id=531 data-nosnippet>531</a>  )
+<a href=#532 id=532 data-nosnippet>532</a>  AND cr.superseded_by_id IS NULL
+<a href=#533 id=533 data-nosnippet>533</a>  AND cr.deleted_at IS NULL
+<a href=#534 id=534 data-nosnippet>534</a>ORDER BY cr.user_id,
+<a href=#535 id=535 data-nosnippet>535</a>  UPPER(TRIM(s.uh_course_code)),
+<a href=#536 id=536 data-nosnippet>536</a>  cr.created_at DESC
+<a href=#537 id=537 data-nosnippet>537</a>        "#</span>,
+<a href=#538 id=538 data-nosnippet>538</a>        user_ids,
+<a href=#539 id=539 data-nosnippet>539</a>        course_or_target_id
+<a href=#540 id=540 data-nosnippet>540</a>    )
+<a href=#541 id=541 data-nosnippet>541</a>    .fetch_all(conn)
+<a href=#542 id=542 data-nosnippet>542</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#543 id=543 data-nosnippet>543</a>    <span class="prelude-val">Ok</span>(res)
+<a href=#544 id=544 data-nosnippet>544</a>}
+<a href=#545 id=545 data-nosnippet>545</a>
+<a href=#546 id=546 data-nosnippet>546</a><span class="doccomment">/// A page of the ledger for the admin explorer, cross-course.
+<a href=#547 id=547 data-nosnippet>547</a></span><span class="kw">pub async fn </span>get_admin_facing(
+<a href=#548 id=548 data-nosnippet>548</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
+<a href=#549 id=549 data-nosnippet>549</a>    filters: <span class="kw-2">&amp;</span>AdminCreditRegistrationFilters&lt;<span class="lifetime">'_</span>&gt;,
+<a href=#550 id=550 data-nosnippet>550</a>    sort: AdminCreditRegistrationSort,
+<a href=#551 id=551 data-nosnippet>551</a>    limit: i64,
+<a href=#552 id=552 data-nosnippet>552</a>    offset: i64,
+<a href=#553 id=553 data-nosnippet>553</a>) -&gt; ModelResult&lt;Vec&lt;AdminCreditRegistration&gt;&gt; {
+<a href=#554 id=554 data-nosnippet>554</a>    admin_facing_page(conn, filters, sort, limit, offset).<span class="kw">await
+<a href=#555 id=555 data-nosnippet>555</a></span>}
+<a href=#556 id=556 data-nosnippet>556</a>
+<a href=#557 id=557 data-nosnippet>557</a><span class="doccomment">/// The part of one registration the "Look into this" dialog works from.
+<a href=#558 id=558 data-nosnippet>558</a></span><span class="attr">#[derive(Debug, Clone, PartialEq)]
+<a href=#559 id=559 data-nosnippet>559</a></span><span class="kw">pub struct </span>LookIntoRegistration {
+<a href=#560 id=560 data-nosnippet>560</a>    <span class="kw">pub </span>id: Uuid,
+<a href=#561 id=561 data-nosnippet>561</a>    <span class="kw">pub </span>user_id: Uuid,
+<a href=#562 id=562 data-nosnippet>562</a>    <span class="kw">pub </span>first_name: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#563 id=563 data-nosnippet>563</a>    <span class="kw">pub </span>last_name: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#564 id=564 data-nosnippet>564</a>    <span class="kw">pub </span>email: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#565 id=565 data-nosnippet>565</a>    <span class="kw">pub </span>course_or_target_id: Uuid,
+<a href=#566 id=566 data-nosnippet>566</a>    <span class="doccomment">/// As [`AdminCreditRegistration::course_name`] gives it.
+<a href=#567 id=567 data-nosnippet>567</a>    </span><span class="kw">pub </span>course_name: String,
+<a href=#568 id=568 data-nosnippet>568</a>    <span class="kw">pub </span>course_module_id: <span class="prelude-ty">Option</span>&lt;Uuid&gt;,
+<a href=#569 id=569 data-nosnippet>569</a>    <span class="doccomment">/// Frozen on the row.
+<a href=#570 id=570 data-nosnippet>570</a>    </span><span class="kw">pub </span>uh_course_code: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#571 id=571 data-nosnippet>571</a>    <span class="doccomment">/// The completion's code as it stands now.
+<a href=#572 id=572 data-nosnippet>572</a>    </span><span class="kw">pub </span>current_uh_course_code: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#573 id=573 data-nosnippet>573</a>    <span class="kw">pub </span>superseded_by_id: <span class="prelude-ty">Option</span>&lt;Uuid&gt;,
+<a href=#574 id=574 data-nosnippet>574</a>    <span class="kw">pub </span>has_verified_student_number: bool,
+<a href=#575 id=575 data-nosnippet>575</a>}
+<a href=#576 id=576 data-nosnippet>576</a>
+<a href=#577 id=577 data-nosnippet>577</a><span class="doccomment">/// [`LookIntoRegistration`] for a live or replaced row; `None` when there is no such row.
+<a href=#578 id=578 data-nosnippet>578</a></span><span class="kw">pub async fn </span>get_for_look_into(
+<a href=#579 id=579 data-nosnippet>579</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
+<a href=#580 id=580 data-nosnippet>580</a>    id: Uuid,
+<a href=#581 id=581 data-nosnippet>581</a>) -&gt; ModelResult&lt;<span class="prelude-ty">Option</span>&lt;LookIntoRegistration&gt;&gt; {
+<a href=#582 id=582 data-nosnippet>582</a>    <span class="kw">let </span>res = <span class="macro">sqlx::query_as!</span>(
+<a href=#583 id=583 data-nosnippet>583</a>        LookIntoRegistration,
+<a href=#584 id=584 data-nosnippet>584</a>        <span class="string">r#"
+<a href=#585 id=585 data-nosnippet>585</a>SELECT cr.id,
+<a href=#586 id=586 data-nosnippet>586</a>  cr.user_id,
+<a href=#587 id=587 data-nosnippet>587</a>  ud.first_name AS "first_name?",
+<a href=#588 id=588 data-nosnippet>588</a>  ud.last_name AS "last_name?",
+<a href=#589 id=589 data-nosnippet>589</a>  ud.email AS "email?",
+<a href=#590 id=590 data-nosnippet>590</a>  COALESCE(cr.course_id, cr.external_credit_target_id) AS "course_or_target_id!",
+<a href=#591 id=591 data-nosnippet>591</a>  COALESCE(c.name, 'mooc.fi: ' || t.name) AS "course_name!",
+<a href=#592 id=592 data-nosnippet>592</a>  cr.course_module_id,
+<a href=#593 id=593 data-nosnippet>593</a>  cr.uh_course_code,
+<a href=#594 id=594 data-nosnippet>594</a>  s.uh_course_code AS "current_uh_course_code?",
+<a href=#595 id=595 data-nosnippet>595</a>  cr.superseded_by_id,
+<a href=#596 id=596 data-nosnippet>596</a>  EXISTS (
+<a href=#597 id=597 data-nosnippet>597</a>    SELECT 1
+<a href=#598 id=598 data-nosnippet>598</a>    FROM verified_student_numbers vsn
+<a href=#599 id=599 data-nosnippet>599</a>    WHERE vsn.user_id = cr.user_id
+<a href=#600 id=600 data-nosnippet>600</a>      AND vsn.deleted_at IS NULL
+<a href=#601 id=601 data-nosnippet>601</a>  ) AS "has_verified_student_number!"
+<a href=#602 id=602 data-nosnippet>602</a>FROM credit_registrations cr
+<a href=#603 id=603 data-nosnippet>603</a>  JOIN credit_registration_subjects s ON s.subject_id = cr.subject_id
+<a href=#604 id=604 data-nosnippet>604</a>  LEFT JOIN courses c ON c.id = cr.course_id
+<a href=#605 id=605 data-nosnippet>605</a>  LEFT JOIN external_credit_targets t ON t.id = cr.external_credit_target_id
+<a href=#606 id=606 data-nosnippet>606</a>  LEFT JOIN user_details ud ON ud.user_id = cr.user_id
+<a href=#607 id=607 data-nosnippet>607</a>WHERE cr.id = $1
+<a href=#608 id=608 data-nosnippet>608</a>  AND cr.deleted_at IS NULL
+<a href=#609 id=609 data-nosnippet>609</a>        "#</span>,
+<a href=#610 id=610 data-nosnippet>610</a>        id,
+<a href=#611 id=611 data-nosnippet>611</a>    )
+<a href=#612 id=612 data-nosnippet>612</a>    .fetch_optional(conn)
+<a href=#613 id=613 data-nosnippet>613</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#614 id=614 data-nosnippet>614</a>    <span class="prelude-val">Ok</span>(res)
+<a href=#615 id=615 data-nosnippet>615</a>}
+<a href=#616 id=616 data-nosnippet>616</a>
+<a href=#617 id=617 data-nosnippet>617</a><span class="doccomment">/// Live rows of one module or mooc.fi code at one step, with one engagement where the step waits
+<a href=#618 id=618 data-nosnippet>618</a>/// on the student.
+<a href=#619 id=619 data-nosnippet>619</a></span><span class="attr">#[derive(Debug, Clone, PartialEq)]
+<a href=#620 id=620 data-nosnippet>620</a></span><span class="kw">pub struct </span>StepCount {
+<a href=#621 id=621 data-nosnippet>621</a>    <span class="kw">pub </span>credit_unit_id: Uuid,
+<a href=#622 id=622 data-nosnippet>622</a>    <span class="kw">pub </span>step: TimelineStep,
+<a href=#623 id=623 data-nosnippet>623</a>    <span class="kw">pub </span>engagement: <span class="prelude-ty">Option</span>&lt;Engagement&gt;,
+<a href=#624 id=624 data-nosnippet>624</a>    <span class="kw">pub </span>count: i64,
+<a href=#625 id=625 data-nosnippet>625</a>}
+<a href=#626 id=626 data-nosnippet>626</a>
+<a href=#627 id=627 data-nosnippet>627</a><span class="doccomment">/// Live rows per module or mooc.fi code, step and engagement: the overview's "Where registrations
+<a href=#628 id=628 data-nosnippet>628</a>/// stand", the Courses tab's per-unit table and the daily snapshot.
+<a href=#629 id=629 data-nosnippet>629</a>///
+<a href=#630 id=630 data-nosnippet>630</a>/// Counts exactly what [`get_admin_facing`] lists filtered to the same step, engagement and unit,
+<a href=#631 id=631 data-nosnippet>631</a>/// superseded rows left out: a row waiting for a student number is counted only if it completed
+<a href=#632 id=632 data-nosnippet>632</a>/// since `account_linking_since`.
+<a href=#633 id=633 data-nosnippet>633</a></span><span class="kw">pub async fn </span>count_by_step_and_engagement(
+<a href=#634 id=634 data-nosnippet>634</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
+<a href=#635 id=635 data-nosnippet>635</a>    account_linking_since: <span class="prelude-ty">Option</span>&lt;DateTime&lt;Utc&gt;&gt;,
+<a href=#636 id=636 data-nosnippet>636</a>) -&gt; ModelResult&lt;Vec&lt;StepCount&gt;&gt; {
+<a href=#637 id=637 data-nosnippet>637</a>    <span class="kw">let </span>step_match = StepMatch::all();
+<a href=#638 id=638 data-nosnippet>638</a>    <span class="kw">let </span>res = <span class="macro">sqlx::query_as!</span>(
+<a href=#639 id=639 data-nosnippet>639</a>        StepCount,
+<a href=#640 id=640 data-nosnippet>640</a>        <span class="string">r#"
+<a href=#641 id=641 data-nosnippet>641</a>SELECT cr.credit_unit_id,
+<a href=#642 id=642 data-nosnippet>642</a>  ts.step AS "step!: TimelineStep",
+<a href=#643 id=643 data-nosnippet>643</a>  eng.engagement AS "engagement?: Engagement",
+<a href=#644 id=644 data-nosnippet>644</a>  COUNT(*) AS "count!"
+<a href=#645 id=645 data-nosnippet>645</a>FROM credit_registrations cr
+<a href=#646 id=646 data-nosnippet>646</a>  JOIN credit_registration_subjects s ON s.subject_id = cr.subject_id
+<a href=#647 id=647 data-nosnippet>647</a>  JOIN credit_registration_preconditions p ON p.credit_registration_id = cr.id
+<a href=#648 id=648 data-nosnippet>648</a>  LEFT JOIN credit_registration_enrolment_routes route ON COALESCE(
+<a href=#649 id=649 data-nosnippet>649</a>    route.course_module_completion_id,
+<a href=#650 id=650 data-nosnippet>650</a>    route.external_completion_id
+<a href=#651 id=651 data-nosnippet>651</a>  ) = cr.subject_id
+<a href=#652 id=652 data-nosnippet>652</a>  AND route.deleted_at IS NULL
+<a href=#653 id=653 data-nosnippet>653</a>  LEFT JOIN LATERAL (
+<a href=#654 id=654 data-nosnippet>654</a>    SELECT standing.id
+<a href=#655 id=655 data-nosnippet>655</a>    FROM credit_registration_standing_verdicts standing
+<a href=#656 id=656 data-nosnippet>656</a>    WHERE standing.credit_registration_id = cr.id
+<a href=#657 id=657 data-nosnippet>657</a>    ORDER BY standing.created_at DESC
+<a href=#658 id=658 data-nosnippet>658</a>    LIMIT 1
+<a href=#659 id=659 data-nosnippet>659</a>  ) sv ON TRUE
+<a href=#660 id=660 data-nosnippet>660</a>  LEFT JOIN credit_registration_enrolment_check_signals sig ON COALESCE(
+<a href=#661 id=661 data-nosnippet>661</a>    sig.course_module_completion_id,
+<a href=#662 id=662 data-nosnippet>662</a>    sig.external_completion_id
+<a href=#663 id=663 data-nosnippet>663</a>  ) = cr.subject_id
+<a href=#664 id=664 data-nosnippet>664</a>  AND sig.deleted_at IS NULL
+<a href=#665 id=665 data-nosnippet>665</a>  -- Computed exactly as in admin_facing_page; see there.
+<a href=#666 id=666 data-nosnippet>666</a>  JOIN LATERAL (
+<a href=#667 id=667 data-nosnippet>667</a>    SELECT m.step
+<a href=#668 id=668 data-nosnippet>668</a>    FROM UNNEST(
+<a href=#669 id=669 data-nosnippet>669</a>        $1::credit_registration_state [],
+<a href=#670 id=670 data-nosnippet>670</a>        $2::boolean [],
+<a href=#671 id=671 data-nosnippet>671</a>        $3::boolean [],
+<a href=#672 id=672 data-nosnippet>672</a>        $4::boolean [],
+<a href=#673 id=673 data-nosnippet>673</a>        $5::boolean [],
+<a href=#674 id=674 data-nosnippet>674</a>        $6::credit_registration_timeline_step []
+<a href=#675 id=675 data-nosnippet>675</a>      ) AS m(
+<a href=#676 id=676 data-nosnippet>676</a>        state,
+<a href=#677 id=677 data-nosnippet>677</a>        completion_eligible,
+<a href=#678 id=678 data-nosnippet>678</a>        has_verified_student_number,
+<a href=#679 id=679 data-nosnippet>679</a>        course_code_allowed,
+<a href=#680 id=680 data-nosnippet>680</a>        enrolment_resolved,
+<a href=#681 id=681 data-nosnippet>681</a>        step
+<a href=#682 id=682 data-nosnippet>682</a>      )
+<a href=#683 id=683 data-nosnippet>683</a>    WHERE m.state = cr.state
+<a href=#684 id=684 data-nosnippet>684</a>      AND m.completion_eligible = p.completion_eligible
+<a href=#685 id=685 data-nosnippet>685</a>      AND m.has_verified_student_number = p.has_verified_student_number
+<a href=#686 id=686 data-nosnippet>686</a>      AND m.course_code_allowed = p.course_code_allowed
+<a href=#687 id=687 data-nosnippet>687</a>      AND m.enrolment_resolved = (cr.selected_enrolment_id IS NOT NULL)
+<a href=#688 id=688 data-nosnippet>688</a>  ) ts ON TRUE
+<a href=#689 id=689 data-nosnippet>689</a>  CROSS JOIN LATERAL (
+<a href=#690 id=690 data-nosnippet>690</a>    SELECT CASE
+<a href=#691 id=691 data-nosnippet>691</a>        WHEN ts.step = ANY($7::credit_registration_timeline_step []) THEN CASE
+<a href=#692 id=692 data-nosnippet>692</a>          WHEN sv.id IS NULL
+<a href=#693 id=693 data-nosnippet>693</a>          AND route.enrolment_confirmed_at IS NOT NULL THEN 'pressed'::credit_registration_engagement
+<a href=#694 id=694 data-nosnippet>694</a>          WHEN sig.last_visited_at IS NOT NULL THEN 'visited'::credit_registration_engagement
+<a href=#695 id=695 data-nosnippet>695</a>          ELSE 'not_started'::credit_registration_engagement
+<a href=#696 id=696 data-nosnippet>696</a>        END
+<a href=#697 id=697 data-nosnippet>697</a>      END AS engagement,
+<a href=#698 id=698 data-nosnippet>698</a>      ts.step = 'waiting_for_student_number'
+<a href=#699 id=699 data-nosnippet>699</a>      AND s.completion_date &lt; $8::timestamptz AS is_before_linking
+<a href=#700 id=700 data-nosnippet>700</a>  ) eng
+<a href=#701 id=701 data-nosnippet>701</a>WHERE cr.deleted_at IS NULL
+<a href=#702 id=702 data-nosnippet>702</a>  AND cr.superseded_by_id IS NULL
+<a href=#703 id=703 data-nosnippet>703</a>  AND eng.is_before_linking IS NOT TRUE
+<a href=#704 id=704 data-nosnippet>704</a>GROUP BY cr.credit_unit_id,
+<a href=#705 id=705 data-nosnippet>705</a>  ts.step,
+<a href=#706 id=706 data-nosnippet>706</a>  eng.engagement
+<a href=#707 id=707 data-nosnippet>707</a>        "#</span>,
+<a href=#708 id=708 data-nosnippet>708</a>        <span class="kw-2">&amp;</span>step_match.states <span class="kw">as </span><span class="kw-2">&amp;</span>[CreditRegistrationState],
+<a href=#709 id=709 data-nosnippet>709</a>        <span class="kw-2">&amp;</span>step_match.completion_eligible,
+<a href=#710 id=710 data-nosnippet>710</a>        <span class="kw-2">&amp;</span>step_match.has_verified_student_number,
+<a href=#711 id=711 data-nosnippet>711</a>        <span class="kw-2">&amp;</span>step_match.course_code_allowed,
+<a href=#712 id=712 data-nosnippet>712</a>        <span class="kw-2">&amp;</span>step_match.enrolment_resolved,
+<a href=#713 id=713 data-nosnippet>713</a>        <span class="kw-2">&amp;</span>step_match.steps <span class="kw">as </span><span class="kw-2">&amp;</span>[TimelineStep],
+<a href=#714 id=714 data-nosnippet>714</a>        <span class="kw-2">&amp;</span>TimelineStep::ENGAGEMENT_STEPS <span class="kw">as </span><span class="kw-2">&amp;</span>[TimelineStep],
+<a href=#715 id=715 data-nosnippet>715</a>        account_linking_since,
+<a href=#716 id=716 data-nosnippet>716</a>    )
+<a href=#717 id=717 data-nosnippet>717</a>    .fetch_all(conn)
+<a href=#718 id=718 data-nosnippet>718</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#719 id=719 data-nosnippet>719</a>    <span class="prelude-val">Ok</span>(res)
+<a href=#720 id=720 data-nosnippet>720</a>}
+<a href=#721 id=721 data-nosnippet>721</a>
+<a href=#722 id=722 data-nosnippet>722</a><span class="doccomment">/// [`count_by_step_and_engagement`]'s rows summed over modules and targets, in timeline order.
+<a href=#723 id=723 data-nosnippet>723</a></span><span class="kw">pub fn </span>sum_step_counts_over_modules&lt;<span class="lifetime">'a</span>&gt;(
+<a href=#724 id=724 data-nosnippet>724</a>    rows: <span class="kw">impl </span>IntoIterator&lt;Item = <span class="kw-2">&amp;</span><span class="lifetime">'a </span>StepCount&gt;,
+<a href=#725 id=725 data-nosnippet>725</a>) -&gt; BTreeMap&lt;(TimelineStep, <span class="prelude-ty">Option</span>&lt;Engagement&gt;), i64&gt; {
+<a href=#726 id=726 data-nosnippet>726</a>    <span class="kw">let </span><span class="kw-2">mut </span>totals = BTreeMap::new();
+<a href=#727 id=727 data-nosnippet>727</a>    <span class="kw">for </span>row <span class="kw">in </span>rows {
+<a href=#728 id=728 data-nosnippet>728</a>        <span class="kw-2">*</span>totals.entry((row.step, row.engagement)).or_insert(<span class="number">0</span>) += row.count;
+<a href=#729 id=729 data-nosnippet>729</a>    }
+<a href=#730 id=730 data-nosnippet>730</a>    totals
+<a href=#731 id=731 data-nosnippet>731</a>}
+<a href=#732 id=732 data-nosnippet>732</a>
+<a href=#733 id=733 data-nosnippet>733</a><span class="doccomment">/// Live rows in each of the given states, newest activity first within each state, for the
+<a href=#734 id=734 data-nosnippet>734</a>/// Reconciliation lists. `limit_per_state` caps every state independently, via `ROW_NUMBER`, so one
+<a href=#735 id=735 data-nosnippet>735</a>/// state with many rows cannot crowd another out of a shared `LIMIT`.
+<a href=#736 id=736 data-nosnippet>736</a></span><span class="kw">pub async fn </span>get_live_by_states(
+<a href=#737 id=737 data-nosnippet>737</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
+<a href=#738 id=738 data-nosnippet>738</a>    states: <span class="kw-2">&amp;</span>[CreditRegistrationState],
+<a href=#739 id=739 data-nosnippet>739</a>    limit_per_state: i64,
+<a href=#740 id=740 data-nosnippet>740</a>) -&gt; ModelResult&lt;Vec&lt;CreditRegistration&gt;&gt; {
+<a href=#741 id=741 data-nosnippet>741</a>    <span class="kw">let </span>res = <span class="macro">sqlx::query_as!</span>(
+<a href=#742 id=742 data-nosnippet>742</a>        CreditRegistration,
+<a href=#743 id=743 data-nosnippet>743</a>        <span class="string">r#"
+<a href=#744 id=744 data-nosnippet>744</a>SELECT cr.*
+<a href=#745 id=745 data-nosnippet>745</a>FROM credit_registrations cr
+<a href=#746 id=746 data-nosnippet>746</a>  JOIN (
+<a href=#747 id=747 data-nosnippet>747</a>    SELECT id,
+<a href=#748 id=748 data-nosnippet>748</a>      ROW_NUMBER() OVER (
+<a href=#749 id=749 data-nosnippet>749</a>        PARTITION BY state
+<a href=#750 id=750 data-nosnippet>750</a>        ORDER BY state_entered_at DESC
+<a href=#751 id=751 data-nosnippet>751</a>      ) AS rn
+<a href=#752 id=752 data-nosnippet>752</a>    FROM credit_registrations
+<a href=#753 id=753 data-nosnippet>753</a>    WHERE state = ANY($1)
+<a href=#754 id=754 data-nosnippet>754</a>      AND superseded_by_id IS NULL
+<a href=#755 id=755 data-nosnippet>755</a>      AND deleted_at IS NULL
+<a href=#756 id=756 data-nosnippet>756</a>  ) ranked ON ranked.id = cr.id
+<a href=#757 id=757 data-nosnippet>757</a>WHERE ranked.rn &lt;= $2
+<a href=#758 id=758 data-nosnippet>758</a>ORDER BY cr.state_entered_at DESC
+<a href=#759 id=759 data-nosnippet>759</a>        "#</span>,
+<a href=#760 id=760 data-nosnippet>760</a>        states <span class="kw">as </span><span class="kw-2">&amp;</span>[CreditRegistrationState],
+<a href=#761 id=761 data-nosnippet>761</a>        limit_per_state,
+<a href=#762 id=762 data-nosnippet>762</a>    )
+<a href=#763 id=763 data-nosnippet>763</a>    .fetch_all(conn)
+<a href=#764 id=764 data-nosnippet>764</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#765 id=765 data-nosnippet>765</a>    <span class="prelude-val">Ok</span>(res)
+<a href=#766 id=766 data-nosnippet>766</a>}
+<a href=#767 id=767 data-nosnippet>767</a>
+<a href=#768 id=768 data-nosnippet>768</a><span class="doccomment">/// What the student did and when, around one registration's completion, for the admin timeline.
+<a href=#769 id=769 data-nosnippet>769</a></span><span class="attr">#[derive(Debug, Clone, PartialEq)]
+<a href=#770 id=770 data-nosnippet>770</a></span><span class="kw">pub struct </span>AdminRegistrationJourney {
+<a href=#771 id=771 data-nosnippet>771</a>    <span class="doccomment">/// When they first picked any language version of the course. `None` on a mooc.fi row.
+<a href=#772 id=772 data-nosnippet>772</a>    </span><span class="kw">pub </span>course_started_at: <span class="prelude-ty">Option</span>&lt;DateTime&lt;Utc&gt;&gt;,
+<a href=#773 id=773 data-nosnippet>773</a>    <span class="doccomment">/// When the completion's page signals were first recorded: the first visit, unless a check
+<a href=#774 id=774 data-nosnippet>774</a>    /// request came first.
+<a href=#775 id=775 data-nosnippet>775</a>    </span><span class="kw">pub </span>first_visited_at: <span class="prelude-ty">Option</span>&lt;DateTime&lt;Utc&gt;&gt;,
+<a href=#776 id=776 data-nosnippet>776</a>    <span class="kw">pub </span>last_visited_at: <span class="prelude-ty">Option</span>&lt;DateTime&lt;Utc&gt;&gt;,
+<a href=#777 id=777 data-nosnippet>777</a>    <span class="kw">pub </span>last_check_requested_at: <span class="prelude-ty">Option</span>&lt;DateTime&lt;Utc&gt;&gt;,
+<a href=#778 id=778 data-nosnippet>778</a>    <span class="kw">pub </span>check_request_source: <span class="prelude-ty">Option</span>&lt;EnrolmentCheckSource&gt;,
+<a href=#779 id=779 data-nosnippet>779</a>    <span class="kw">pub </span>enrolment_route: <span class="prelude-ty">Option</span>&lt;CreditRegistrationEnrolmentRoute&gt;,
+<a href=#780 id=780 data-nosnippet>780</a>    <span class="kw">pub </span>pressed_at: <span class="prelude-ty">Option</span>&lt;DateTime&lt;Utc&gt;&gt;,
+<a href=#781 id=781 data-nosnippet>781</a>    <span class="doccomment">/// Sisu's own enrolment time, from the latest enrolment check that found it.
+<a href=#782 id=782 data-nosnippet>782</a>    </span><span class="kw">pub </span>checked_enrolled_at: <span class="prelude-ty">Option</span>&lt;DateTime&lt;Utc&gt;&gt;,
+<a href=#783 id=783 data-nosnippet>783</a>    <span class="doccomment">/// Sisu's own enrolment time as the selected enrolment's lookup answer gave it, unparsed.
+<a href=#784 id=784 data-nosnippet>784</a>    </span><span class="kw">pub </span>selected_enrolment_date_time: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#785 id=785 data-nosnippet>785</a>}
+<a href=#786 id=786 data-nosnippet>786</a>
+<a href=#787 id=787 data-nosnippet>787</a><span class="doccomment">/// The journey around `credit_registration_id`'s completion. `None` for no such live row.
+<a href=#788 id=788 data-nosnippet>788</a></span><span class="kw">pub async fn </span>get_registration_journey(
+<a href=#789 id=789 data-nosnippet>789</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
+<a href=#790 id=790 data-nosnippet>790</a>    credit_registration_id: Uuid,
+<a href=#791 id=791 data-nosnippet>791</a>) -&gt; ModelResult&lt;<span class="prelude-ty">Option</span>&lt;AdminRegistrationJourney&gt;&gt; {
+<a href=#792 id=792 data-nosnippet>792</a>    <span class="kw">let </span>res = <span class="macro">sqlx::query_as!</span>(
+<a href=#793 id=793 data-nosnippet>793</a>        AdminRegistrationJourney,
+<a href=#794 id=794 data-nosnippet>794</a>        <span class="string">r#"
+<a href=#795 id=795 data-nosnippet>795</a>SELECT ucs.created_at AS "course_started_at?",
+<a href=#796 id=796 data-nosnippet>796</a>  CASE
+<a href=#797 id=797 data-nosnippet>797</a>    WHEN sig.last_visited_at IS NOT NULL THEN LEAST(sig.created_at, sig.last_visited_at)
+<a href=#798 id=798 data-nosnippet>798</a>  END AS "first_visited_at?",
+<a href=#799 id=799 data-nosnippet>799</a>  sig.last_visited_at AS "last_visited_at?",
+<a href=#800 id=800 data-nosnippet>800</a>  sig.last_check_requested_at AS "last_check_requested_at?",
+<a href=#801 id=801 data-nosnippet>801</a>  sig.check_request_source AS "check_request_source?: EnrolmentCheckSource",
+<a href=#802 id=802 data-nosnippet>802</a>  route.route AS "enrolment_route?: CreditRegistrationEnrolmentRoute",
+<a href=#803 id=803 data-nosnippet>803</a>  CASE WHEN sv.id IS NULL THEN route.enrolment_confirmed_at END AS "pressed_at?",
+<a href=#804 id=804 data-nosnippet>804</a>  (
+<a href=#805 id=805 data-nosnippet>805</a>    SELECT o.enrolled_at
+<a href=#806 id=806 data-nosnippet>806</a>    FROM credit_registration_enrolment_check_outcomes o
+<a href=#807 id=807 data-nosnippet>807</a>      JOIN credit_registrations attempt ON attempt.id = o.credit_registration_id
+<a href=#808 id=808 data-nosnippet>808</a>    WHERE attempt.subject_id = cr.subject_id
+<a href=#809 id=809 data-nosnippet>809</a>      AND o.is_enrolment_found
+<a href=#810 id=810 data-nosnippet>810</a>      AND o.enrolled_at IS NOT NULL
+<a href=#811 id=811 data-nosnippet>811</a>    ORDER BY o.checked_at DESC
+<a href=#812 id=812 data-nosnippet>812</a>    LIMIT 1
+<a href=#813 id=813 data-nosnippet>813</a>  ) AS "checked_enrolled_at?",
+<a href=#814 id=814 data-nosnippet>814</a>  (
+<a href=#815 id=815 data-nosnippet>815</a>    SELECT found.value #&gt;&gt; '{}'
+<a href=#816 id=816 data-nosnippet>816</a>    FROM credit_registration_events e
+<a href=#817 id=817 data-nosnippet>817</a>      CROSS JOIN LATERAL jsonb_path_query_first(
+<a href=#818 id=818 data-nosnippet>818</a>        e.details,
+<a href=#819 id=819 data-nosnippet>819</a>        'lax $.** ? (@.id == $id).enrolmentDateTime',
+<a href=#820 id=820 data-nosnippet>820</a>        jsonb_build_object('id', cr.selected_enrolment_id)
+<a href=#821 id=821 data-nosnippet>821</a>      ) AS found(value)
+<a href=#822 id=822 data-nosnippet>822</a>    WHERE e.credit_registration_id = cr.id
+<a href=#823 id=823 data-nosnippet>823</a>      AND e.deleted_at IS NULL
+<a href=#824 id=824 data-nosnippet>824</a>      AND cr.selected_enrolment_id IS NOT NULL
+<a href=#825 id=825 data-nosnippet>825</a>      AND found.value IS NOT NULL
+<a href=#826 id=826 data-nosnippet>826</a>    ORDER BY e.created_at DESC
+<a href=#827 id=827 data-nosnippet>827</a>    LIMIT 1
+<a href=#828 id=828 data-nosnippet>828</a>  ) AS "selected_enrolment_date_time?"
+<a href=#829 id=829 data-nosnippet>829</a>FROM credit_registrations cr
+<a href=#830 id=830 data-nosnippet>830</a>  LEFT JOIN courses c ON c.id = cr.course_id
+<a href=#831 id=831 data-nosnippet>831</a>  LEFT JOIN user_course_settings ucs ON ucs.user_id = cr.user_id
+<a href=#832 id=832 data-nosnippet>832</a>  AND ucs.course_language_group_id = c.course_language_group_id
+<a href=#833 id=833 data-nosnippet>833</a>  AND ucs.deleted_at IS NULL
+<a href=#834 id=834 data-nosnippet>834</a>  LEFT JOIN credit_registration_enrolment_check_signals sig ON COALESCE(
+<a href=#835 id=835 data-nosnippet>835</a>    sig.course_module_completion_id,
+<a href=#836 id=836 data-nosnippet>836</a>    sig.external_completion_id
+<a href=#837 id=837 data-nosnippet>837</a>  ) = cr.subject_id
+<a href=#838 id=838 data-nosnippet>838</a>  AND sig.deleted_at IS NULL
+<a href=#839 id=839 data-nosnippet>839</a>  LEFT JOIN credit_registration_enrolment_routes route ON COALESCE(
+<a href=#840 id=840 data-nosnippet>840</a>    route.course_module_completion_id,
+<a href=#841 id=841 data-nosnippet>841</a>    route.external_completion_id
+<a href=#842 id=842 data-nosnippet>842</a>  ) = cr.subject_id
+<a href=#843 id=843 data-nosnippet>843</a>  AND route.deleted_at IS NULL
+<a href=#844 id=844 data-nosnippet>844</a>  LEFT JOIN LATERAL (
+<a href=#845 id=845 data-nosnippet>845</a>    SELECT standing.id
+<a href=#846 id=846 data-nosnippet>846</a>    FROM credit_registration_standing_verdicts standing
+<a href=#847 id=847 data-nosnippet>847</a>    WHERE standing.credit_registration_id = cr.id
+<a href=#848 id=848 data-nosnippet>848</a>    ORDER BY standing.created_at DESC
+<a href=#849 id=849 data-nosnippet>849</a>    LIMIT 1
+<a href=#850 id=850 data-nosnippet>850</a>  ) sv ON TRUE
+<a href=#851 id=851 data-nosnippet>851</a>WHERE cr.id = $1
+<a href=#852 id=852 data-nosnippet>852</a>  AND cr.deleted_at IS NULL
+<a href=#853 id=853 data-nosnippet>853</a>        "#</span>,
+<a href=#854 id=854 data-nosnippet>854</a>        credit_registration_id,
+<a href=#855 id=855 data-nosnippet>855</a>    )
+<a href=#856 id=856 data-nosnippet>856</a>    .fetch_optional(conn)
+<a href=#857 id=857 data-nosnippet>857</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#858 id=858 data-nosnippet>858</a>    <span class="prelude-val">Ok</span>(res)
+<a href=#859 id=859 data-nosnippet>859</a>}
 </code></pre></div></section></main></body></html>

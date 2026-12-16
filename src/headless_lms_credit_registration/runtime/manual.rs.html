@@ -3,16 +3,16 @@
 <a href=#3 id=3 data-nosnippet>3</a>
 <a href=#4 id=4 data-nosnippet>4</a></span><span class="kw">use </span>headless_lms_models::credit_registration_account_linking_emails::LinkingMailSource;
 <a href=#5 id=5 data-nosnippet>5</a><span class="kw">use </span>headless_lms_models::library::credit_registration::study_registry::RosterPerson;
-<a href=#6 id=6 data-nosnippet>6</a><span class="kw">use </span>headless_lms_utils::prelude::{DateTime, Utc};
-<a href=#7 id=7 data-nosnippet>7</a><span class="kw">use </span>headless_lms_utils::services::suotar::SuotarClient;
-<a href=#8 id=8 data-nosnippet>8</a><span class="kw">use </span>secrecy::SecretString;
-<a href=#9 id=9 data-nosnippet>9</a><span class="kw">use </span>sqlx::PgPool;
-<a href=#10 id=10 data-nosnippet>10</a><span class="kw">use </span>uuid::Uuid;
-<a href=#11 id=11 data-nosnippet>11</a>
-<a href=#12 id=12 data-nosnippet>12</a><span class="kw">use </span><span class="kw">super</span>::suotar::InteractiveSuotar;
-<a href=#13 id=13 data-nosnippet>13</a><span class="kw">use </span><span class="kw">crate</span>::error::CreditRegistrationResult;
-<a href=#14 id=14 data-nosnippet>14</a><span class="kw">use </span><span class="kw">crate</span>::registry::{InteractiveStudyRegistry, PersonLookupError, RegistryPerson, StudentNumber};
-<a href=#15 id=15 data-nosnippet>15</a><span class="kw">use </span><span class="kw">crate</span>::use_cases::account_linking::{<span class="self">self</span>, EnroleeListing, RateCapOverride, ResendAttempt};
+<a href=#6 id=6 data-nosnippet>6</a><span class="kw">use </span>headless_lms_utils::services::suotar::SuotarClient;
+<a href=#7 id=7 data-nosnippet>7</a><span class="kw">use </span>secrecy::SecretString;
+<a href=#8 id=8 data-nosnippet>8</a><span class="kw">use </span>sqlx::PgPool;
+<a href=#9 id=9 data-nosnippet>9</a><span class="kw">use </span>uuid::Uuid;
+<a href=#10 id=10 data-nosnippet>10</a>
+<a href=#11 id=11 data-nosnippet>11</a><span class="kw">use </span><span class="kw">super</span>::suotar::InteractiveSuotar;
+<a href=#12 id=12 data-nosnippet>12</a><span class="kw">use </span><span class="kw">crate</span>::error::CreditRegistrationResult;
+<a href=#13 id=13 data-nosnippet>13</a><span class="kw">use </span><span class="kw">crate</span>::registry::{InteractiveStudyRegistry, PersonLookupError, RegistryPerson, StudentNumber};
+<a href=#14 id=14 data-nosnippet>14</a><span class="kw">use </span><span class="kw">crate</span>::use_cases::account_linking::{<span class="self">self</span>, EnroleeListing, RateCapOverride, ResendAttempt};
+<a href=#15 id=15 data-nosnippet>15</a><span class="kw">use </span><span class="kw">crate</span>::use_cases::enrolment_discovery::ListedEnrolee;
 <a href=#16 id=16 data-nosnippet>16</a>
 <a href=#17 id=17 data-nosnippet>17</a><span class="doccomment">/// What a manual action needs from the controller that runs it.
 <a href=#18 id=18 data-nosnippet>18</a></span><span class="kw">pub struct </span>ManualActionContext&lt;<span class="lifetime">'a</span>&gt; {
@@ -78,26 +78,24 @@
 <a href=#78 id=78 data-nosnippet>78</a>    account_linking::unlinked_on_course_rosters(ctx.pool, <span class="kw-2">&amp;</span>registry, course_id).<span class="kw">await
 <a href=#79 id=79 data-nosnippet>79</a></span>}
 <a href=#80 id=80 data-nosnippet>80</a>
-<a href=#81 id=81 data-nosnippet>81</a><span class="doccomment">/// Lists the rosters of every course code `source` mails about now, everyone on them once with
-<a href=#82 id=82 data-nosnippet>82</a>/// their latest enrolment and linked account. Stores nothing.
-<a href=#83 id=83 data-nosnippet>83</a></span><span class="kw">pub async fn </span>list_enrolees(
-<a href=#84 id=84 data-nosnippet>84</a>    ctx: <span class="kw-2">&amp;</span>ManualActionContext&lt;<span class="lifetime">'_</span>&gt;,
-<a href=#85 id=85 data-nosnippet>85</a>    source: LinkingMailSource,
-<a href=#86 id=86 data-nosnippet>86</a>) -&gt; CreditRegistrationResult&lt;EnroleeListing&gt; {
-<a href=#87 id=87 data-nosnippet>87</a>    <span class="kw">let </span>registry = InteractiveSuotar::new(ctx.suotar_client, ctx.caller.to_string());
-<a href=#88 id=88 data-nosnippet>88</a>    account_linking::enrolees_of_source(ctx.pool, <span class="kw-2">&amp;</span>registry, source).<span class="kw">await
-<a href=#89 id=89 data-nosnippet>89</a></span>}
-<a href=#90 id=90 data-nosnippet>90</a>
-<a href=#91 id=91 data-nosnippet>91</a><span class="doccomment">/// Lists one course code's roster now and keeps the people linking mails skip: enrolled before
-<a href=#92 id=92 data-nosnippet>92</a>/// `since` or at no known time, and linked to no account, each once. Stores nothing.
-<a href=#93 id=93 data-nosnippet>93</a>///
-<a href=#94 id=94 data-nosnippet>94</a>/// `Ok(None)` means the registry gave no usable answer.
-<a href=#95 id=95 data-nosnippet>95</a></span><span class="kw">pub async fn </span>list_unlinked_enrolled_before(
-<a href=#96 id=96 data-nosnippet>96</a>    ctx: <span class="kw-2">&amp;</span>ManualActionContext&lt;<span class="lifetime">'_</span>&gt;,
-<a href=#97 id=97 data-nosnippet>97</a>    course_code: <span class="kw-2">&amp;</span>str,
-<a href=#98 id=98 data-nosnippet>98</a>    since: DateTime&lt;Utc&gt;,
-<a href=#99 id=99 data-nosnippet>99</a>) -&gt; CreditRegistrationResult&lt;<span class="prelude-ty">Option</span>&lt;Vec&lt;RosterPerson&gt;&gt;&gt; {
-<a href=#100 id=100 data-nosnippet>100</a>    <span class="kw">let </span>registry = InteractiveSuotar::new(ctx.suotar_client, ctx.caller.to_string());
-<a href=#101 id=101 data-nosnippet>101</a>    account_linking::unlinked_enrolled_before(ctx.pool, <span class="kw-2">&amp;</span>registry, course_code, since).<span class="kw">await
-<a href=#102 id=102 data-nosnippet>102</a></span>}
+<a href=#81 id=81 data-nosnippet>81</a><span class="doccomment">/// Lists one course code's roster now, with each enrollee's latest enrollment and linked account.
+<a href=#82 id=82 data-nosnippet>82</a>/// Stores nothing. `Ok(None)` means the registry gave no usable answer; a blank code lists no one.
+<a href=#83 id=83 data-nosnippet>83</a>/// [`list_enrolees`] covers every code of a course or mooc.fi target.
+<a href=#84 id=84 data-nosnippet>84</a></span><span class="kw">pub async fn </span>list_code_enrolees(
+<a href=#85 id=85 data-nosnippet>85</a>    ctx: <span class="kw-2">&amp;</span>ManualActionContext&lt;<span class="lifetime">'_</span>&gt;,
+<a href=#86 id=86 data-nosnippet>86</a>    course_code: <span class="kw-2">&amp;</span>str,
+<a href=#87 id=87 data-nosnippet>87</a>) -&gt; CreditRegistrationResult&lt;<span class="prelude-ty">Option</span>&lt;Vec&lt;ListedEnrolee&gt;&gt;&gt; {
+<a href=#88 id=88 data-nosnippet>88</a>    <span class="kw">let </span>registry = InteractiveSuotar::new(ctx.suotar_client, ctx.caller.to_string());
+<a href=#89 id=89 data-nosnippet>89</a>    account_linking::enrolees_of_code(ctx.pool, <span class="kw-2">&amp;</span>registry, course_code).<span class="kw">await
+<a href=#90 id=90 data-nosnippet>90</a></span>}
+<a href=#91 id=91 data-nosnippet>91</a>
+<a href=#92 id=92 data-nosnippet>92</a><span class="doccomment">/// Lists the rosters of every course code `source` mails about now, everyone on them once with
+<a href=#93 id=93 data-nosnippet>93</a>/// their latest enrolment and linked account. Stores nothing.
+<a href=#94 id=94 data-nosnippet>94</a></span><span class="kw">pub async fn </span>list_enrolees(
+<a href=#95 id=95 data-nosnippet>95</a>    ctx: <span class="kw-2">&amp;</span>ManualActionContext&lt;<span class="lifetime">'_</span>&gt;,
+<a href=#96 id=96 data-nosnippet>96</a>    source: LinkingMailSource,
+<a href=#97 id=97 data-nosnippet>97</a>) -&gt; CreditRegistrationResult&lt;EnroleeListing&gt; {
+<a href=#98 id=98 data-nosnippet>98</a>    <span class="kw">let </span>registry = InteractiveSuotar::new(ctx.suotar_client, ctx.caller.to_string());
+<a href=#99 id=99 data-nosnippet>99</a>    account_linking::enrolees_of_source(ctx.pool, <span class="kw-2">&amp;</span>registry, source).<span class="kw">await
+<a href=#100 id=100 data-nosnippet>100</a></span>}
 </code></pre></div></section></main></body></html>

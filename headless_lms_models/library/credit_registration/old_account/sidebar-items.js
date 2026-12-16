@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["EmailRevelation","InstructionEmailKind","SamePersonReason"],"fn":["is_same_address","mask_email","plan_instruction_emails","same_person_reason","shown_address"],"struct":["PlannedInstructionEmail","SamePersonFacts"]};
