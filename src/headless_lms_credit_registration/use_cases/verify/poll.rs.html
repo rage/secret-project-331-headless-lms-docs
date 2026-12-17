@@ -87,31 +87,36 @@
 <a href=#87 id=87 data-nosnippet>87</a>        <span class="kw">let </span>claim = <span class="kw-2">&amp;</span>poll.claim;
 <a href=#88 id=88 data-nosnippet>88</a>        <span class="kw">let </span>facts = attempt_facts(poll, Utc::now());
 <a href=#89 id=89 data-nosnippet>89</a>        <span class="kw">let </span>row_error = answer.and_then(|answer| answer.error_message.as_deref());
-<a href=#90 id=90 data-nosnippet>90</a>        <span class="kw">match </span>decide_poll(claim.registration().state, answer, <span class="kw-2">&amp;</span>facts) {
-<a href=#91 id=91 data-nosnippet>91</a>            PollAnswer::Decided(decision) =&gt; {
-<a href=#92 id=92 data-nosnippet>92</a>                write_decision(conn, claim, (<span class="kw-2">*</span>decision).with_row_error(row_error), audit).<span class="kw">await
-<a href=#93 id=93 data-nosnippet>93</a>            </span>}
-<a href=#94 id=94 data-nosnippet>94</a>            <span class="comment">// Kept even if the row moved on: when a poll first saw the partial registration is a
-<a href=#95 id=95 data-nosnippet>95</a>            // fact about Sisu, not about this move.
-<a href=#96 id=96 data-nosnippet>96</a>            </span>PollAnswer::PartiallyRegistered =&gt; {
-<a href=#97 id=97 data-nosnippet>97</a>                <span class="kw">let </span>partially_registered_at = mark_partially_registered(conn, claim.id()).<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#98 id=98 data-nosnippet>98</a>                <span class="kw">let </span>decision = partially_registered_decision(<span class="kw-2">&amp;</span>facts, partially_registered_at)
-<a href=#99 id=99 data-nosnippet>99</a>                    .with_row_error(row_error);
-<a href=#100 id=100 data-nosnippet>100</a>                write_decision(conn, claim, decision, audit).<span class="kw">await
-<a href=#101 id=101 data-nosnippet>101</a>            </span>}
-<a href=#102 id=102 data-nosnippet>102</a>            <span class="comment">// The reset rolls back with a row that moved on.
-<a href=#103 id=103 data-nosnippet>103</a>            </span>PollAnswer::NotRegistered =&gt; {
-<a href=#104 id=104 data-nosnippet>104</a>                <span class="kw">let </span><span class="kw-2">mut </span>tx = conn.begin().<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#105 id=105 data-nosnippet>105</a>                <span class="kw">let </span>reimport_count = reset_for_resubmission(<span class="kw-2">&amp;mut </span>tx, claim.id()).<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#106 id=106 data-nosnippet>106</a>                <span class="kw">let </span>decision =
-<a href=#107 id=107 data-nosnippet>107</a>                    not_registered_decision(<span class="kw-2">&amp;</span>facts, reimport_count).with_row_error(row_error);
-<a href=#108 id=108 data-nosnippet>108</a>                write_decision_committing_if_written(tx, claim, decision, audit).<span class="kw">await
-<a href=#109 id=109 data-nosnippet>109</a>            </span>}
-<a href=#110 id=110 data-nosnippet>110</a>        }
-<a href=#111 id=111 data-nosnippet>111</a>    }
-<a href=#112 id=112 data-nosnippet>112</a>}
-<a href=#113 id=113 data-nosnippet>113</a>
-<a href=#114 id=114 data-nosnippet>114</a><span class="kw">fn </span>still_polling(poll: <span class="kw-2">&amp;</span>Leased, now: DateTime&lt;Utc&gt;) -&gt; Outcome {
-<a href=#115 id=115 data-nosnippet>115</a>    verify_inconclusive_outcome(poll.claim.registration().state, <span class="kw-2">&amp;</span>attempt_facts(poll, now))
-<a href=#116 id=116 data-nosnippet>116</a>}
+<a href=#90 id=90 data-nosnippet>90</a>        <span class="kw">match </span>decide_poll(
+<a href=#91 id=91 data-nosnippet>91</a>            claim.registration().state,
+<a href=#92 id=92 data-nosnippet>92</a>            answer,
+<a href=#93 id=93 data-nosnippet>93</a>            <span class="kw-2">&amp;</span>facts,
+<a href=#94 id=94 data-nosnippet>94</a>            poll.extra.accepts_partial_attainment,
+<a href=#95 id=95 data-nosnippet>95</a>        ) {
+<a href=#96 id=96 data-nosnippet>96</a>            PollAnswer::Decided(decision) =&gt; {
+<a href=#97 id=97 data-nosnippet>97</a>                write_decision(conn, claim, (<span class="kw-2">*</span>decision).with_row_error(row_error), audit).<span class="kw">await
+<a href=#98 id=98 data-nosnippet>98</a>            </span>}
+<a href=#99 id=99 data-nosnippet>99</a>            <span class="comment">// Kept even if the row moved on: when a poll first saw the partial registration is a
+<a href=#100 id=100 data-nosnippet>100</a>            // fact about Sisu, not about this move.
+<a href=#101 id=101 data-nosnippet>101</a>            </span>PollAnswer::PartiallyRegistered =&gt; {
+<a href=#102 id=102 data-nosnippet>102</a>                <span class="kw">let </span>partially_registered_at = mark_partially_registered(conn, claim.id()).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#103 id=103 data-nosnippet>103</a>                <span class="kw">let </span>decision = partially_registered_decision(<span class="kw-2">&amp;</span>facts, partially_registered_at)
+<a href=#104 id=104 data-nosnippet>104</a>                    .with_row_error(row_error);
+<a href=#105 id=105 data-nosnippet>105</a>                write_decision(conn, claim, decision, audit).<span class="kw">await
+<a href=#106 id=106 data-nosnippet>106</a>            </span>}
+<a href=#107 id=107 data-nosnippet>107</a>            <span class="comment">// The reset rolls back with a row that moved on.
+<a href=#108 id=108 data-nosnippet>108</a>            </span>PollAnswer::NotRegistered =&gt; {
+<a href=#109 id=109 data-nosnippet>109</a>                <span class="kw">let </span><span class="kw-2">mut </span>tx = conn.begin().<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#110 id=110 data-nosnippet>110</a>                <span class="kw">let </span>reimport_count = reset_for_resubmission(<span class="kw-2">&amp;mut </span>tx, claim.id()).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#111 id=111 data-nosnippet>111</a>                <span class="kw">let </span>decision =
+<a href=#112 id=112 data-nosnippet>112</a>                    not_registered_decision(<span class="kw-2">&amp;</span>facts, reimport_count).with_row_error(row_error);
+<a href=#113 id=113 data-nosnippet>113</a>                write_decision_committing_if_written(tx, claim, decision, audit).<span class="kw">await
+<a href=#114 id=114 data-nosnippet>114</a>            </span>}
+<a href=#115 id=115 data-nosnippet>115</a>        }
+<a href=#116 id=116 data-nosnippet>116</a>    }
+<a href=#117 id=117 data-nosnippet>117</a>}
+<a href=#118 id=118 data-nosnippet>118</a>
+<a href=#119 id=119 data-nosnippet>119</a><span class="kw">fn </span>still_polling(poll: <span class="kw-2">&amp;</span>Leased, now: DateTime&lt;Utc&gt;) -&gt; Outcome {
+<a href=#120 id=120 data-nosnippet>120</a>    verify_inconclusive_outcome(poll.claim.registration().state, <span class="kw-2">&amp;</span>attempt_facts(poll, now))
+<a href=#121 id=121 data-nosnippet>121</a>}
 </code></pre></div></section></main></body></html>

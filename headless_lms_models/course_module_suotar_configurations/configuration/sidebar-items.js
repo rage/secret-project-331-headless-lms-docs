@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["ensure_exists","exists","get_module_overviews"],"struct":["CourseModuleSuotarConfiguration","SuotarModuleOverview"]};
+window.SIDEBAR_ITEMS = {"fn":["ensure_exists","exists","get_course_codes_completing_as_partial_attainment","get_credit_units_completing_as_partial_attainment","get_module_overviews","set_completes_as_partial_attainment"],"struct":["CourseModuleSuotarConfiguration","SuotarModuleOverview"]};
