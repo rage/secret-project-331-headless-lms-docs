@@ -344,7 +344,7 @@
 <a href=#344 id=344 data-nosnippet>344</a>    <span class="kw">let </span><span class="kw-2">mut </span>course_exercises =
 <a href=#345 id=345 data-nosnippet>345</a>        models::exercises::get_exercises_by_course_id(<span class="kw-2">&amp;mut </span>conn, course.id).<span class="kw">await</span><span class="question-mark">?</span>;
 <a href=#346 id=346 data-nosnippet>346</a>    <span class="kw">let </span>page_order_numbers: HashMap&lt;Uuid, i32&gt; =
-<a href=#347 id=347 data-nosnippet>347</a>        models::pages::get_pages_by_course_id(<span class="kw-2">&amp;mut </span>conn, course.id)
+<a href=#347 id=347 data-nosnippet>347</a>        models::pages::get_page_placements_by_course_id(<span class="kw-2">&amp;mut </span>conn, course.id)
 <a href=#348 id=348 data-nosnippet>348</a>            .<span class="kw">await</span><span class="question-mark">?
 <a href=#349 id=349 data-nosnippet>349</a>            </span>.into_iter()
 <a href=#350 id=350 data-nosnippet>350</a>            .map(|page| (page.id, page.order_number))
