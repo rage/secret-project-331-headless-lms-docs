@@ -23,12 +23,12 @@ has the prerequisite course code in Sisu. Only on a mooc.fi code with a prerequi
     state: <a class="enum" href="../../../credit_registrations/enum.CreditRegistrationState.html" title="enum headless_lms_models::credit_registrations::CreditRegistrationState">CreditRegistrationState</a>,
     preconditions: <a class="struct" href="../pending_reason/struct.PendingPreconditions.html" title="struct headless_lms_models::library::credit_registration::pending_reason::PendingPreconditions">PendingPreconditions</a>,
     enrolment_resolved: <a class="primitive" href="https://doc.rust-lang.org/1.99.1/std/primitive.bool.html">bool</a>,
-) -&gt; Self</h4></section></summary><div class="docblock"><p><code>preconditions</code> is only read for <code>pending</code>, whose whole point is that the ledger does not
-record which of them the row is waiting on. Pass <a href="../pending_reason/struct.PendingPreconditions.html#associatedconstant.ALL_MET" title="associated constant headless_lms_models::library::credit_registration::pending_reason::PendingPreconditions::ALL_MET"><code>PendingPreconditions::ALL_MET</code></a> only where
-the row is known not to be pending.</p>
-<p><code>enrolment_resolved</code> is whether the row has settled on an enrolment, which only
-<code>failed_retryable</code> reads: that state does not record which half of the work failed, and a
-retry while we are still looking for an enrolment is not a retry of the sending.</p>
+) -&gt; Self</h4></section></summary><div class="docblock"><p><code>preconditions</code> is only read for a state
+<a href="../../../credit_registrations/enum.CreditRegistrationState.html#method.is_waiting_on_preconditions" title="method headless_lms_models::credit_registrations::CreditRegistrationState::is_waiting_on_preconditions">waiting on them</a>, because the ledger
+does not record which ones. Pass <a href="../pending_reason/struct.PendingPreconditions.html#associatedconstant.ALL_MET" title="associated constant headless_lms_models::library::credit_registration::pending_reason::PendingPreconditions::ALL_MET"><code>PendingPreconditions::ALL_MET</code></a> only where the row is
+known not to be waiting.</p>
+<p><code>enrolment_resolved</code> is whether the row has settled on an enrollment; only <code>failed_retryable</code>
+reads it, as that state does not record which half of the work failed.</p>
 </div></details><details class="toggle method-toggle" open><summary><section id="method.held_for_prerequisite" class="method"><a class="src rightside" href="../../../../src/headless_lms_models/library/credit_registration/student_facing_status.rs.html#88-98">Source</a><h4 class="code-header">pub fn <a href="#method.held_for_prerequisite" class="fn">held_for_prerequisite</a>(
     self,
     state: <a class="enum" href="../../../credit_registrations/enum.CreditRegistrationState.html" title="enum headless_lms_models::credit_registrations::CreditRegistrationState">CreditRegistrationState</a>,

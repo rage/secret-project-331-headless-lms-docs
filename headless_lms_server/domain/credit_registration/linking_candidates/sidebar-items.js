@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"enum":["LinkingCandidateSimilarity"],"fn":["normalized","similarities","similarity_score"],"struct":["AccountIdentity"]};
+window.SIDEBAR_ITEMS = {"constant":["NAME_PARTICLES"],"enum":["AddressMatch","LikelyIgnoringEvidence","LinkingCandidateSimilarity","MatchConfidence","SisuAddressKind"],"fn":["match_sisu_address","matched_sisu_address","name_parts","normalized_address","similarities","similarity_score"],"struct":["AccountIdentity"]};

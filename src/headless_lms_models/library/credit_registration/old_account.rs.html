@@ -112,141 +112,147 @@
 <a href=#112 id=112 data-nosnippet>112</a>    </span>TeamMessage,
 <a href=#113 id=113 data-nosnippet>113</a>    <span class="doccomment">/// The course the student enrolled on, as the admin wrote it.
 <a href=#114 id=114 data-nosnippet>114</a>    </span>WrongCourse,
-<a href=#115 id=115 data-nosnippet>115</a>}
-<a href=#116 id=116 data-nosnippet>116</a>
-<a href=#117 id=117 data-nosnippet>117</a><span class="doccomment">/// Which of the four instruction emails one is.
-<a href=#118 id=118 data-nosnippet>118</a></span><span class="attr">#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-<a href=#119 id=119 data-nosnippet>119</a></span><span class="kw">pub enum </span>InstructionEmailKind {
-<a href=#120 id=120 data-nosnippet>120</a>    <span class="doccomment">/// To a Sisu address that belongs to neither account.
-<a href=#121 id=121 data-nosnippet>121</a>    </span>SisuAddress,
-<a href=#122 id=122 data-nosnippet>122</a>    <span class="doccomment">/// To the old account's address.
-<a href=#123 id=123 data-nosnippet>123</a>    </span>HolderAddress,
-<a href=#124 id=124 data-nosnippet>124</a>    <span class="doccomment">/// To the waiting account, with the old address in full.
-<a href=#125 id=125 data-nosnippet>125</a>    </span>Confirmed,
-<a href=#126 id=126 data-nosnippet>126</a>    <span class="doccomment">/// To the waiting account, with the old address masked.
-<a href=#127 id=127 data-nosnippet>127</a>    </span>Unconfirmed,
-<a href=#128 id=128 data-nosnippet>128</a>}
-<a href=#129 id=129 data-nosnippet>129</a>
-<a href=#130 id=130 data-nosnippet>130</a><span class="kw">impl </span>InstructionEmailKind {
-<a href=#131 id=131 data-nosnippet>131</a>    <span class="doccomment">/// The template the email is written from.
-<a href=#132 id=132 data-nosnippet>132</a>    </span><span class="kw">pub fn </span>template_type(<span class="self">self</span>) -&gt; EmailTemplateType {
-<a href=#133 id=133 data-nosnippet>133</a>        <span class="kw">match </span><span class="self">self </span>{
-<a href=#134 id=134 data-nosnippet>134</a>            <span class="self">Self</span>::SisuAddress =&gt; EmailTemplateType::CreditRegistrationOldAccountSisuAddress,
-<a href=#135 id=135 data-nosnippet>135</a>            <span class="self">Self</span>::HolderAddress =&gt; EmailTemplateType::CreditRegistrationOldAccountHolderAddress,
-<a href=#136 id=136 data-nosnippet>136</a>            <span class="self">Self</span>::Confirmed =&gt; EmailTemplateType::CreditRegistrationOldAccountConfirmed,
-<a href=#137 id=137 data-nosnippet>137</a>            <span class="self">Self</span>::Unconfirmed =&gt; EmailTemplateType::CreditRegistrationOldAccountUnconfirmed,
-<a href=#138 id=138 data-nosnippet>138</a>        }
-<a href=#139 id=139 data-nosnippet>139</a>    }
-<a href=#140 id=140 data-nosnippet>140</a>}
-<a href=#141 id=141 data-nosnippet>141</a>
-<a href=#142 id=142 data-nosnippet>142</a><span class="doccomment">/// One instruction email for an old-account case, with what it reveals.
-<a href=#143 id=143 data-nosnippet>143</a></span><span class="attr">#[derive(Debug, Clone, PartialEq, Eq)]
-<a href=#144 id=144 data-nosnippet>144</a></span><span class="kw">pub struct </span>PlannedInstructionEmail {
-<a href=#145 id=145 data-nosnippet>145</a>    <span class="kw">pub </span>kind: InstructionEmailKind,
-<a href=#146 id=146 data-nosnippet>146</a>    <span class="doccomment">/// In full.
-<a href=#147 id=147 data-nosnippet>147</a>    </span><span class="kw">pub </span>to: String,
-<a href=#148 id=148 data-nosnippet>148</a>    <span class="doccomment">/// `true` when it goes to the waiting account, whose language and name we know.
-<a href=#149 id=149 data-nosnippet>149</a>    </span><span class="kw">pub </span>is_to_this_account: bool,
-<a href=#150 id=150 data-nosnippet>150</a>    <span class="kw">pub </span>reveals: Vec&lt;EmailRevelation&gt;,
-<a href=#151 id=151 data-nosnippet>151</a>    <span class="doccomment">/// The old account's address as this email shows it, in full or masked.
-<a href=#152 id=152 data-nosnippet>152</a>    </span><span class="kw">pub </span>old_address: String,
-<a href=#153 id=153 data-nosnippet>153</a>    <span class="doccomment">/// The waiting account's address as this email shows it; the email to the waiting account does
-<a href=#154 id=154 data-nosnippet>154</a>    /// not show it.
-<a href=#155 id=155 data-nosnippet>155</a>    </span><span class="kw">pub </span>new_address: <span class="prelude-ty">Option</span>&lt;String&gt;,
-<a href=#156 id=156 data-nosnippet>156</a>}
-<a href=#157 id=157 data-nosnippet>157</a>
-<a href=#158 id=158 data-nosnippet>158</a><span class="doccomment">/// `address` as an email shows it, in full or masked, and the revelation saying which.
-<a href=#159 id=159 data-nosnippet>159</a></span><span class="kw">fn </span>shown_address(
-<a href=#160 id=160 data-nosnippet>160</a>    address: <span class="kw-2">&amp;</span>str,
-<a href=#161 id=161 data-nosnippet>161</a>    is_in_full: bool,
-<a href=#162 id=162 data-nosnippet>162</a>    in_full: EmailRevelation,
-<a href=#163 id=163 data-nosnippet>163</a>    masked: <span class="kw">impl </span>FnOnce(String) -&gt; EmailRevelation,
-<a href=#164 id=164 data-nosnippet>164</a>) -&gt; (String, EmailRevelation) {
-<a href=#165 id=165 data-nosnippet>165</a>    <span class="kw">if </span>is_in_full {
-<a href=#166 id=166 data-nosnippet>166</a>        (address.to_owned(), in_full)
-<a href=#167 id=167 data-nosnippet>167</a>    } <span class="kw">else </span>{
-<a href=#168 id=168 data-nosnippet>168</a>        <span class="kw">let </span>masked_address = mask_email(address);
-<a href=#169 id=169 data-nosnippet>169</a>        (masked_address.clone(), masked(masked_address))
-<a href=#170 id=170 data-nosnippet>170</a>    }
-<a href=#171 id=171 data-nosnippet>171</a>}
-<a href=#172 id=172 data-nosnippet>172</a>
-<a href=#173 id=173 data-nosnippet>173</a><span class="doccomment">/// The instruction emails for a case: the old account's, then one to a Sisu address belonging to
-<a href=#174 id=174 data-nosnippet>174</a>/// neither account, then the waiting account's.
-<a href=#175 id=175 data-nosnippet>175</a>///
-<a href=#176 id=176 data-nosnippet>176</a>/// `sisu_address` is the address the linking email would use (primary, else secondary). The old
-<a href=#177 id=177 data-nosnippet>177</a>/// account always gets the holder address email, which also fits when the Sisu address is its own.
-<a href=#178 id=178 data-nosnippet>178</a>/// The emails to the old account and to a third Sisu address name the course and show the old
-<a href=#179 id=179 data-nosnippet>179</a>/// address in full; they show the waiting account's address in full only at the confirmed level.
-<a href=#180 id=180 data-nosnippet>180</a>/// The email to the waiting account names the course and shows the old address in full at the
-<a href=#181 id=181 data-nosnippet>181</a>/// confirmed level or when the Sisu address is its own, and otherwise masks the old address and
-<a href=#182 id=182 data-nosnippet>182</a>/// names no course.
-<a href=#183 id=183 data-nosnippet>183</a></span><span class="kw">pub fn </span>plan_instruction_emails(
-<a href=#184 id=184 data-nosnippet>184</a>    sisu_address: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>str&gt;,
-<a href=#185 id=185 data-nosnippet>185</a>    this_account_email: <span class="kw-2">&amp;</span>str,
-<a href=#186 id=186 data-nosnippet>186</a>    other_account_email: <span class="kw-2">&amp;</span>str,
-<a href=#187 id=187 data-nosnippet>187</a>    confidence: SamePersonConfidence,
-<a href=#188 id=188 data-nosnippet>188</a>) -&gt; Vec&lt;PlannedInstructionEmail&gt; {
-<a href=#189 id=189 data-nosnippet>189</a>    <span class="kw">let </span>confirmed = confidence == SamePersonConfidence::Confirmed;
-<a href=#190 id=190 data-nosnippet>190</a>    <span class="kw">let </span>sisu_is_this_account =
-<a href=#191 id=191 data-nosnippet>191</a>        sisu_address.is_some_and(|sisu| is_same_address(sisu, this_account_email));
-<a href=#192 id=192 data-nosnippet>192</a>    <span class="kw">let </span>sisu_is_other_account =
-<a href=#193 id=193 data-nosnippet>193</a>        sisu_address.is_some_and(|sisu| is_same_address(sisu, other_account_email));
-<a href=#194 id=194 data-nosnippet>194</a>    <span class="kw">let </span>(new_address_shown, new_address_revelation) = shown_address(
-<a href=#195 id=195 data-nosnippet>195</a>        this_account_email,
-<a href=#196 id=196 data-nosnippet>196</a>        confirmed,
-<a href=#197 id=197 data-nosnippet>197</a>        EmailRevelation::NewAddressInFull,
-<a href=#198 id=198 data-nosnippet>198</a>        |masked| EmailRevelation::NewAddressMasked { masked },
-<a href=#199 id=199 data-nosnippet>199</a>    );
-<a href=#200 id=200 data-nosnippet>200</a>    <span class="kw">let </span>to_other_than_this_account = |kind, to: <span class="kw-2">&amp;</span>str| PlannedInstructionEmail {
-<a href=#201 id=201 data-nosnippet>201</a>        kind,
-<a href=#202 id=202 data-nosnippet>202</a>        to: to.trim().to_owned(),
-<a href=#203 id=203 data-nosnippet>203</a>        is_to_this_account: <span class="bool-val">false</span>,
-<a href=#204 id=204 data-nosnippet>204</a>        reveals: <span class="macro">vec!</span>[
-<a href=#205 id=205 data-nosnippet>205</a>            EmailRevelation::CourseName,
-<a href=#206 id=206 data-nosnippet>206</a>            EmailRevelation::OldAddressInFull,
-<a href=#207 id=207 data-nosnippet>207</a>            new_address_revelation.clone(),
-<a href=#208 id=208 data-nosnippet>208</a>        ],
-<a href=#209 id=209 data-nosnippet>209</a>        old_address: other_account_email.to_owned(),
-<a href=#210 id=210 data-nosnippet>210</a>        new_address: <span class="prelude-val">Some</span>(new_address_shown.clone()),
-<a href=#211 id=211 data-nosnippet>211</a>    };
-<a href=#212 id=212 data-nosnippet>212</a>
-<a href=#213 id=213 data-nosnippet>213</a>    <span class="kw">let </span><span class="kw-2">mut </span>emails = <span class="macro">vec!</span>[to_other_than_this_account(
-<a href=#214 id=214 data-nosnippet>214</a>        InstructionEmailKind::HolderAddress,
-<a href=#215 id=215 data-nosnippet>215</a>        other_account_email,
-<a href=#216 id=216 data-nosnippet>216</a>    )];
-<a href=#217 id=217 data-nosnippet>217</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(sisu) = sisu_address
-<a href=#218 id=218 data-nosnippet>218</a>        &amp;&amp; !sisu_is_this_account
-<a href=#219 id=219 data-nosnippet>219</a>        &amp;&amp; !sisu_is_other_account
-<a href=#220 id=220 data-nosnippet>220</a>    {
-<a href=#221 id=221 data-nosnippet>221</a>        emails.push(to_other_than_this_account(
-<a href=#222 id=222 data-nosnippet>222</a>            InstructionEmailKind::SisuAddress,
-<a href=#223 id=223 data-nosnippet>223</a>            sisu,
-<a href=#224 id=224 data-nosnippet>224</a>        ));
-<a href=#225 id=225 data-nosnippet>225</a>    }
-<a href=#226 id=226 data-nosnippet>226</a>    <span class="kw">let </span>old_in_full = confirmed || sisu_is_this_account;
-<a href=#227 id=227 data-nosnippet>227</a>    <span class="kw">let </span>(old_address_shown, old_address_revelation) = shown_address(
-<a href=#228 id=228 data-nosnippet>228</a>        other_account_email,
-<a href=#229 id=229 data-nosnippet>229</a>        old_in_full,
-<a href=#230 id=230 data-nosnippet>230</a>        EmailRevelation::OldAddressInFull,
-<a href=#231 id=231 data-nosnippet>231</a>        |masked| EmailRevelation::OldAddressMasked { masked },
-<a href=#232 id=232 data-nosnippet>232</a>    );
-<a href=#233 id=233 data-nosnippet>233</a>    <span class="kw">let </span><span class="kw-2">mut </span>reveals = Vec::new();
-<a href=#234 id=234 data-nosnippet>234</a>    <span class="kw">if </span>old_in_full {
-<a href=#235 id=235 data-nosnippet>235</a>        reveals.push(EmailRevelation::CourseName);
-<a href=#236 id=236 data-nosnippet>236</a>    }
-<a href=#237 id=237 data-nosnippet>237</a>    reveals.push(old_address_revelation);
-<a href=#238 id=238 data-nosnippet>238</a>    emails.push(PlannedInstructionEmail {
-<a href=#239 id=239 data-nosnippet>239</a>        kind: <span class="kw">if </span>old_in_full {
-<a href=#240 id=240 data-nosnippet>240</a>            InstructionEmailKind::Confirmed
-<a href=#241 id=241 data-nosnippet>241</a>        } <span class="kw">else </span>{
-<a href=#242 id=242 data-nosnippet>242</a>            InstructionEmailKind::Unconfirmed
-<a href=#243 id=243 data-nosnippet>243</a>        },
-<a href=#244 id=244 data-nosnippet>244</a>        to: this_account_email.trim().to_owned(),
-<a href=#245 id=245 data-nosnippet>245</a>        is_to_this_account: <span class="bool-val">true</span>,
-<a href=#246 id=246 data-nosnippet>246</a>        reveals,
-<a href=#247 id=247 data-nosnippet>247</a>        old_address: old_address_shown,
-<a href=#248 id=248 data-nosnippet>248</a>        new_address: <span class="prelude-val">None</span>,
-<a href=#249 id=249 data-nosnippet>249</a>    });
-<a href=#250 id=250 data-nosnippet>250</a>    emails
-<a href=#251 id=251 data-nosnippet>251</a>}
+<a href=#115 id=115 data-nosnippet>115</a>    <span class="doccomment">/// A fresh link that links the student number to an account.
+<a href=#116 id=116 data-nosnippet>116</a>    </span>FreshLink,
+<a href=#117 id=117 data-nosnippet>117</a>    <span class="doccomment">/// The Sisu address a fresh linking link went to, masked.
+<a href=#118 id=118 data-nosnippet>118</a>    </span>SisuAddressMasked {
+<a href=#119 id=119 data-nosnippet>119</a>        masked: String,
+<a href=#120 id=120 data-nosnippet>120</a>    },
+<a href=#121 id=121 data-nosnippet>121</a>}
+<a href=#122 id=122 data-nosnippet>122</a>
+<a href=#123 id=123 data-nosnippet>123</a><span class="doccomment">/// Which of the four instruction emails one is.
+<a href=#124 id=124 data-nosnippet>124</a></span><span class="attr">#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+<a href=#125 id=125 data-nosnippet>125</a></span><span class="kw">pub enum </span>InstructionEmailKind {
+<a href=#126 id=126 data-nosnippet>126</a>    <span class="doccomment">/// To a Sisu address that belongs to neither account.
+<a href=#127 id=127 data-nosnippet>127</a>    </span>SisuAddress,
+<a href=#128 id=128 data-nosnippet>128</a>    <span class="doccomment">/// To the old account's address.
+<a href=#129 id=129 data-nosnippet>129</a>    </span>HolderAddress,
+<a href=#130 id=130 data-nosnippet>130</a>    <span class="doccomment">/// To the waiting account, with the old address in full.
+<a href=#131 id=131 data-nosnippet>131</a>    </span>Confirmed,
+<a href=#132 id=132 data-nosnippet>132</a>    <span class="doccomment">/// To the waiting account, with the old address masked.
+<a href=#133 id=133 data-nosnippet>133</a>    </span>Unconfirmed,
+<a href=#134 id=134 data-nosnippet>134</a>}
+<a href=#135 id=135 data-nosnippet>135</a>
+<a href=#136 id=136 data-nosnippet>136</a><span class="kw">impl </span>InstructionEmailKind {
+<a href=#137 id=137 data-nosnippet>137</a>    <span class="doccomment">/// The template the email is written from.
+<a href=#138 id=138 data-nosnippet>138</a>    </span><span class="kw">pub fn </span>template_type(<span class="self">self</span>) -&gt; EmailTemplateType {
+<a href=#139 id=139 data-nosnippet>139</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#140 id=140 data-nosnippet>140</a>            <span class="self">Self</span>::SisuAddress =&gt; EmailTemplateType::CreditRegistrationOldAccountSisuAddress,
+<a href=#141 id=141 data-nosnippet>141</a>            <span class="self">Self</span>::HolderAddress =&gt; EmailTemplateType::CreditRegistrationOldAccountHolderAddress,
+<a href=#142 id=142 data-nosnippet>142</a>            <span class="self">Self</span>::Confirmed =&gt; EmailTemplateType::CreditRegistrationOldAccountConfirmed,
+<a href=#143 id=143 data-nosnippet>143</a>            <span class="self">Self</span>::Unconfirmed =&gt; EmailTemplateType::CreditRegistrationOldAccountUnconfirmed,
+<a href=#144 id=144 data-nosnippet>144</a>        }
+<a href=#145 id=145 data-nosnippet>145</a>    }
+<a href=#146 id=146 data-nosnippet>146</a>}
+<a href=#147 id=147 data-nosnippet>147</a>
+<a href=#148 id=148 data-nosnippet>148</a><span class="doccomment">/// One instruction email for an old-account case, with what it reveals.
+<a href=#149 id=149 data-nosnippet>149</a></span><span class="attr">#[derive(Debug, Clone, PartialEq, Eq)]
+<a href=#150 id=150 data-nosnippet>150</a></span><span class="kw">pub struct </span>PlannedInstructionEmail {
+<a href=#151 id=151 data-nosnippet>151</a>    <span class="kw">pub </span>kind: InstructionEmailKind,
+<a href=#152 id=152 data-nosnippet>152</a>    <span class="doccomment">/// In full.
+<a href=#153 id=153 data-nosnippet>153</a>    </span><span class="kw">pub </span>to: String,
+<a href=#154 id=154 data-nosnippet>154</a>    <span class="doccomment">/// `true` when it goes to the waiting account, whose language and name we know.
+<a href=#155 id=155 data-nosnippet>155</a>    </span><span class="kw">pub </span>is_to_this_account: bool,
+<a href=#156 id=156 data-nosnippet>156</a>    <span class="kw">pub </span>reveals: Vec&lt;EmailRevelation&gt;,
+<a href=#157 id=157 data-nosnippet>157</a>    <span class="doccomment">/// The old account's address as this email shows it, in full or masked.
+<a href=#158 id=158 data-nosnippet>158</a>    </span><span class="kw">pub </span>old_address: String,
+<a href=#159 id=159 data-nosnippet>159</a>    <span class="doccomment">/// The waiting account's address as this email shows it; the email to the waiting account does
+<a href=#160 id=160 data-nosnippet>160</a>    /// not show it.
+<a href=#161 id=161 data-nosnippet>161</a>    </span><span class="kw">pub </span>new_address: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#162 id=162 data-nosnippet>162</a>}
+<a href=#163 id=163 data-nosnippet>163</a>
+<a href=#164 id=164 data-nosnippet>164</a><span class="doccomment">/// `address` as an email shows it, in full or masked, and the revelation saying which.
+<a href=#165 id=165 data-nosnippet>165</a></span><span class="kw">fn </span>shown_address(
+<a href=#166 id=166 data-nosnippet>166</a>    address: <span class="kw-2">&amp;</span>str,
+<a href=#167 id=167 data-nosnippet>167</a>    is_in_full: bool,
+<a href=#168 id=168 data-nosnippet>168</a>    in_full: EmailRevelation,
+<a href=#169 id=169 data-nosnippet>169</a>    masked: <span class="kw">impl </span>FnOnce(String) -&gt; EmailRevelation,
+<a href=#170 id=170 data-nosnippet>170</a>) -&gt; (String, EmailRevelation) {
+<a href=#171 id=171 data-nosnippet>171</a>    <span class="kw">if </span>is_in_full {
+<a href=#172 id=172 data-nosnippet>172</a>        (address.to_owned(), in_full)
+<a href=#173 id=173 data-nosnippet>173</a>    } <span class="kw">else </span>{
+<a href=#174 id=174 data-nosnippet>174</a>        <span class="kw">let </span>masked_address = mask_email(address);
+<a href=#175 id=175 data-nosnippet>175</a>        (masked_address.clone(), masked(masked_address))
+<a href=#176 id=176 data-nosnippet>176</a>    }
+<a href=#177 id=177 data-nosnippet>177</a>}
+<a href=#178 id=178 data-nosnippet>178</a>
+<a href=#179 id=179 data-nosnippet>179</a><span class="doccomment">/// The instruction emails for a case: the old account's, then one to a Sisu address belonging to
+<a href=#180 id=180 data-nosnippet>180</a>/// neither account, then the waiting account's.
+<a href=#181 id=181 data-nosnippet>181</a>///
+<a href=#182 id=182 data-nosnippet>182</a>/// `sisu_address` is the address the linking email would use (primary, else secondary). The old
+<a href=#183 id=183 data-nosnippet>183</a>/// account always gets the holder address email, which also fits when the Sisu address is its own.
+<a href=#184 id=184 data-nosnippet>184</a>/// The emails to the old account and to a third Sisu address name the course and show the old
+<a href=#185 id=185 data-nosnippet>185</a>/// address in full; they show the waiting account's address in full only at the confirmed level.
+<a href=#186 id=186 data-nosnippet>186</a>/// The email to the waiting account names the course and shows the old address in full at the
+<a href=#187 id=187 data-nosnippet>187</a>/// confirmed level or when the Sisu address is its own, and otherwise masks the old address and
+<a href=#188 id=188 data-nosnippet>188</a>/// names no course.
+<a href=#189 id=189 data-nosnippet>189</a></span><span class="kw">pub fn </span>plan_instruction_emails(
+<a href=#190 id=190 data-nosnippet>190</a>    sisu_address: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>str&gt;,
+<a href=#191 id=191 data-nosnippet>191</a>    this_account_email: <span class="kw-2">&amp;</span>str,
+<a href=#192 id=192 data-nosnippet>192</a>    other_account_email: <span class="kw-2">&amp;</span>str,
+<a href=#193 id=193 data-nosnippet>193</a>    confidence: SamePersonConfidence,
+<a href=#194 id=194 data-nosnippet>194</a>) -&gt; Vec&lt;PlannedInstructionEmail&gt; {
+<a href=#195 id=195 data-nosnippet>195</a>    <span class="kw">let </span>confirmed = confidence == SamePersonConfidence::Confirmed;
+<a href=#196 id=196 data-nosnippet>196</a>    <span class="kw">let </span>sisu_is_this_account =
+<a href=#197 id=197 data-nosnippet>197</a>        sisu_address.is_some_and(|sisu| is_same_address(sisu, this_account_email));
+<a href=#198 id=198 data-nosnippet>198</a>    <span class="kw">let </span>sisu_is_other_account =
+<a href=#199 id=199 data-nosnippet>199</a>        sisu_address.is_some_and(|sisu| is_same_address(sisu, other_account_email));
+<a href=#200 id=200 data-nosnippet>200</a>    <span class="kw">let </span>(new_address_shown, new_address_revelation) = shown_address(
+<a href=#201 id=201 data-nosnippet>201</a>        this_account_email,
+<a href=#202 id=202 data-nosnippet>202</a>        confirmed,
+<a href=#203 id=203 data-nosnippet>203</a>        EmailRevelation::NewAddressInFull,
+<a href=#204 id=204 data-nosnippet>204</a>        |masked| EmailRevelation::NewAddressMasked { masked },
+<a href=#205 id=205 data-nosnippet>205</a>    );
+<a href=#206 id=206 data-nosnippet>206</a>    <span class="kw">let </span>to_other_than_this_account = |kind, to: <span class="kw-2">&amp;</span>str| PlannedInstructionEmail {
+<a href=#207 id=207 data-nosnippet>207</a>        kind,
+<a href=#208 id=208 data-nosnippet>208</a>        to: to.trim().to_owned(),
+<a href=#209 id=209 data-nosnippet>209</a>        is_to_this_account: <span class="bool-val">false</span>,
+<a href=#210 id=210 data-nosnippet>210</a>        reveals: <span class="macro">vec!</span>[
+<a href=#211 id=211 data-nosnippet>211</a>            EmailRevelation::CourseName,
+<a href=#212 id=212 data-nosnippet>212</a>            EmailRevelation::OldAddressInFull,
+<a href=#213 id=213 data-nosnippet>213</a>            new_address_revelation.clone(),
+<a href=#214 id=214 data-nosnippet>214</a>        ],
+<a href=#215 id=215 data-nosnippet>215</a>        old_address: other_account_email.to_owned(),
+<a href=#216 id=216 data-nosnippet>216</a>        new_address: <span class="prelude-val">Some</span>(new_address_shown.clone()),
+<a href=#217 id=217 data-nosnippet>217</a>    };
+<a href=#218 id=218 data-nosnippet>218</a>
+<a href=#219 id=219 data-nosnippet>219</a>    <span class="kw">let </span><span class="kw-2">mut </span>emails = <span class="macro">vec!</span>[to_other_than_this_account(
+<a href=#220 id=220 data-nosnippet>220</a>        InstructionEmailKind::HolderAddress,
+<a href=#221 id=221 data-nosnippet>221</a>        other_account_email,
+<a href=#222 id=222 data-nosnippet>222</a>    )];
+<a href=#223 id=223 data-nosnippet>223</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(sisu) = sisu_address
+<a href=#224 id=224 data-nosnippet>224</a>        &amp;&amp; !sisu_is_this_account
+<a href=#225 id=225 data-nosnippet>225</a>        &amp;&amp; !sisu_is_other_account
+<a href=#226 id=226 data-nosnippet>226</a>    {
+<a href=#227 id=227 data-nosnippet>227</a>        emails.push(to_other_than_this_account(
+<a href=#228 id=228 data-nosnippet>228</a>            InstructionEmailKind::SisuAddress,
+<a href=#229 id=229 data-nosnippet>229</a>            sisu,
+<a href=#230 id=230 data-nosnippet>230</a>        ));
+<a href=#231 id=231 data-nosnippet>231</a>    }
+<a href=#232 id=232 data-nosnippet>232</a>    <span class="kw">let </span>old_in_full = confirmed || sisu_is_this_account;
+<a href=#233 id=233 data-nosnippet>233</a>    <span class="kw">let </span>(old_address_shown, old_address_revelation) = shown_address(
+<a href=#234 id=234 data-nosnippet>234</a>        other_account_email,
+<a href=#235 id=235 data-nosnippet>235</a>        old_in_full,
+<a href=#236 id=236 data-nosnippet>236</a>        EmailRevelation::OldAddressInFull,
+<a href=#237 id=237 data-nosnippet>237</a>        |masked| EmailRevelation::OldAddressMasked { masked },
+<a href=#238 id=238 data-nosnippet>238</a>    );
+<a href=#239 id=239 data-nosnippet>239</a>    <span class="kw">let </span><span class="kw-2">mut </span>reveals = Vec::new();
+<a href=#240 id=240 data-nosnippet>240</a>    <span class="kw">if </span>old_in_full {
+<a href=#241 id=241 data-nosnippet>241</a>        reveals.push(EmailRevelation::CourseName);
+<a href=#242 id=242 data-nosnippet>242</a>    }
+<a href=#243 id=243 data-nosnippet>243</a>    reveals.push(old_address_revelation);
+<a href=#244 id=244 data-nosnippet>244</a>    emails.push(PlannedInstructionEmail {
+<a href=#245 id=245 data-nosnippet>245</a>        kind: <span class="kw">if </span>old_in_full {
+<a href=#246 id=246 data-nosnippet>246</a>            InstructionEmailKind::Confirmed
+<a href=#247 id=247 data-nosnippet>247</a>        } <span class="kw">else </span>{
+<a href=#248 id=248 data-nosnippet>248</a>            InstructionEmailKind::Unconfirmed
+<a href=#249 id=249 data-nosnippet>249</a>        },
+<a href=#250 id=250 data-nosnippet>250</a>        to: this_account_email.trim().to_owned(),
+<a href=#251 id=251 data-nosnippet>251</a>        is_to_this_account: <span class="bool-val">true</span>,
+<a href=#252 id=252 data-nosnippet>252</a>        reveals,
+<a href=#253 id=253 data-nosnippet>253</a>        old_address: old_address_shown,
+<a href=#254 id=254 data-nosnippet>254</a>        new_address: <span class="prelude-val">None</span>,
+<a href=#255 id=255 data-nosnippet>255</a>    });
+<a href=#256 id=256 data-nosnippet>256</a>    emails
+<a href=#257 id=257 data-nosnippet>257</a>}
 </code></pre></div></section></main></body></html>

@@ -668,202 +668,204 @@
 <a href=#668 id=668 data-nosnippet>668</a>    OR d.report_back_overdue
 <a href=#669 id=669 data-nosnippet>669</a>  )
 <a href=#670 id=670 data-nosnippet>670</a>  AND cr.deleted_at IS NULL
-<a href=#671 id=671 data-nosnippet>671</a>  AND NOT EXISTS (
-<a href=#672 id=672 data-nosnippet>672</a>    SELECT 1
-<a href=#673 id=673 data-nosnippet>673</a>    FROM credit_registration_standing_verdicts sv
-<a href=#674 id=674 data-nosnippet>674</a>    WHERE sv.credit_registration_id = cr.id
-<a href=#675 id=675 data-nosnippet>675</a>  )
-<a href=#676 id=676 data-nosnippet>676</a>  AND (
-<a href=#677 id=677 data-nosnippet>677</a>    $9::uuid [] IS NULL
-<a href=#678 id=678 data-nosnippet>678</a>    OR cr.id = ANY($9)
-<a href=#679 id=679 data-nosnippet>679</a>  )
-<a href=#680 id=680 data-nosnippet>680</a>  AND (
-<a href=#681 id=681 data-nosnippet>681</a>    cr.needs_admin_attention
-<a href=#682 id=682 data-nosnippet>682</a>    OR d.stuck_in_state
-<a href=#683 id=683 data-nosnippet>683</a>    OR d.permanent_error
-<a href=#684 id=684 data-nosnippet>684</a>    OR d.retry_window_expired
-<a href=#685 id=685 data-nosnippet>685</a>    OR d.misregistered
-<a href=#686 id=686 data-nosnippet>686</a>    OR d.too_many_attempts
-<a href=#687 id=687 data-nosnippet>687</a>    OR d.outcome_uncertain
-<a href=#688 id=688 data-nosnippet>688</a>    OR d.partly_registered_overdue
-<a href=#689 id=689 data-nosnippet>689</a>    OR d.verification_gave_up
-<a href=#690 id=690 data-nosnippet>690</a>    OR d.repeatedly_not_registered
-<a href=#691 id=691 data-nosnippet>691</a>    OR d.student_number_stuck
-<a href=#692 id=692 data-nosnippet>692</a>    OR d.report_back_overdue
-<a href=#693 id=693 data-nosnippet>693</a>  )
-<a href=#694 id=694 data-nosnippet>694</a>ORDER BY cr.phase_started_at,
-<a href=#695 id=695 data-nosnippet>695</a>  cr.id
-<a href=#696 id=696 data-nosnippet>696</a>        "#</span>,
-<a href=#697 id=697 data-nosnippet>697</a>        <span class="kw-2">&amp;</span>state_thresholds <span class="kw">as </span><span class="kw-2">&amp;</span>[CreditRegistrationState],
-<a href=#698 id=698 data-nosnippet>698</a>        <span class="kw-2">&amp;</span>threshold_secs <span class="kw">as </span><span class="kw-2">&amp;</span>[f64],
-<a href=#699 id=699 data-nosnippet>699</a>        TOO_MANY_SUBMIT_RETRIES,
-<a href=#700 id=700 data-nosnippet>700</a>        PARTIAL_REGISTRATION_ADMIN_AFTER.num_seconds(),
-<a href=#701 id=701 data-nosnippet>701</a>        VERIFY_MAX_AGE.num_seconds(),
-<a href=#702 id=702 data-nosnippet>702</a>        NOT_REGISTERED_REIMPORT_ADMIN_THRESHOLD,
-<a href=#703 id=703 data-nosnippet>703</a>        rules.account_linking_since,
-<a href=#704 id=704 data-nosnippet>704</a>        STUDENT_NUMBER_STUCK_AFTER_PRESS.num_seconds(),
-<a href=#705 id=705 data-nosnippet>705</a>        only_ids <span class="kw">as </span><span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>[Uuid]&gt;,
-<a href=#706 id=706 data-nosnippet>706</a>        MOOCFI_REPORT_OVERDUE_AFTER.num_seconds(),
-<a href=#707 id=707 data-nosnippet>707</a>    )
-<a href=#708 id=708 data-nosnippet>708</a>    .fetch_all(conn)
-<a href=#709 id=709 data-nosnippet>709</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#710 id=710 data-nosnippet>710</a>    <span class="prelude-val">Ok</span>(res)
-<a href=#711 id=711 data-nosnippet>711</a>}
-<a href=#712 id=712 data-nosnippet>712</a>
-<a href=#713 id=713 data-nosnippet>713</a><span class="doccomment">/// Whether someone has done something about a row since it entered its phase, without taking it off
-<a href=#714 id=714 data-nosnippet>714</a>/// the queue: a reaction is a note or a linking email sent by hand. An older reaction was to a
-<a href=#715 id=715 data-nosnippet>715</a>/// problem the row may no longer have.
-<a href=#716 id=716 data-nosnippet>716</a></span><span class="kw">pub fn </span>is_reacted_to_since(
-<a href=#717 id=717 data-nosnippet>717</a>    phase_started_at: DateTime&lt;Utc&gt;,
-<a href=#718 id=718 data-nosnippet>718</a>    reaction_times: <span class="kw">impl </span>IntoIterator&lt;Item = DateTime&lt;Utc&gt;&gt;,
-<a href=#719 id=719 data-nosnippet>719</a>) -&gt; bool {
-<a href=#720 id=720 data-nosnippet>720</a>    reaction_times
-<a href=#721 id=721 data-nosnippet>721</a>        .into_iter()
-<a href=#722 id=722 data-nosnippet>722</a>        .any(|reacted_at| reacted_at &gt;= phase_started_at)
-<a href=#723 id=723 data-nosnippet>723</a>}
-<a href=#724 id=724 data-nosnippet>724</a>
-<a href=#725 id=725 data-nosnippet>725</a><span class="doccomment">/// The ids of `rows` someone has reacted to, by [`is_reacted_to_since`]. For a caller that has not
-<a href=#726 id=726 data-nosnippet>726</a>/// loaded the notes and the hand-sent linking emails itself.
-<a href=#727 id=727 data-nosnippet>727</a></span><span class="kw">pub async fn </span>get_reacted_ids(
-<a href=#728 id=728 data-nosnippet>728</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
-<a href=#729 id=729 data-nosnippet>729</a>    rows: <span class="kw-2">&amp;</span>[AttentionRegistration],
-<a href=#730 id=730 data-nosnippet>730</a>) -&gt; ModelResult&lt;HashSet&lt;Uuid&gt;&gt; {
-<a href=#731 id=731 data-nosnippet>731</a>    <span class="kw">let </span>ids: Vec&lt;Uuid&gt; = rows.iter().map(|row| row.id).collect();
-<a href=#732 id=732 data-nosnippet>732</a>    <span class="kw">let </span>source_ids: Vec&lt;Uuid&gt; = rows
-<a href=#733 id=733 data-nosnippet>733</a>        .iter()
-<a href=#734 id=734 data-nosnippet>734</a>        .map(|row| row.course_or_target_id)
-<a href=#735 id=735 data-nosnippet>735</a>        .collect::&lt;HashSet&lt;<span class="kw">_</span>&gt;&gt;()
-<a href=#736 id=736 data-nosnippet>736</a>        .into_iter()
-<a href=#737 id=737 data-nosnippet>737</a>        .collect();
-<a href=#738 id=738 data-nosnippet>738</a>    <span class="kw">let </span>reaction_times = <span class="kw">crate</span>::credit_registration_admin_actions::get_latest_reaction_times(
-<a href=#739 id=739 data-nosnippet>739</a>        conn,
-<a href=#740 id=740 data-nosnippet>740</a>        <span class="kw-2">&amp;</span>ids,
-<a href=#741 id=741 data-nosnippet>741</a>        <span class="kw-2">&amp;</span>source_ids,
-<a href=#742 id=742 data-nosnippet>742</a>    )
-<a href=#743 id=743 data-nosnippet>743</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#744 id=744 data-nosnippet>744</a>    <span class="prelude-val">Ok</span>(rows
-<a href=#745 id=745 data-nosnippet>745</a>        .iter()
-<a href=#746 id=746 data-nosnippet>746</a>        .filter(|row| {
-<a href=#747 id=747 data-nosnippet>747</a>            is_reacted_to_since(row.phase_started_at, reaction_times.get(<span class="kw-2">&amp;</span>row.id).copied())
-<a href=#748 id=748 data-nosnippet>748</a>        })
-<a href=#749 id=749 data-nosnippet>749</a>        .map(|row| row.id)
-<a href=#750 id=750 data-nosnippet>750</a>        .collect())
-<a href=#751 id=751 data-nosnippet>751</a>}
-<a href=#752 id=752 data-nosnippet>752</a>
-<a href=#753 id=753 data-nosnippet>753</a><span class="doccomment">/// The canonical Needs attention count: what the tab badge, the overview and the daily snapshot
-<a href=#754 id=754 data-nosnippet>754</a>/// show.
-<a href=#755 id=755 data-nosnippet>755</a></span><span class="kw">pub async fn </span>count_needing_attention(
-<a href=#756 id=756 data-nosnippet>756</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
-<a href=#757 id=757 data-nosnippet>757</a>    rules: <span class="kw-2">&amp;</span>AttentionRules,
-<a href=#758 id=758 data-nosnippet>758</a>) -&gt; ModelResult&lt;i64&gt; {
-<a href=#759 id=759 data-nosnippet>759</a>    <span class="kw">let </span>rows = get_attention_items(conn, rules, <span class="prelude-val">None</span>).<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#760 id=760 data-nosnippet>760</a>    <span class="prelude-val">Ok</span>(rows
-<a href=#761 id=761 data-nosnippet>761</a>        .iter()
-<a href=#762 id=762 data-nosnippet>762</a>        .filter(|row| row.standing(<span class="kw-2">&amp;</span>rules.blocking) == AttentionStanding::NeedsAttention)
-<a href=#763 id=763 data-nosnippet>763</a>        .count() <span class="kw">as </span>i64)
-<a href=#764 id=764 data-nosnippet>764</a>}
-<a href=#765 id=765 data-nosnippet>765</a>
-<a href=#766 id=766 data-nosnippet>766</a><span class="doccomment">/// One dismissal still in force or recently made, for the "Dismissed recently" section.
-<a href=#767 id=767 data-nosnippet>767</a></span><span class="attr">#[derive(Debug, Clone, PartialEq)]
-<a href=#768 id=768 data-nosnippet>768</a></span><span class="kw">pub struct </span>AttentionDismissal {
-<a href=#769 id=769 data-nosnippet>769</a>    <span class="kw">pub </span>credit_registration_id: Uuid,
-<a href=#770 id=770 data-nosnippet>770</a>    <span class="kw">pub </span>user_id: Uuid,
-<a href=#771 id=771 data-nosnippet>771</a>    <span class="kw">pub </span>first_name: <span class="prelude-ty">Option</span>&lt;String&gt;,
-<a href=#772 id=772 data-nosnippet>772</a>    <span class="kw">pub </span>last_name: <span class="prelude-ty">Option</span>&lt;String&gt;,
-<a href=#773 id=773 data-nosnippet>773</a>    <span class="kw">pub </span>email: <span class="prelude-ty">Option</span>&lt;String&gt;,
-<a href=#774 id=774 data-nosnippet>774</a>    <span class="doccomment">/// `None` on a mooc.fi row.
-<a href=#775 id=775 data-nosnippet>775</a>    </span><span class="kw">pub </span>course_id: <span class="prelude-ty">Option</span>&lt;Uuid&gt;,
-<a href=#776 id=776 data-nosnippet>776</a>    <span class="doccomment">/// The course's name, or "mooc.fi: " and the target's name.
-<a href=#777 id=777 data-nosnippet>777</a>    </span><span class="kw">pub </span>course_name: String,
-<a href=#778 id=778 data-nosnippet>778</a>    <span class="kw">pub </span>external_credit_target_id: <span class="prelude-ty">Option</span>&lt;Uuid&gt;,
-<a href=#779 id=779 data-nosnippet>779</a>    <span class="kw">pub </span>dismissed_reasons: Vec&lt;AttentionReason&gt;,
-<a href=#780 id=780 data-nosnippet>780</a>    <span class="kw">pub </span>dismissed_at: DateTime&lt;Utc&gt;,
-<a href=#781 id=781 data-nosnippet>781</a>    <span class="kw">pub </span>dismissed_by_user_id: Uuid,
-<a href=#782 id=782 data-nosnippet>782</a>    <span class="kw">pub </span>dismissed_by_first_name: <span class="prelude-ty">Option</span>&lt;String&gt;,
-<a href=#783 id=783 data-nosnippet>783</a>    <span class="kw">pub </span>dismissed_by_last_name: <span class="prelude-ty">Option</span>&lt;String&gt;,
-<a href=#784 id=784 data-nosnippet>784</a>    <span class="kw">pub </span>reason: String,
-<a href=#785 id=785 data-nosnippet>785</a>}
-<a href=#786 id=786 data-nosnippet>786</a>
-<a href=#787 id=787 data-nosnippet>787</a><span class="doccomment">/// Dismissals made since `since`, newest first.
-<a href=#788 id=788 data-nosnippet>788</a></span><span class="kw">pub async fn </span>get_dismissals_since(
-<a href=#789 id=789 data-nosnippet>789</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
-<a href=#790 id=790 data-nosnippet>790</a>    since: DateTime&lt;Utc&gt;,
-<a href=#791 id=791 data-nosnippet>791</a>    limit: i64,
-<a href=#792 id=792 data-nosnippet>792</a>) -&gt; ModelResult&lt;Vec&lt;AttentionDismissal&gt;&gt; {
-<a href=#793 id=793 data-nosnippet>793</a>    <span class="kw">let </span>res = <span class="macro">sqlx::query_as!</span>(
-<a href=#794 id=794 data-nosnippet>794</a>        AttentionDismissal,
-<a href=#795 id=795 data-nosnippet>795</a>        <span class="string">r#"
-<a href=#796 id=796 data-nosnippet>796</a>SELECT dis.credit_registration_id,
-<a href=#797 id=797 data-nosnippet>797</a>  cr.user_id,
-<a href=#798 id=798 data-nosnippet>798</a>  ud.first_name AS "first_name?",
-<a href=#799 id=799 data-nosnippet>799</a>  ud.last_name AS "last_name?",
-<a href=#800 id=800 data-nosnippet>800</a>  ud.email AS "email?",
-<a href=#801 id=801 data-nosnippet>801</a>  cr.course_id,
-<a href=#802 id=802 data-nosnippet>802</a>  COALESCE(c.name, 'mooc.fi: ' || t.name) AS "course_name!",
-<a href=#803 id=803 data-nosnippet>803</a>  cr.external_credit_target_id,
-<a href=#804 id=804 data-nosnippet>804</a>  dis.dismissed_reasons AS "dismissed_reasons: Vec&lt;AttentionReason&gt;",
-<a href=#805 id=805 data-nosnippet>805</a>  dis.created_at AS dismissed_at,
-<a href=#806 id=806 data-nosnippet>806</a>  dis.dismissed_by_user_id,
-<a href=#807 id=807 data-nosnippet>807</a>  actor.first_name AS "dismissed_by_first_name?",
-<a href=#808 id=808 data-nosnippet>808</a>  actor.last_name AS "dismissed_by_last_name?",
-<a href=#809 id=809 data-nosnippet>809</a>  dis.reason
-<a href=#810 id=810 data-nosnippet>810</a>FROM credit_registration_attention_dismissals dis
-<a href=#811 id=811 data-nosnippet>811</a>  JOIN credit_registrations cr ON cr.id = dis.credit_registration_id
-<a href=#812 id=812 data-nosnippet>812</a>  LEFT JOIN courses c ON c.id = cr.course_id
-<a href=#813 id=813 data-nosnippet>813</a>  LEFT JOIN external_credit_targets t ON t.id = cr.external_credit_target_id
-<a href=#814 id=814 data-nosnippet>814</a>  LEFT JOIN user_details ud ON ud.user_id = cr.user_id
-<a href=#815 id=815 data-nosnippet>815</a>  LEFT JOIN user_details actor ON actor.user_id = dis.dismissed_by_user_id
-<a href=#816 id=816 data-nosnippet>816</a>WHERE dis.deleted_at IS NULL
-<a href=#817 id=817 data-nosnippet>817</a>  AND dis.created_at &gt;= $1
-<a href=#818 id=818 data-nosnippet>818</a>ORDER BY dis.created_at DESC
-<a href=#819 id=819 data-nosnippet>819</a>LIMIT $2
-<a href=#820 id=820 data-nosnippet>820</a>        "#</span>,
-<a href=#821 id=821 data-nosnippet>821</a>        since,
-<a href=#822 id=822 data-nosnippet>822</a>        limit,
-<a href=#823 id=823 data-nosnippet>823</a>    )
-<a href=#824 id=824 data-nosnippet>824</a>    .fetch_all(conn)
-<a href=#825 id=825 data-nosnippet>825</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#826 id=826 data-nosnippet>826</a>    <span class="prelude-val">Ok</span>(res)
-<a href=#827 id=827 data-nosnippet>827</a>}
-<a href=#828 id=828 data-nosnippet>828</a>
-<a href=#829 id=829 data-nosnippet>829</a><span class="doccomment">/// Takes a row off the queue for as long as it carries only `reasons`, replacing any earlier
-<a href=#830 id=830 data-nosnippet>830</a>/// dismissal of it. Call in the transaction that records the audit action.
-<a href=#831 id=831 data-nosnippet>831</a></span><span class="kw">pub async fn </span>dismiss_attention(
-<a href=#832 id=832 data-nosnippet>832</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
-<a href=#833 id=833 data-nosnippet>833</a>    credit_registration_id: Uuid,
-<a href=#834 id=834 data-nosnippet>834</a>    reasons: <span class="kw-2">&amp;</span>[AttentionReason],
-<a href=#835 id=835 data-nosnippet>835</a>    dismissed_by_user_id: Uuid,
-<a href=#836 id=836 data-nosnippet>836</a>    reason: <span class="kw-2">&amp;</span>str,
-<a href=#837 id=837 data-nosnippet>837</a>) -&gt; ModelResult&lt;Uuid&gt; {
-<a href=#838 id=838 data-nosnippet>838</a>    <span class="macro">sqlx::query!</span>(
-<a href=#839 id=839 data-nosnippet>839</a>        <span class="string">r#"
-<a href=#840 id=840 data-nosnippet>840</a>UPDATE credit_registration_attention_dismissals
-<a href=#841 id=841 data-nosnippet>841</a>SET deleted_at = now()
-<a href=#842 id=842 data-nosnippet>842</a>WHERE credit_registration_id = $1
-<a href=#843 id=843 data-nosnippet>843</a>  AND deleted_at IS NULL
-<a href=#844 id=844 data-nosnippet>844</a>        "#</span>,
-<a href=#845 id=845 data-nosnippet>845</a>        credit_registration_id,
-<a href=#846 id=846 data-nosnippet>846</a>    )
-<a href=#847 id=847 data-nosnippet>847</a>    .execute(<span class="kw-2">&amp;mut *</span>conn)
-<a href=#848 id=848 data-nosnippet>848</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#849 id=849 data-nosnippet>849</a>    <span class="kw">let </span>id = <span class="macro">sqlx::query_scalar!</span>(
-<a href=#850 id=850 data-nosnippet>850</a>        <span class="string">r#"
-<a href=#851 id=851 data-nosnippet>851</a>INSERT INTO credit_registration_attention_dismissals (
-<a href=#852 id=852 data-nosnippet>852</a>    credit_registration_id,
-<a href=#853 id=853 data-nosnippet>853</a>    dismissed_reasons,
-<a href=#854 id=854 data-nosnippet>854</a>    dismissed_by_user_id,
-<a href=#855 id=855 data-nosnippet>855</a>    reason
-<a href=#856 id=856 data-nosnippet>856</a>  )
-<a href=#857 id=857 data-nosnippet>857</a>VALUES ($1, $2, $3, $4)
-<a href=#858 id=858 data-nosnippet>858</a>RETURNING id
-<a href=#859 id=859 data-nosnippet>859</a>        "#</span>,
-<a href=#860 id=860 data-nosnippet>860</a>        credit_registration_id,
-<a href=#861 id=861 data-nosnippet>861</a>        reasons <span class="kw">as </span><span class="kw-2">&amp;</span>[AttentionReason],
-<a href=#862 id=862 data-nosnippet>862</a>        dismissed_by_user_id,
-<a href=#863 id=863 data-nosnippet>863</a>        reason,
-<a href=#864 id=864 data-nosnippet>864</a>    )
-<a href=#865 id=865 data-nosnippet>865</a>    .fetch_one(conn)
-<a href=#866 id=866 data-nosnippet>866</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#867 id=867 data-nosnippet>867</a>    <span class="prelude-val">Ok</span>(id)
-<a href=#868 id=868 data-nosnippet>868</a>}
+<a href=#671 id=671 data-nosnippet>671</a>  -- Staff already judged these and sent the student a fresh link; the reminder is automatic.
+<a href=#672 id=672 data-nosnippet>672</a>  AND cr.state &lt;&gt; 'likely_ignoring_linking_emails'
+<a href=#673 id=673 data-nosnippet>673</a>  AND NOT EXISTS (
+<a href=#674 id=674 data-nosnippet>674</a>    SELECT 1
+<a href=#675 id=675 data-nosnippet>675</a>    FROM credit_registration_standing_verdicts sv
+<a href=#676 id=676 data-nosnippet>676</a>    WHERE sv.credit_registration_id = cr.id
+<a href=#677 id=677 data-nosnippet>677</a>  )
+<a href=#678 id=678 data-nosnippet>678</a>  AND (
+<a href=#679 id=679 data-nosnippet>679</a>    $9::uuid [] IS NULL
+<a href=#680 id=680 data-nosnippet>680</a>    OR cr.id = ANY($9)
+<a href=#681 id=681 data-nosnippet>681</a>  )
+<a href=#682 id=682 data-nosnippet>682</a>  AND (
+<a href=#683 id=683 data-nosnippet>683</a>    cr.needs_admin_attention
+<a href=#684 id=684 data-nosnippet>684</a>    OR d.stuck_in_state
+<a href=#685 id=685 data-nosnippet>685</a>    OR d.permanent_error
+<a href=#686 id=686 data-nosnippet>686</a>    OR d.retry_window_expired
+<a href=#687 id=687 data-nosnippet>687</a>    OR d.misregistered
+<a href=#688 id=688 data-nosnippet>688</a>    OR d.too_many_attempts
+<a href=#689 id=689 data-nosnippet>689</a>    OR d.outcome_uncertain
+<a href=#690 id=690 data-nosnippet>690</a>    OR d.partly_registered_overdue
+<a href=#691 id=691 data-nosnippet>691</a>    OR d.verification_gave_up
+<a href=#692 id=692 data-nosnippet>692</a>    OR d.repeatedly_not_registered
+<a href=#693 id=693 data-nosnippet>693</a>    OR d.student_number_stuck
+<a href=#694 id=694 data-nosnippet>694</a>    OR d.report_back_overdue
+<a href=#695 id=695 data-nosnippet>695</a>  )
+<a href=#696 id=696 data-nosnippet>696</a>ORDER BY cr.phase_started_at,
+<a href=#697 id=697 data-nosnippet>697</a>  cr.id
+<a href=#698 id=698 data-nosnippet>698</a>        "#</span>,
+<a href=#699 id=699 data-nosnippet>699</a>        <span class="kw-2">&amp;</span>state_thresholds <span class="kw">as </span><span class="kw-2">&amp;</span>[CreditRegistrationState],
+<a href=#700 id=700 data-nosnippet>700</a>        <span class="kw-2">&amp;</span>threshold_secs <span class="kw">as </span><span class="kw-2">&amp;</span>[f64],
+<a href=#701 id=701 data-nosnippet>701</a>        TOO_MANY_SUBMIT_RETRIES,
+<a href=#702 id=702 data-nosnippet>702</a>        PARTIAL_REGISTRATION_ADMIN_AFTER.num_seconds(),
+<a href=#703 id=703 data-nosnippet>703</a>        VERIFY_MAX_AGE.num_seconds(),
+<a href=#704 id=704 data-nosnippet>704</a>        NOT_REGISTERED_REIMPORT_ADMIN_THRESHOLD,
+<a href=#705 id=705 data-nosnippet>705</a>        rules.account_linking_since,
+<a href=#706 id=706 data-nosnippet>706</a>        STUDENT_NUMBER_STUCK_AFTER_PRESS.num_seconds(),
+<a href=#707 id=707 data-nosnippet>707</a>        only_ids <span class="kw">as </span><span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>[Uuid]&gt;,
+<a href=#708 id=708 data-nosnippet>708</a>        MOOCFI_REPORT_OVERDUE_AFTER.num_seconds(),
+<a href=#709 id=709 data-nosnippet>709</a>    )
+<a href=#710 id=710 data-nosnippet>710</a>    .fetch_all(conn)
+<a href=#711 id=711 data-nosnippet>711</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#712 id=712 data-nosnippet>712</a>    <span class="prelude-val">Ok</span>(res)
+<a href=#713 id=713 data-nosnippet>713</a>}
+<a href=#714 id=714 data-nosnippet>714</a>
+<a href=#715 id=715 data-nosnippet>715</a><span class="doccomment">/// Whether someone has done something about a row since it entered its phase, without taking it off
+<a href=#716 id=716 data-nosnippet>716</a>/// the queue: a reaction is a note or a linking email sent by hand. An older reaction was to a
+<a href=#717 id=717 data-nosnippet>717</a>/// problem the row may no longer have.
+<a href=#718 id=718 data-nosnippet>718</a></span><span class="kw">pub fn </span>is_reacted_to_since(
+<a href=#719 id=719 data-nosnippet>719</a>    phase_started_at: DateTime&lt;Utc&gt;,
+<a href=#720 id=720 data-nosnippet>720</a>    reaction_times: <span class="kw">impl </span>IntoIterator&lt;Item = DateTime&lt;Utc&gt;&gt;,
+<a href=#721 id=721 data-nosnippet>721</a>) -&gt; bool {
+<a href=#722 id=722 data-nosnippet>722</a>    reaction_times
+<a href=#723 id=723 data-nosnippet>723</a>        .into_iter()
+<a href=#724 id=724 data-nosnippet>724</a>        .any(|reacted_at| reacted_at &gt;= phase_started_at)
+<a href=#725 id=725 data-nosnippet>725</a>}
+<a href=#726 id=726 data-nosnippet>726</a>
+<a href=#727 id=727 data-nosnippet>727</a><span class="doccomment">/// The ids of `rows` someone has reacted to, by [`is_reacted_to_since`]. For a caller that has not
+<a href=#728 id=728 data-nosnippet>728</a>/// loaded the notes and the hand-sent linking emails itself.
+<a href=#729 id=729 data-nosnippet>729</a></span><span class="kw">pub async fn </span>get_reacted_ids(
+<a href=#730 id=730 data-nosnippet>730</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
+<a href=#731 id=731 data-nosnippet>731</a>    rows: <span class="kw-2">&amp;</span>[AttentionRegistration],
+<a href=#732 id=732 data-nosnippet>732</a>) -&gt; ModelResult&lt;HashSet&lt;Uuid&gt;&gt; {
+<a href=#733 id=733 data-nosnippet>733</a>    <span class="kw">let </span>ids: Vec&lt;Uuid&gt; = rows.iter().map(|row| row.id).collect();
+<a href=#734 id=734 data-nosnippet>734</a>    <span class="kw">let </span>source_ids: Vec&lt;Uuid&gt; = rows
+<a href=#735 id=735 data-nosnippet>735</a>        .iter()
+<a href=#736 id=736 data-nosnippet>736</a>        .map(|row| row.course_or_target_id)
+<a href=#737 id=737 data-nosnippet>737</a>        .collect::&lt;HashSet&lt;<span class="kw">_</span>&gt;&gt;()
+<a href=#738 id=738 data-nosnippet>738</a>        .into_iter()
+<a href=#739 id=739 data-nosnippet>739</a>        .collect();
+<a href=#740 id=740 data-nosnippet>740</a>    <span class="kw">let </span>reaction_times = <span class="kw">crate</span>::credit_registration_admin_actions::get_latest_reaction_times(
+<a href=#741 id=741 data-nosnippet>741</a>        conn,
+<a href=#742 id=742 data-nosnippet>742</a>        <span class="kw-2">&amp;</span>ids,
+<a href=#743 id=743 data-nosnippet>743</a>        <span class="kw-2">&amp;</span>source_ids,
+<a href=#744 id=744 data-nosnippet>744</a>    )
+<a href=#745 id=745 data-nosnippet>745</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#746 id=746 data-nosnippet>746</a>    <span class="prelude-val">Ok</span>(rows
+<a href=#747 id=747 data-nosnippet>747</a>        .iter()
+<a href=#748 id=748 data-nosnippet>748</a>        .filter(|row| {
+<a href=#749 id=749 data-nosnippet>749</a>            is_reacted_to_since(row.phase_started_at, reaction_times.get(<span class="kw-2">&amp;</span>row.id).copied())
+<a href=#750 id=750 data-nosnippet>750</a>        })
+<a href=#751 id=751 data-nosnippet>751</a>        .map(|row| row.id)
+<a href=#752 id=752 data-nosnippet>752</a>        .collect())
+<a href=#753 id=753 data-nosnippet>753</a>}
+<a href=#754 id=754 data-nosnippet>754</a>
+<a href=#755 id=755 data-nosnippet>755</a><span class="doccomment">/// The canonical Needs attention count: what the tab badge, the overview and the daily snapshot
+<a href=#756 id=756 data-nosnippet>756</a>/// show.
+<a href=#757 id=757 data-nosnippet>757</a></span><span class="kw">pub async fn </span>count_needing_attention(
+<a href=#758 id=758 data-nosnippet>758</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
+<a href=#759 id=759 data-nosnippet>759</a>    rules: <span class="kw-2">&amp;</span>AttentionRules,
+<a href=#760 id=760 data-nosnippet>760</a>) -&gt; ModelResult&lt;i64&gt; {
+<a href=#761 id=761 data-nosnippet>761</a>    <span class="kw">let </span>rows = get_attention_items(conn, rules, <span class="prelude-val">None</span>).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#762 id=762 data-nosnippet>762</a>    <span class="prelude-val">Ok</span>(rows
+<a href=#763 id=763 data-nosnippet>763</a>        .iter()
+<a href=#764 id=764 data-nosnippet>764</a>        .filter(|row| row.standing(<span class="kw-2">&amp;</span>rules.blocking) == AttentionStanding::NeedsAttention)
+<a href=#765 id=765 data-nosnippet>765</a>        .count() <span class="kw">as </span>i64)
+<a href=#766 id=766 data-nosnippet>766</a>}
+<a href=#767 id=767 data-nosnippet>767</a>
+<a href=#768 id=768 data-nosnippet>768</a><span class="doccomment">/// One dismissal still in force or recently made, for the "Dismissed recently" section.
+<a href=#769 id=769 data-nosnippet>769</a></span><span class="attr">#[derive(Debug, Clone, PartialEq)]
+<a href=#770 id=770 data-nosnippet>770</a></span><span class="kw">pub struct </span>AttentionDismissal {
+<a href=#771 id=771 data-nosnippet>771</a>    <span class="kw">pub </span>credit_registration_id: Uuid,
+<a href=#772 id=772 data-nosnippet>772</a>    <span class="kw">pub </span>user_id: Uuid,
+<a href=#773 id=773 data-nosnippet>773</a>    <span class="kw">pub </span>first_name: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#774 id=774 data-nosnippet>774</a>    <span class="kw">pub </span>last_name: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#775 id=775 data-nosnippet>775</a>    <span class="kw">pub </span>email: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#776 id=776 data-nosnippet>776</a>    <span class="doccomment">/// `None` on a mooc.fi row.
+<a href=#777 id=777 data-nosnippet>777</a>    </span><span class="kw">pub </span>course_id: <span class="prelude-ty">Option</span>&lt;Uuid&gt;,
+<a href=#778 id=778 data-nosnippet>778</a>    <span class="doccomment">/// The course's name, or "mooc.fi: " and the target's name.
+<a href=#779 id=779 data-nosnippet>779</a>    </span><span class="kw">pub </span>course_name: String,
+<a href=#780 id=780 data-nosnippet>780</a>    <span class="kw">pub </span>external_credit_target_id: <span class="prelude-ty">Option</span>&lt;Uuid&gt;,
+<a href=#781 id=781 data-nosnippet>781</a>    <span class="kw">pub </span>dismissed_reasons: Vec&lt;AttentionReason&gt;,
+<a href=#782 id=782 data-nosnippet>782</a>    <span class="kw">pub </span>dismissed_at: DateTime&lt;Utc&gt;,
+<a href=#783 id=783 data-nosnippet>783</a>    <span class="kw">pub </span>dismissed_by_user_id: Uuid,
+<a href=#784 id=784 data-nosnippet>784</a>    <span class="kw">pub </span>dismissed_by_first_name: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#785 id=785 data-nosnippet>785</a>    <span class="kw">pub </span>dismissed_by_last_name: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#786 id=786 data-nosnippet>786</a>    <span class="kw">pub </span>reason: String,
+<a href=#787 id=787 data-nosnippet>787</a>}
+<a href=#788 id=788 data-nosnippet>788</a>
+<a href=#789 id=789 data-nosnippet>789</a><span class="doccomment">/// Dismissals made since `since`, newest first.
+<a href=#790 id=790 data-nosnippet>790</a></span><span class="kw">pub async fn </span>get_dismissals_since(
+<a href=#791 id=791 data-nosnippet>791</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
+<a href=#792 id=792 data-nosnippet>792</a>    since: DateTime&lt;Utc&gt;,
+<a href=#793 id=793 data-nosnippet>793</a>    limit: i64,
+<a href=#794 id=794 data-nosnippet>794</a>) -&gt; ModelResult&lt;Vec&lt;AttentionDismissal&gt;&gt; {
+<a href=#795 id=795 data-nosnippet>795</a>    <span class="kw">let </span>res = <span class="macro">sqlx::query_as!</span>(
+<a href=#796 id=796 data-nosnippet>796</a>        AttentionDismissal,
+<a href=#797 id=797 data-nosnippet>797</a>        <span class="string">r#"
+<a href=#798 id=798 data-nosnippet>798</a>SELECT dis.credit_registration_id,
+<a href=#799 id=799 data-nosnippet>799</a>  cr.user_id,
+<a href=#800 id=800 data-nosnippet>800</a>  ud.first_name AS "first_name?",
+<a href=#801 id=801 data-nosnippet>801</a>  ud.last_name AS "last_name?",
+<a href=#802 id=802 data-nosnippet>802</a>  ud.email AS "email?",
+<a href=#803 id=803 data-nosnippet>803</a>  cr.course_id,
+<a href=#804 id=804 data-nosnippet>804</a>  COALESCE(c.name, 'mooc.fi: ' || t.name) AS "course_name!",
+<a href=#805 id=805 data-nosnippet>805</a>  cr.external_credit_target_id,
+<a href=#806 id=806 data-nosnippet>806</a>  dis.dismissed_reasons AS "dismissed_reasons: Vec&lt;AttentionReason&gt;",
+<a href=#807 id=807 data-nosnippet>807</a>  dis.created_at AS dismissed_at,
+<a href=#808 id=808 data-nosnippet>808</a>  dis.dismissed_by_user_id,
+<a href=#809 id=809 data-nosnippet>809</a>  actor.first_name AS "dismissed_by_first_name?",
+<a href=#810 id=810 data-nosnippet>810</a>  actor.last_name AS "dismissed_by_last_name?",
+<a href=#811 id=811 data-nosnippet>811</a>  dis.reason
+<a href=#812 id=812 data-nosnippet>812</a>FROM credit_registration_attention_dismissals dis
+<a href=#813 id=813 data-nosnippet>813</a>  JOIN credit_registrations cr ON cr.id = dis.credit_registration_id
+<a href=#814 id=814 data-nosnippet>814</a>  LEFT JOIN courses c ON c.id = cr.course_id
+<a href=#815 id=815 data-nosnippet>815</a>  LEFT JOIN external_credit_targets t ON t.id = cr.external_credit_target_id
+<a href=#816 id=816 data-nosnippet>816</a>  LEFT JOIN user_details ud ON ud.user_id = cr.user_id
+<a href=#817 id=817 data-nosnippet>817</a>  LEFT JOIN user_details actor ON actor.user_id = dis.dismissed_by_user_id
+<a href=#818 id=818 data-nosnippet>818</a>WHERE dis.deleted_at IS NULL
+<a href=#819 id=819 data-nosnippet>819</a>  AND dis.created_at &gt;= $1
+<a href=#820 id=820 data-nosnippet>820</a>ORDER BY dis.created_at DESC
+<a href=#821 id=821 data-nosnippet>821</a>LIMIT $2
+<a href=#822 id=822 data-nosnippet>822</a>        "#</span>,
+<a href=#823 id=823 data-nosnippet>823</a>        since,
+<a href=#824 id=824 data-nosnippet>824</a>        limit,
+<a href=#825 id=825 data-nosnippet>825</a>    )
+<a href=#826 id=826 data-nosnippet>826</a>    .fetch_all(conn)
+<a href=#827 id=827 data-nosnippet>827</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#828 id=828 data-nosnippet>828</a>    <span class="prelude-val">Ok</span>(res)
+<a href=#829 id=829 data-nosnippet>829</a>}
+<a href=#830 id=830 data-nosnippet>830</a>
+<a href=#831 id=831 data-nosnippet>831</a><span class="doccomment">/// Takes a row off the queue for as long as it carries only `reasons`, replacing any earlier
+<a href=#832 id=832 data-nosnippet>832</a>/// dismissal of it. Call in the transaction that records the audit action.
+<a href=#833 id=833 data-nosnippet>833</a></span><span class="kw">pub async fn </span>dismiss_attention(
+<a href=#834 id=834 data-nosnippet>834</a>    conn: <span class="kw-2">&amp;mut </span>PgConnection,
+<a href=#835 id=835 data-nosnippet>835</a>    credit_registration_id: Uuid,
+<a href=#836 id=836 data-nosnippet>836</a>    reasons: <span class="kw-2">&amp;</span>[AttentionReason],
+<a href=#837 id=837 data-nosnippet>837</a>    dismissed_by_user_id: Uuid,
+<a href=#838 id=838 data-nosnippet>838</a>    reason: <span class="kw-2">&amp;</span>str,
+<a href=#839 id=839 data-nosnippet>839</a>) -&gt; ModelResult&lt;Uuid&gt; {
+<a href=#840 id=840 data-nosnippet>840</a>    <span class="macro">sqlx::query!</span>(
+<a href=#841 id=841 data-nosnippet>841</a>        <span class="string">r#"
+<a href=#842 id=842 data-nosnippet>842</a>UPDATE credit_registration_attention_dismissals
+<a href=#843 id=843 data-nosnippet>843</a>SET deleted_at = now()
+<a href=#844 id=844 data-nosnippet>844</a>WHERE credit_registration_id = $1
+<a href=#845 id=845 data-nosnippet>845</a>  AND deleted_at IS NULL
+<a href=#846 id=846 data-nosnippet>846</a>        "#</span>,
+<a href=#847 id=847 data-nosnippet>847</a>        credit_registration_id,
+<a href=#848 id=848 data-nosnippet>848</a>    )
+<a href=#849 id=849 data-nosnippet>849</a>    .execute(<span class="kw-2">&amp;mut *</span>conn)
+<a href=#850 id=850 data-nosnippet>850</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#851 id=851 data-nosnippet>851</a>    <span class="kw">let </span>id = <span class="macro">sqlx::query_scalar!</span>(
+<a href=#852 id=852 data-nosnippet>852</a>        <span class="string">r#"
+<a href=#853 id=853 data-nosnippet>853</a>INSERT INTO credit_registration_attention_dismissals (
+<a href=#854 id=854 data-nosnippet>854</a>    credit_registration_id,
+<a href=#855 id=855 data-nosnippet>855</a>    dismissed_reasons,
+<a href=#856 id=856 data-nosnippet>856</a>    dismissed_by_user_id,
+<a href=#857 id=857 data-nosnippet>857</a>    reason
+<a href=#858 id=858 data-nosnippet>858</a>  )
+<a href=#859 id=859 data-nosnippet>859</a>VALUES ($1, $2, $3, $4)
+<a href=#860 id=860 data-nosnippet>860</a>RETURNING id
+<a href=#861 id=861 data-nosnippet>861</a>        "#</span>,
+<a href=#862 id=862 data-nosnippet>862</a>        credit_registration_id,
+<a href=#863 id=863 data-nosnippet>863</a>        reasons <span class="kw">as </span><span class="kw-2">&amp;</span>[AttentionReason],
+<a href=#864 id=864 data-nosnippet>864</a>        dismissed_by_user_id,
+<a href=#865 id=865 data-nosnippet>865</a>        reason,
+<a href=#866 id=866 data-nosnippet>866</a>    )
+<a href=#867 id=867 data-nosnippet>867</a>    .fetch_one(conn)
+<a href=#868 id=868 data-nosnippet>868</a>    .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#869 id=869 data-nosnippet>869</a>    <span class="prelude-val">Ok</span>(id)
+<a href=#870 id=870 data-nosnippet>870</a>}
 </code></pre></div></section></main></body></html>

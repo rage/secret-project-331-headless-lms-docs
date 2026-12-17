@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["format_date","queue_instruction_email","queue_verdict_email","registration_email_facts","student_number_settings_url","template_id"],"struct":["RegistrationEmailFacts"]};
+window.SIDEBAR_ITEMS = {"enum":["NoticeRecipient"],"fn":["count_likely_ignoring","format_date","queue_instruction_email","queue_verdict_email","registration_email_facts","student_number_settings_url","template_id"],"struct":["LikelyIgnoringNotices","MissingNoticeTemplate","RegistrationEmailFacts"]};

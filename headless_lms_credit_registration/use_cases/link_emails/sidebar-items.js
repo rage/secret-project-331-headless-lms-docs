@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"constant":["QUEUE_LIMIT","TEMPLATE"],"fn":["placeholders","run"]};
+window.SIDEBAR_ITEMS = {"constant":["QUEUE_LIMIT"],"fn":["placeholders","run","template_label"]};

@@ -166,10 +166,10 @@
 <a href=#166 id=166 data-nosnippet>166</a>        }
 <a href=#167 id=167 data-nosnippet>167</a>    }
 <a href=#168 id=168 data-nosnippet>168</a>
-<a href=#169 id=169 data-nosnippet>169</a>    <span class="doccomment">/// What this row is waiting on, or `None` where it is not waiting at all: outside `pending` the
-<a href=#170 id=170 data-nosnippet>170</a>    /// preconditions say nothing about why the row is where it is.
-<a href=#171 id=171 data-nosnippet>171</a>    </span><span class="kw">pub fn </span>pending_reason(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;CreditRegistrationPendingReason&gt; {
-<a href=#172 id=172 data-nosnippet>172</a>        (<span class="self">self</span>.state == CreditRegistrationState::Pending)
+<a href=#169 id=169 data-nosnippet>169</a>    <span class="doccomment">/// What the row is waiting on; `None` unless its state waits on preconditions.
+<a href=#170 id=170 data-nosnippet>170</a>    </span><span class="kw">pub fn </span>pending_reason(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;CreditRegistrationPendingReason&gt; {
+<a href=#171 id=171 data-nosnippet>171</a>        <span class="self">self</span>.state
+<a href=#172 id=172 data-nosnippet>172</a>            .is_waiting_on_preconditions()
 <a href=#173 id=173 data-nosnippet>173</a>            .then(|| <span class="self">self</span>.preconditions().reason())
 <a href=#174 id=174 data-nosnippet>174</a>            .flatten()
 <a href=#175 id=175 data-nosnippet>175</a>    }
