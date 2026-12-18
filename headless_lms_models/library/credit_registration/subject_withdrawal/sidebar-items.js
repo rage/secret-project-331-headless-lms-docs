@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"enum":["SubjectWithdrawalReason"],"fn":["get_by_registration_ids","get_for_registration"],"struct":["SubjectWithdrawal"]};
+window.SIDEBAR_ITEMS = {"enum":["SubjectWithdrawalReason"],"fn":["get_by_registration_ids","get_for_registration","message"],"struct":["SubjectWithdrawal"]};

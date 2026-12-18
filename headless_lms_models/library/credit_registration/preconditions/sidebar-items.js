@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"constant":["PRECONDITIONS_LIMIT"],"enum":["Target"],"fn":["pending_moves","precondition_move","precondition_target","recompute_preconditions","resume_state"],"struct":["CheckStartFacts","PendingMove"]};
+window.SIDEBAR_ITEMS = {"constant":["PRECONDITIONS_LIMIT"],"enum":["Target"],"fn":["cancels_on_withdrawal","pending_moves","precondition_move","precondition_target","recompute_preconditions","resume_state"],"struct":["CheckStartFacts","PendingMove"]};
