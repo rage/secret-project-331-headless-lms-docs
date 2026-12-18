@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"enum":["SamePersonConfidence"],"fn":["count_standing_accounts","get_standing_by_user_ids","get_standing_course_codes_by_old_user","has_completion_of_course","insert"],"struct":["NewOldAccountCase","OldAccountCase"]};
+window.SIDEBAR_ITEMS = {"enum":["SamePersonConfidence"],"fn":["count_standing_accounts","get_standing_by_user_ids","get_standing_course_codes_by_old_user","has_completion_of_course","has_registered_credit_of_course","insert"],"struct":["NewOldAccountCase","OldAccountCase"]};

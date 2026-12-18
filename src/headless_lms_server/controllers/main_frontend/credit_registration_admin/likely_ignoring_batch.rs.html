@@ -409,337 +409,339 @@
 <a href=#409 id=409 data-nosnippet>409</a>                    AdminTransitionOutcome::Applied =&gt; {
 <a href=#410 id=410 data-nosnippet>410</a>                        AdminLikelyIgnoringBatchRunOutcome::MarkedNotEnrolled
 <a href=#411 id=411 data-nosnippet>411</a>                    }
-<a href=#412 id=412 data-nosnippet>412</a>                    AdminTransitionOutcome::Refused | AdminTransitionOutcome::NoChange =&gt; {
-<a href=#413 id=413 data-nosnippet>413</a>                        AdminLikelyIgnoringBatchRunOutcome::Refused
-<a href=#414 id=414 data-nosnippet>414</a>                    }
-<a href=#415 id=415 data-nosnippet>415</a>                }
-<a href=#416 id=416 data-nosnippet>416</a>            }
-<a href=#417 id=417 data-nosnippet>417</a>            <span class="kw">_ </span>=&gt; AdminLikelyIgnoringBatchRunOutcome::NoLongerQualifies,
-<a href=#418 id=418 data-nosnippet>418</a>        })
-<a href=#419 id=419 data-nosnippet>419</a>    }
-<a href=#420 id=420 data-nosnippet>420</a>}
-<a href=#421 id=421 data-nosnippet>421</a>
-<a href=#422 id=422 data-nosnippet>422</a><span class="doccomment">/// One waiting row and what the batch makes of it.
-<a href=#423 id=423 data-nosnippet>423</a></span><span class="kw">struct </span>Assessed&lt;<span class="lifetime">'a</span>&gt; {
-<a href=#424 id=424 data-nosnippet>424</a>    presser: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>WaitingPresser,
-<a href=#425 id=425 data-nosnippet>425</a>    verdict: Verdict&lt;<span class="lifetime">'a</span>&gt;,
-<a href=#426 id=426 data-nosnippet>426</a>}
-<a href=#427 id=427 data-nosnippet>427</a>
-<a href=#428 id=428 data-nosnippet>428</a><span class="doccomment">/// A person on the roster who reaches a level for a row's account.
-<a href=#429 id=429 data-nosnippet>429</a></span><span class="kw">struct </span>LeveledMatch&lt;<span class="lifetime">'a</span>&gt; {
-<a href=#430 id=430 data-nosnippet>430</a>    enrolee: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>ListedEnrolee,
-<a href=#431 id=431 data-nosnippet>431</a>    confidence: MatchConfidence,
-<a href=#432 id=432 data-nosnippet>432</a>    similarities: Vec&lt;LinkingCandidateSimilarity&gt;,
-<a href=#433 id=433 data-nosnippet>433</a>}
-<a href=#434 id=434 data-nosnippet>434</a>
-<a href=#435 id=435 data-nosnippet>435</a><span class="doccomment">/// What the batch makes of one row at one level.
-<a href=#436 id=436 data-nosnippet>436</a></span><span class="kw">struct </span>Verdict&lt;<span class="lifetime">'a</span>&gt; {
-<a href=#437 id=437 data-nosnippet>437</a>    group: AdminLikelyIgnoringBatchGroup,
-<a href=#438 id=438 data-nosnippet>438</a>    hand_check_reason: <span class="prelude-ty">Option</span>&lt;AdminLikelyIgnoringHandCheckReason&gt;,
-<a href=#439 id=439 data-nosnippet>439</a>    <span class="doccomment">/// The match the row rests on; `None` when there is none, and for several possible people.
-<a href=#440 id=440 data-nosnippet>440</a>    </span>best: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>LeveledMatch&lt;<span class="lifetime">'a</span>&gt;&gt;,
-<a href=#441 id=441 data-nosnippet>441</a>    <span class="doccomment">/// The row's best level, also for several possible people.
-<a href=#442 id=442 data-nosnippet>442</a>    </span>confidence: <span class="prelude-ty">Option</span>&lt;MatchConfidence&gt;,
-<a href=#443 id=443 data-nosnippet>443</a>    has_several_possible_people: bool,
-<a href=#444 id=444 data-nosnippet>444</a>}
-<a href=#445 id=445 data-nosnippet>445</a>
-<a href=#446 id=446 data-nosnippet>446</a><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; Verdict&lt;<span class="lifetime">'a</span>&gt; {
-<a href=#447 id=447 data-nosnippet>447</a>    <span class="kw">fn </span>resting_on(group: AdminLikelyIgnoringBatchGroup, best: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>LeveledMatch&lt;<span class="lifetime">'a</span>&gt;) -&gt; <span class="self">Self </span>{
-<a href=#448 id=448 data-nosnippet>448</a>        <span class="self">Self </span>{
-<a href=#449 id=449 data-nosnippet>449</a>            group,
-<a href=#450 id=450 data-nosnippet>450</a>            hand_check_reason: <span class="prelude-val">None</span>,
-<a href=#451 id=451 data-nosnippet>451</a>            confidence: <span class="prelude-val">Some</span>(best.confidence),
-<a href=#452 id=452 data-nosnippet>452</a>            best: <span class="prelude-val">Some</span>(best),
-<a href=#453 id=453 data-nosnippet>453</a>            has_several_possible_people: <span class="bool-val">false</span>,
-<a href=#454 id=454 data-nosnippet>454</a>        }
-<a href=#455 id=455 data-nosnippet>455</a>    }
-<a href=#456 id=456 data-nosnippet>456</a>
-<a href=#457 id=457 data-nosnippet>457</a>    <span class="kw">fn </span>hand_check(
-<a href=#458 id=458 data-nosnippet>458</a>        reason: AdminLikelyIgnoringHandCheckReason,
-<a href=#459 id=459 data-nosnippet>459</a>        best: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>LeveledMatch&lt;<span class="lifetime">'a</span>&gt;&gt;,
-<a href=#460 id=460 data-nosnippet>460</a>    ) -&gt; <span class="self">Self </span>{
-<a href=#461 id=461 data-nosnippet>461</a>        <span class="self">Self </span>{
-<a href=#462 id=462 data-nosnippet>462</a>            group: AdminLikelyIgnoringBatchGroup::HandCheck,
-<a href=#463 id=463 data-nosnippet>463</a>            hand_check_reason: <span class="prelude-val">Some</span>(reason),
-<a href=#464 id=464 data-nosnippet>464</a>            confidence: best.map(|best| best.confidence),
-<a href=#465 id=465 data-nosnippet>465</a>            best,
-<a href=#466 id=466 data-nosnippet>466</a>            has_several_possible_people: <span class="bool-val">false</span>,
-<a href=#467 id=467 data-nosnippet>467</a>        }
-<a href=#468 id=468 data-nosnippet>468</a>    }
-<a href=#469 id=469 data-nosnippet>469</a>
-<a href=#470 id=470 data-nosnippet>470</a>    <span class="kw">fn </span>not_enrolled() -&gt; <span class="self">Self </span>{
-<a href=#471 id=471 data-nosnippet>471</a>        <span class="self">Self </span>{
-<a href=#472 id=472 data-nosnippet>472</a>            group: AdminLikelyIgnoringBatchGroup::NotEnrolled,
-<a href=#473 id=473 data-nosnippet>473</a>            hand_check_reason: <span class="prelude-val">None</span>,
-<a href=#474 id=474 data-nosnippet>474</a>            best: <span class="prelude-val">None</span>,
-<a href=#475 id=475 data-nosnippet>475</a>            confidence: <span class="prelude-val">None</span>,
-<a href=#476 id=476 data-nosnippet>476</a>            has_several_possible_people: <span class="bool-val">false</span>,
-<a href=#477 id=477 data-nosnippet>477</a>        }
-<a href=#478 id=478 data-nosnippet>478</a>    }
-<a href=#479 id=479 data-nosnippet>479</a>
-<a href=#480 id=480 data-nosnippet>480</a>    <span class="kw">fn </span>several_possible_people(best_level: MatchConfidence) -&gt; <span class="self">Self </span>{
-<a href=#481 id=481 data-nosnippet>481</a>        <span class="self">Self </span>{
-<a href=#482 id=482 data-nosnippet>482</a>            group: AdminLikelyIgnoringBatchGroup::SeveralPossible,
-<a href=#483 id=483 data-nosnippet>483</a>            hand_check_reason: <span class="prelude-val">None</span>,
-<a href=#484 id=484 data-nosnippet>484</a>            best: <span class="prelude-val">None</span>,
-<a href=#485 id=485 data-nosnippet>485</a>            confidence: <span class="prelude-val">Some</span>(best_level),
-<a href=#486 id=486 data-nosnippet>486</a>            has_several_possible_people: <span class="bool-val">true</span>,
-<a href=#487 id=487 data-nosnippet>487</a>        }
-<a href=#488 id=488 data-nosnippet>488</a>    }
-<a href=#489 id=489 data-nosnippet>489</a>}
-<a href=#490 id=490 data-nosnippet>490</a>
-<a href=#491 id=491 data-nosnippet>491</a><span class="kw">impl </span>Assessed&lt;<span class="lifetime">'_</span>&gt; {
-<a href=#492 id=492 data-nosnippet>492</a>    <span class="doccomment">/// The person the preview shows and the course or target, as the earlier mails are counted by.
-<a href=#493 id=493 data-nosnippet>493</a>    </span><span class="kw">fn </span>shown_pair(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;(String, Uuid)&gt; {
-<a href=#494 id=494 data-nosnippet>494</a>        <span class="kw">let </span>best = <span class="self">self</span>.verdict.best<span class="question-mark">?</span>;
-<a href=#495 id=495 data-nosnippet>495</a>        <span class="prelude-val">Some</span>((
-<a href=#496 id=496 data-nosnippet>496</a>            best.enrolee.person.person_id.expose_secret().to_owned(),
-<a href=#497 id=497 data-nosnippet>497</a>            <span class="self">self</span>.presser.course_or_target_id,
-<a href=#498 id=498 data-nosnippet>498</a>        ))
-<a href=#499 id=499 data-nosnippet>499</a>    }
-<a href=#500 id=500 data-nosnippet>500</a>
-<a href=#501 id=501 data-nosnippet>501</a>    <span class="kw">fn </span>at_level(
-<a href=#502 id=502 data-nosnippet>502</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
-<a href=#503 id=503 data-nosnippet>503</a>        min_confidence: MatchConfidence,
-<a href=#504 id=504 data-nosnippet>504</a>        earlier_counts: <span class="kw-2">&amp;</span>HashMap&lt;(String, Uuid), i64&gt;,
-<a href=#505 id=505 data-nosnippet>505</a>    ) -&gt; AdminLikelyIgnoringBatchRowAtLevel {
-<a href=#506 id=506 data-nosnippet>506</a>        <span class="kw">let </span>verdict = <span class="kw-2">&amp;</span><span class="self">self</span>.verdict;
-<a href=#507 id=507 data-nosnippet>507</a>        <span class="kw">let </span>person = verdict.best.map(|best| <span class="kw-2">&amp;</span>best.enrolee.person);
-<a href=#508 id=508 data-nosnippet>508</a>        <span class="kw">let </span>recipients = person.and_then(|person| {
-<a href=#509 id=509 data-nosnippet>509</a>            LikelyIgnoringRecipients::plan(
-<a href=#510 id=510 data-nosnippet>510</a>                expose_option(<span class="kw-2">&amp;</span>person.primary_email),
-<a href=#511 id=511 data-nosnippet>511</a>                expose_option(<span class="kw-2">&amp;</span>person.secondary_email),
-<a href=#512 id=512 data-nosnippet>512</a>                <span class="self">self</span>.presser.email.as_deref(),
-<a href=#513 id=513 data-nosnippet>513</a>            )
-<a href=#514 id=514 data-nosnippet>514</a>        });
-<a href=#515 id=515 data-nosnippet>515</a>        AdminLikelyIgnoringBatchRowAtLevel {
-<a href=#516 id=516 data-nosnippet>516</a>            min_confidence,
-<a href=#517 id=517 data-nosnippet>517</a>            group: verdict.group,
-<a href=#518 id=518 data-nosnippet>518</a>            hand_check_reason: verdict.hand_check_reason,
-<a href=#519 id=519 data-nosnippet>519</a>            sisu_first_names: person
-<a href=#520 id=520 data-nosnippet>520</a>                .and_then(|person| expose_option(<span class="kw-2">&amp;</span>person.first_names))
-<a href=#521 id=521 data-nosnippet>521</a>                .map(str::to_owned),
-<a href=#522 id=522 data-nosnippet>522</a>            sisu_last_name: person
-<a href=#523 id=523 data-nosnippet>523</a>                .and_then(|person| expose_option(<span class="kw-2">&amp;</span>person.last_name))
-<a href=#524 id=524 data-nosnippet>524</a>                .map(str::to_owned),
-<a href=#525 id=525 data-nosnippet>525</a>            masked_sisu_address: recipients
-<a href=#526 id=526 data-nosnippet>526</a>                .as_ref()
-<a href=#527 id=527 data-nosnippet>527</a>                .map(|recipients| recipients.masked_sisu_address.clone()),
-<a href=#528 id=528 data-nosnippet>528</a>            confidence: verdict.confidence,
-<a href=#529 id=529 data-nosnippet>529</a>            has_several_possible_people: verdict.has_several_possible_people,
-<a href=#530 id=530 data-nosnippet>530</a>            earlier_linking_email_count: <span class="self">self
-<a href=#531 id=531 data-nosnippet>531</a>                </span>.shown_pair()
-<a href=#532 id=532 data-nosnippet>532</a>                .and_then(|pair| earlier_counts.get(<span class="kw-2">&amp;</span>pair).copied())
-<a href=#533 id=533 data-nosnippet>533</a>                .unwrap_or(<span class="number">0</span>),
-<a href=#534 id=534 data-nosnippet>534</a>            notice_recipient_count: recipients
-<a href=#535 id=535 data-nosnippet>535</a>                .as_ref()
-<a href=#536 id=536 data-nosnippet>536</a>                .map_or(<span class="number">0</span>, LikelyIgnoringRecipients::notice_count),
-<a href=#537 id=537 data-nosnippet>537</a>            matched_sisu_address: person
-<a href=#538 id=538 data-nosnippet>538</a>                .and_then(|person| matched_sisu_address(<span class="kw-2">&amp;</span><span class="self">self</span>.presser.into(), person)),
-<a href=#539 id=539 data-nosnippet>539</a>        }
-<a href=#540 id=540 data-nosnippet>540</a>    }
-<a href=#541 id=541 data-nosnippet>541</a>}
-<a href=#542 id=542 data-nosnippet>542</a>
-<a href=#543 id=543 data-nosnippet>543</a><span class="kw">type </span>Rosters = BTreeMap&lt;String, <span class="prelude-ty">Option</span>&lt;Vec&lt;ListedEnrolee&gt;&gt;&gt;;
+<a href=#412 id=412 data-nosnippet>412</a>                    AdminTransitionOutcome::Refused
+<a href=#413 id=413 data-nosnippet>413</a>                    | AdminTransitionOutcome::NoChange
+<a href=#414 id=414 data-nosnippet>414</a>                    | AdminTransitionOutcome::CancelledWithdrawn =&gt; {
+<a href=#415 id=415 data-nosnippet>415</a>                        AdminLikelyIgnoringBatchRunOutcome::Refused
+<a href=#416 id=416 data-nosnippet>416</a>                    }
+<a href=#417 id=417 data-nosnippet>417</a>                }
+<a href=#418 id=418 data-nosnippet>418</a>            }
+<a href=#419 id=419 data-nosnippet>419</a>            <span class="kw">_ </span>=&gt; AdminLikelyIgnoringBatchRunOutcome::NoLongerQualifies,
+<a href=#420 id=420 data-nosnippet>420</a>        })
+<a href=#421 id=421 data-nosnippet>421</a>    }
+<a href=#422 id=422 data-nosnippet>422</a>}
+<a href=#423 id=423 data-nosnippet>423</a>
+<a href=#424 id=424 data-nosnippet>424</a><span class="doccomment">/// One waiting row and what the batch makes of it.
+<a href=#425 id=425 data-nosnippet>425</a></span><span class="kw">struct </span>Assessed&lt;<span class="lifetime">'a</span>&gt; {
+<a href=#426 id=426 data-nosnippet>426</a>    presser: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>WaitingPresser,
+<a href=#427 id=427 data-nosnippet>427</a>    verdict: Verdict&lt;<span class="lifetime">'a</span>&gt;,
+<a href=#428 id=428 data-nosnippet>428</a>}
+<a href=#429 id=429 data-nosnippet>429</a>
+<a href=#430 id=430 data-nosnippet>430</a><span class="doccomment">/// A person on the roster who reaches a level for a row's account.
+<a href=#431 id=431 data-nosnippet>431</a></span><span class="kw">struct </span>LeveledMatch&lt;<span class="lifetime">'a</span>&gt; {
+<a href=#432 id=432 data-nosnippet>432</a>    enrolee: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>ListedEnrolee,
+<a href=#433 id=433 data-nosnippet>433</a>    confidence: MatchConfidence,
+<a href=#434 id=434 data-nosnippet>434</a>    similarities: Vec&lt;LinkingCandidateSimilarity&gt;,
+<a href=#435 id=435 data-nosnippet>435</a>}
+<a href=#436 id=436 data-nosnippet>436</a>
+<a href=#437 id=437 data-nosnippet>437</a><span class="doccomment">/// What the batch makes of one row at one level.
+<a href=#438 id=438 data-nosnippet>438</a></span><span class="kw">struct </span>Verdict&lt;<span class="lifetime">'a</span>&gt; {
+<a href=#439 id=439 data-nosnippet>439</a>    group: AdminLikelyIgnoringBatchGroup,
+<a href=#440 id=440 data-nosnippet>440</a>    hand_check_reason: <span class="prelude-ty">Option</span>&lt;AdminLikelyIgnoringHandCheckReason&gt;,
+<a href=#441 id=441 data-nosnippet>441</a>    <span class="doccomment">/// The match the row rests on; `None` when there is none, and for several possible people.
+<a href=#442 id=442 data-nosnippet>442</a>    </span>best: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>LeveledMatch&lt;<span class="lifetime">'a</span>&gt;&gt;,
+<a href=#443 id=443 data-nosnippet>443</a>    <span class="doccomment">/// The row's best level, also for several possible people.
+<a href=#444 id=444 data-nosnippet>444</a>    </span>confidence: <span class="prelude-ty">Option</span>&lt;MatchConfidence&gt;,
+<a href=#445 id=445 data-nosnippet>445</a>    has_several_possible_people: bool,
+<a href=#446 id=446 data-nosnippet>446</a>}
+<a href=#447 id=447 data-nosnippet>447</a>
+<a href=#448 id=448 data-nosnippet>448</a><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>&gt; Verdict&lt;<span class="lifetime">'a</span>&gt; {
+<a href=#449 id=449 data-nosnippet>449</a>    <span class="kw">fn </span>resting_on(group: AdminLikelyIgnoringBatchGroup, best: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>LeveledMatch&lt;<span class="lifetime">'a</span>&gt;) -&gt; <span class="self">Self </span>{
+<a href=#450 id=450 data-nosnippet>450</a>        <span class="self">Self </span>{
+<a href=#451 id=451 data-nosnippet>451</a>            group,
+<a href=#452 id=452 data-nosnippet>452</a>            hand_check_reason: <span class="prelude-val">None</span>,
+<a href=#453 id=453 data-nosnippet>453</a>            confidence: <span class="prelude-val">Some</span>(best.confidence),
+<a href=#454 id=454 data-nosnippet>454</a>            best: <span class="prelude-val">Some</span>(best),
+<a href=#455 id=455 data-nosnippet>455</a>            has_several_possible_people: <span class="bool-val">false</span>,
+<a href=#456 id=456 data-nosnippet>456</a>        }
+<a href=#457 id=457 data-nosnippet>457</a>    }
+<a href=#458 id=458 data-nosnippet>458</a>
+<a href=#459 id=459 data-nosnippet>459</a>    <span class="kw">fn </span>hand_check(
+<a href=#460 id=460 data-nosnippet>460</a>        reason: AdminLikelyIgnoringHandCheckReason,
+<a href=#461 id=461 data-nosnippet>461</a>        best: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>LeveledMatch&lt;<span class="lifetime">'a</span>&gt;&gt;,
+<a href=#462 id=462 data-nosnippet>462</a>    ) -&gt; <span class="self">Self </span>{
+<a href=#463 id=463 data-nosnippet>463</a>        <span class="self">Self </span>{
+<a href=#464 id=464 data-nosnippet>464</a>            group: AdminLikelyIgnoringBatchGroup::HandCheck,
+<a href=#465 id=465 data-nosnippet>465</a>            hand_check_reason: <span class="prelude-val">Some</span>(reason),
+<a href=#466 id=466 data-nosnippet>466</a>            confidence: best.map(|best| best.confidence),
+<a href=#467 id=467 data-nosnippet>467</a>            best,
+<a href=#468 id=468 data-nosnippet>468</a>            has_several_possible_people: <span class="bool-val">false</span>,
+<a href=#469 id=469 data-nosnippet>469</a>        }
+<a href=#470 id=470 data-nosnippet>470</a>    }
+<a href=#471 id=471 data-nosnippet>471</a>
+<a href=#472 id=472 data-nosnippet>472</a>    <span class="kw">fn </span>not_enrolled() -&gt; <span class="self">Self </span>{
+<a href=#473 id=473 data-nosnippet>473</a>        <span class="self">Self </span>{
+<a href=#474 id=474 data-nosnippet>474</a>            group: AdminLikelyIgnoringBatchGroup::NotEnrolled,
+<a href=#475 id=475 data-nosnippet>475</a>            hand_check_reason: <span class="prelude-val">None</span>,
+<a href=#476 id=476 data-nosnippet>476</a>            best: <span class="prelude-val">None</span>,
+<a href=#477 id=477 data-nosnippet>477</a>            confidence: <span class="prelude-val">None</span>,
+<a href=#478 id=478 data-nosnippet>478</a>            has_several_possible_people: <span class="bool-val">false</span>,
+<a href=#479 id=479 data-nosnippet>479</a>        }
+<a href=#480 id=480 data-nosnippet>480</a>    }
+<a href=#481 id=481 data-nosnippet>481</a>
+<a href=#482 id=482 data-nosnippet>482</a>    <span class="kw">fn </span>several_possible_people(best_level: MatchConfidence) -&gt; <span class="self">Self </span>{
+<a href=#483 id=483 data-nosnippet>483</a>        <span class="self">Self </span>{
+<a href=#484 id=484 data-nosnippet>484</a>            group: AdminLikelyIgnoringBatchGroup::SeveralPossible,
+<a href=#485 id=485 data-nosnippet>485</a>            hand_check_reason: <span class="prelude-val">None</span>,
+<a href=#486 id=486 data-nosnippet>486</a>            best: <span class="prelude-val">None</span>,
+<a href=#487 id=487 data-nosnippet>487</a>            confidence: <span class="prelude-val">Some</span>(best_level),
+<a href=#488 id=488 data-nosnippet>488</a>            has_several_possible_people: <span class="bool-val">true</span>,
+<a href=#489 id=489 data-nosnippet>489</a>        }
+<a href=#490 id=490 data-nosnippet>490</a>    }
+<a href=#491 id=491 data-nosnippet>491</a>}
+<a href=#492 id=492 data-nosnippet>492</a>
+<a href=#493 id=493 data-nosnippet>493</a><span class="kw">impl </span>Assessed&lt;<span class="lifetime">'_</span>&gt; {
+<a href=#494 id=494 data-nosnippet>494</a>    <span class="doccomment">/// The person the preview shows and the course or target, as the earlier mails are counted by.
+<a href=#495 id=495 data-nosnippet>495</a>    </span><span class="kw">fn </span>shown_pair(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;(String, Uuid)&gt; {
+<a href=#496 id=496 data-nosnippet>496</a>        <span class="kw">let </span>best = <span class="self">self</span>.verdict.best<span class="question-mark">?</span>;
+<a href=#497 id=497 data-nosnippet>497</a>        <span class="prelude-val">Some</span>((
+<a href=#498 id=498 data-nosnippet>498</a>            best.enrolee.person.person_id.expose_secret().to_owned(),
+<a href=#499 id=499 data-nosnippet>499</a>            <span class="self">self</span>.presser.course_or_target_id,
+<a href=#500 id=500 data-nosnippet>500</a>        ))
+<a href=#501 id=501 data-nosnippet>501</a>    }
+<a href=#502 id=502 data-nosnippet>502</a>
+<a href=#503 id=503 data-nosnippet>503</a>    <span class="kw">fn </span>at_level(
+<a href=#504 id=504 data-nosnippet>504</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
+<a href=#505 id=505 data-nosnippet>505</a>        min_confidence: MatchConfidence,
+<a href=#506 id=506 data-nosnippet>506</a>        earlier_counts: <span class="kw-2">&amp;</span>HashMap&lt;(String, Uuid), i64&gt;,
+<a href=#507 id=507 data-nosnippet>507</a>    ) -&gt; AdminLikelyIgnoringBatchRowAtLevel {
+<a href=#508 id=508 data-nosnippet>508</a>        <span class="kw">let </span>verdict = <span class="kw-2">&amp;</span><span class="self">self</span>.verdict;
+<a href=#509 id=509 data-nosnippet>509</a>        <span class="kw">let </span>person = verdict.best.map(|best| <span class="kw-2">&amp;</span>best.enrolee.person);
+<a href=#510 id=510 data-nosnippet>510</a>        <span class="kw">let </span>recipients = person.and_then(|person| {
+<a href=#511 id=511 data-nosnippet>511</a>            LikelyIgnoringRecipients::plan(
+<a href=#512 id=512 data-nosnippet>512</a>                expose_option(<span class="kw-2">&amp;</span>person.primary_email),
+<a href=#513 id=513 data-nosnippet>513</a>                expose_option(<span class="kw-2">&amp;</span>person.secondary_email),
+<a href=#514 id=514 data-nosnippet>514</a>                <span class="self">self</span>.presser.email.as_deref(),
+<a href=#515 id=515 data-nosnippet>515</a>            )
+<a href=#516 id=516 data-nosnippet>516</a>        });
+<a href=#517 id=517 data-nosnippet>517</a>        AdminLikelyIgnoringBatchRowAtLevel {
+<a href=#518 id=518 data-nosnippet>518</a>            min_confidence,
+<a href=#519 id=519 data-nosnippet>519</a>            group: verdict.group,
+<a href=#520 id=520 data-nosnippet>520</a>            hand_check_reason: verdict.hand_check_reason,
+<a href=#521 id=521 data-nosnippet>521</a>            sisu_first_names: person
+<a href=#522 id=522 data-nosnippet>522</a>                .and_then(|person| expose_option(<span class="kw-2">&amp;</span>person.first_names))
+<a href=#523 id=523 data-nosnippet>523</a>                .map(str::to_owned),
+<a href=#524 id=524 data-nosnippet>524</a>            sisu_last_name: person
+<a href=#525 id=525 data-nosnippet>525</a>                .and_then(|person| expose_option(<span class="kw-2">&amp;</span>person.last_name))
+<a href=#526 id=526 data-nosnippet>526</a>                .map(str::to_owned),
+<a href=#527 id=527 data-nosnippet>527</a>            masked_sisu_address: recipients
+<a href=#528 id=528 data-nosnippet>528</a>                .as_ref()
+<a href=#529 id=529 data-nosnippet>529</a>                .map(|recipients| recipients.masked_sisu_address.clone()),
+<a href=#530 id=530 data-nosnippet>530</a>            confidence: verdict.confidence,
+<a href=#531 id=531 data-nosnippet>531</a>            has_several_possible_people: verdict.has_several_possible_people,
+<a href=#532 id=532 data-nosnippet>532</a>            earlier_linking_email_count: <span class="self">self
+<a href=#533 id=533 data-nosnippet>533</a>                </span>.shown_pair()
+<a href=#534 id=534 data-nosnippet>534</a>                .and_then(|pair| earlier_counts.get(<span class="kw-2">&amp;</span>pair).copied())
+<a href=#535 id=535 data-nosnippet>535</a>                .unwrap_or(<span class="number">0</span>),
+<a href=#536 id=536 data-nosnippet>536</a>            notice_recipient_count: recipients
+<a href=#537 id=537 data-nosnippet>537</a>                .as_ref()
+<a href=#538 id=538 data-nosnippet>538</a>                .map_or(<span class="number">0</span>, LikelyIgnoringRecipients::notice_count),
+<a href=#539 id=539 data-nosnippet>539</a>            matched_sisu_address: person
+<a href=#540 id=540 data-nosnippet>540</a>                .and_then(|person| matched_sisu_address(<span class="kw-2">&amp;</span><span class="self">self</span>.presser.into(), person)),
+<a href=#541 id=541 data-nosnippet>541</a>        }
+<a href=#542 id=542 data-nosnippet>542</a>    }
+<a href=#543 id=543 data-nosnippet>543</a>}
 <a href=#544 id=544 data-nosnippet>544</a>
-<a href=#545 id=545 data-nosnippet>545</a><span class="doccomment">/// Lists the enrollment list of every course code the pressers wait on, each code once.
-<a href=#546 id=546 data-nosnippet>546</a></span><span class="kw">async fn </span>list_rosters(
-<a href=#547 id=547 data-nosnippet>547</a>    ctx: <span class="kw-2">&amp;</span>ManualActionContext&lt;<span class="lifetime">'_</span>&gt;,
-<a href=#548 id=548 data-nosnippet>548</a>    pressers: <span class="kw-2">&amp;</span>[WaitingPresser],
-<a href=#549 id=549 data-nosnippet>549</a>) -&gt; <span class="prelude-ty">Result</span>&lt;Rosters, ControllerError&gt; {
-<a href=#550 id=550 data-nosnippet>550</a>    <span class="kw">let </span>codes: BTreeSet&lt;<span class="kw-2">&amp;</span>str&gt; = pressers
-<a href=#551 id=551 data-nosnippet>551</a>        .iter()
-<a href=#552 id=552 data-nosnippet>552</a>        .filter_map(|presser| presser.uh_course_code.as_deref())
-<a href=#553 id=553 data-nosnippet>553</a>        .collect();
-<a href=#554 id=554 data-nosnippet>554</a>    <span class="kw">let </span><span class="kw-2">mut </span>rosters = Rosters::new();
-<a href=#555 id=555 data-nosnippet>555</a>    <span class="kw">for </span>code <span class="kw">in </span>codes {
-<a href=#556 id=556 data-nosnippet>556</a>        rosters.insert(code.to_owned(), list_code_enrolees(ctx, code).<span class="kw">await</span><span class="question-mark">?</span>);
-<a href=#557 id=557 data-nosnippet>557</a>    }
-<a href=#558 id=558 data-nosnippet>558</a>    <span class="prelude-val">Ok</span>(rosters)
-<a href=#559 id=559 data-nosnippet>559</a>}
-<a href=#560 id=560 data-nosnippet>560</a>
-<a href=#561 id=561 data-nosnippet>561</a><span class="doccomment">/// One presser's matches on their code's enrollment list. Worked out once per request: only which
-<a href=#562 id=562 data-nosnippet>562</a>/// of them meet the chosen level depends on it.
-<a href=#563 id=563 data-nosnippet>563</a></span><span class="kw">struct </span>PresserMatches&lt;<span class="lifetime">'a</span>&gt; {
-<a href=#564 id=564 data-nosnippet>564</a>    presser: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>WaitingPresser,
-<a href=#565 id=565 data-nosnippet>565</a>    listing: Listing&lt;<span class="lifetime">'a</span>&gt;,
-<a href=#566 id=566 data-nosnippet>566</a>}
-<a href=#567 id=567 data-nosnippet>567</a>
-<a href=#568 id=568 data-nosnippet>568</a><span class="kw">enum </span>Listing&lt;<span class="lifetime">'a</span>&gt; {
-<a href=#569 id=569 data-nosnippet>569</a>    NoCourseCode,
-<a href=#570 id=570 data-nosnippet>570</a>    StudyRegistryUnavailable,
-<a href=#571 id=571 data-nosnippet>571</a>    Listed {
-<a href=#572 id=572 data-nosnippet>572</a>        <span class="doccomment">/// Everyone on the list who reaches a confidence level.
-<a href=#573 id=573 data-nosnippet>573</a>        </span>matches: Vec&lt;LeveledMatch&lt;<span class="lifetime">'a</span>&gt;&gt;,
-<a href=#574 id=574 data-nosnippet>574</a>        <span class="doccomment">/// Whether anyone on the list shares a name or an email username with the student.
-<a href=#575 id=575 data-nosnippet>575</a>        </span>is_anyone_similar: bool,
-<a href=#576 id=576 data-nosnippet>576</a>    },
-<a href=#577 id=577 data-nosnippet>577</a>}
-<a href=#578 id=578 data-nosnippet>578</a>
-<a href=#579 id=579 data-nosnippet>579</a><span class="kw">fn </span>match_pressers&lt;<span class="lifetime">'a</span>&gt;(
-<a href=#580 id=580 data-nosnippet>580</a>    pressers: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>[WaitingPresser],
-<a href=#581 id=581 data-nosnippet>581</a>    rosters: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>Rosters,
-<a href=#582 id=582 data-nosnippet>582</a>) -&gt; Vec&lt;PresserMatches&lt;<span class="lifetime">'a</span>&gt;&gt; {
-<a href=#583 id=583 data-nosnippet>583</a>    pressers
-<a href=#584 id=584 data-nosnippet>584</a>        .iter()
-<a href=#585 id=585 data-nosnippet>585</a>        .map(|presser| {
-<a href=#586 id=586 data-nosnippet>586</a>            <span class="kw">let </span>listing = <span class="kw">match </span>presser.uh_course_code.as_deref() {
-<a href=#587 id=587 data-nosnippet>587</a>                <span class="prelude-val">None </span>=&gt; Listing::NoCourseCode,
-<a href=#588 id=588 data-nosnippet>588</a>                <span class="prelude-val">Some</span>(code) =&gt; <span class="kw">match </span>rosters.get(code).and_then(Option::as_deref) {
-<a href=#589 id=589 data-nosnippet>589</a>                    <span class="prelude-val">None </span>=&gt; Listing::StudyRegistryUnavailable,
-<a href=#590 id=590 data-nosnippet>590</a>                    <span class="prelude-val">Some</span>(roster) =&gt; listing_of(presser, roster),
-<a href=#591 id=591 data-nosnippet>591</a>                },
-<a href=#592 id=592 data-nosnippet>592</a>            };
-<a href=#593 id=593 data-nosnippet>593</a>            PresserMatches { presser, listing }
-<a href=#594 id=594 data-nosnippet>594</a>        })
-<a href=#595 id=595 data-nosnippet>595</a>        .collect()
-<a href=#596 id=596 data-nosnippet>596</a>}
-<a href=#597 id=597 data-nosnippet>597</a>
-<a href=#598 id=598 data-nosnippet>598</a><span class="kw">fn </span>listing_of&lt;<span class="lifetime">'a</span>&gt;(presser: <span class="kw-2">&amp;</span>WaitingPresser, roster: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>[ListedEnrolee]) -&gt; Listing&lt;<span class="lifetime">'a</span>&gt; {
-<a href=#599 id=599 data-nosnippet>599</a>    <span class="kw">let </span>account = AccountIdentity::from(presser);
-<a href=#600 id=600 data-nosnippet>600</a>    <span class="kw">let </span><span class="kw-2">mut </span>is_anyone_similar = <span class="bool-val">false</span>;
-<a href=#601 id=601 data-nosnippet>601</a>    <span class="kw">let </span>matches = roster
-<a href=#602 id=602 data-nosnippet>602</a>        .iter()
-<a href=#603 id=603 data-nosnippet>603</a>        .filter_map(|enrolee| {
-<a href=#604 id=604 data-nosnippet>604</a>            <span class="kw">let </span>found = similarities(<span class="kw-2">&amp;</span>account, <span class="kw-2">&amp;</span>enrolee.person);
-<a href=#605 id=605 data-nosnippet>605</a>            is_anyone_similar |= !found.is_empty();
-<a href=#606 id=606 data-nosnippet>606</a>            MatchConfidence::of(<span class="kw-2">&amp;</span>found).map(|confidence| LeveledMatch {
-<a href=#607 id=607 data-nosnippet>607</a>                enrolee,
-<a href=#608 id=608 data-nosnippet>608</a>                confidence,
-<a href=#609 id=609 data-nosnippet>609</a>                similarities: found,
-<a href=#610 id=610 data-nosnippet>610</a>            })
-<a href=#611 id=611 data-nosnippet>611</a>        })
-<a href=#612 id=612 data-nosnippet>612</a>        .collect();
-<a href=#613 id=613 data-nosnippet>613</a>    Listing::Listed {
-<a href=#614 id=614 data-nosnippet>614</a>        matches,
-<a href=#615 id=615 data-nosnippet>615</a>        is_anyone_similar,
-<a href=#616 id=616 data-nosnippet>616</a>    }
-<a href=#617 id=617 data-nosnippet>617</a>}
-<a href=#618 id=618 data-nosnippet>618</a>
-<a href=#619 id=619 data-nosnippet>619</a><span class="doccomment">/// The accounts that match each person no account is linked to, at their level. A person already
-<a href=#620 id=620 data-nosnippet>620</a>/// judged likely ignoring for an account stays that account's at every level.
-<a href=#621 id=621 data-nosnippet>621</a></span><span class="kw">type </span>Claims&lt;<span class="lifetime">'a</span>&gt; = HashMap&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>str, Vec&lt;(Uuid, MatchConfidence)&gt;&gt;;
-<a href=#622 id=622 data-nosnippet>622</a>
-<a href=#623 id=623 data-nosnippet>623</a><span class="kw">fn </span>claims_by_person&lt;<span class="lifetime">'a</span>&gt;(
-<a href=#624 id=624 data-nosnippet>624</a>    matched: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>[PresserMatches&lt;<span class="lifetime">'a</span>&gt;],
-<a href=#625 id=625 data-nosnippet>625</a>    judged: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>[LikelyIgnoringPerson],
-<a href=#626 id=626 data-nosnippet>626</a>) -&gt; Claims&lt;<span class="lifetime">'a</span>&gt; {
-<a href=#627 id=627 data-nosnippet>627</a>    <span class="kw">let </span><span class="kw-2">mut </span>claims = Claims::new();
-<a href=#628 id=628 data-nosnippet>628</a>    <span class="kw">for </span>presser_matches <span class="kw">in </span>matched {
-<a href=#629 id=629 data-nosnippet>629</a>        <span class="kw">let </span>Listing::Listed { matches, .. } = <span class="kw-2">&amp;</span>presser_matches.listing <span class="kw">else </span>{
-<a href=#630 id=630 data-nosnippet>630</a>            <span class="kw">continue</span>;
-<a href=#631 id=631 data-nosnippet>631</a>        };
-<a href=#632 id=632 data-nosnippet>632</a>        <span class="kw">for </span>found <span class="kw">in </span>matches {
-<a href=#633 id=633 data-nosnippet>633</a>            <span class="kw">if </span>found.enrolee.linked_user_id.is_none() {
-<a href=#634 id=634 data-nosnippet>634</a>                claims
-<a href=#635 id=635 data-nosnippet>635</a>                    .entry(found.enrolee.person.person_id.expose_secret())
-<a href=#636 id=636 data-nosnippet>636</a>                    .or_default()
-<a href=#637 id=637 data-nosnippet>637</a>                    .push((presser_matches.presser.user_id, found.confidence));
-<a href=#638 id=638 data-nosnippet>638</a>            }
-<a href=#639 id=639 data-nosnippet>639</a>        }
-<a href=#640 id=640 data-nosnippet>640</a>    }
-<a href=#641 id=641 data-nosnippet>641</a>    <span class="kw">for </span>person <span class="kw">in </span>judged {
-<a href=#642 id=642 data-nosnippet>642</a>        claims
-<a href=#643 id=643 data-nosnippet>643</a>            .entry(person.sisu_person_id.expose_secret())
-<a href=#644 id=644 data-nosnippet>644</a>            .or_default()
-<a href=#645 id=645 data-nosnippet>645</a>            .push((person.user_id, MatchConfidence::ALL[<span class="number">0</span>]));
-<a href=#646 id=646 data-nosnippet>646</a>    }
-<a href=#647 id=647 data-nosnippet>647</a>    claims
-<a href=#648 id=648 data-nosnippet>648</a>}
-<a href=#649 id=649 data-nosnippet>649</a>
-<a href=#650 id=650 data-nosnippet>650</a><span class="doccomment">/// Every presser's verdict at `min_confidence`.
-<a href=#651 id=651 data-nosnippet>651</a></span><span class="kw">fn </span>assess&lt;<span class="lifetime">'a</span>&gt;(
-<a href=#652 id=652 data-nosnippet>652</a>    matched: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>[PresserMatches&lt;<span class="lifetime">'a</span>&gt;],
-<a href=#653 id=653 data-nosnippet>653</a>    claims: <span class="kw-2">&amp;</span>Claims&lt;<span class="lifetime">'_</span>&gt;,
-<a href=#654 id=654 data-nosnippet>654</a>    min_confidence: MatchConfidence,
-<a href=#655 id=655 data-nosnippet>655</a>    mark_not_enrolled: bool,
-<a href=#656 id=656 data-nosnippet>656</a>) -&gt; Vec&lt;Assessed&lt;<span class="lifetime">'a</span>&gt;&gt; {
-<a href=#657 id=657 data-nosnippet>657</a>    <span class="kw">use </span>AdminLikelyIgnoringHandCheckReason <span class="kw">as </span>Reason;
-<a href=#658 id=658 data-nosnippet>658</a>    matched
-<a href=#659 id=659 data-nosnippet>659</a>        .iter()
-<a href=#660 id=660 data-nosnippet>660</a>        .map(|presser_matches| {
-<a href=#661 id=661 data-nosnippet>661</a>            <span class="kw">let </span>presser = presser_matches.presser;
-<a href=#662 id=662 data-nosnippet>662</a>            <span class="kw">let </span>verdict = <span class="kw">match </span><span class="kw-2">&amp;</span>presser_matches.listing {
-<a href=#663 id=663 data-nosnippet>663</a>                Listing::NoCourseCode =&gt; Verdict::hand_check(Reason::NoCourseCode, <span class="prelude-val">None</span>),
-<a href=#664 id=664 data-nosnippet>664</a>                Listing::StudyRegistryUnavailable =&gt; {
-<a href=#665 id=665 data-nosnippet>665</a>                    Verdict::hand_check(Reason::StudyRegistryUnavailable, <span class="prelude-val">None</span>)
-<a href=#666 id=666 data-nosnippet>666</a>                }
-<a href=#667 id=667 data-nosnippet>667</a>                Listing::Listed {
-<a href=#668 id=668 data-nosnippet>668</a>                    matches,
-<a href=#669 id=669 data-nosnippet>669</a>                    is_anyone_similar,
-<a href=#670 id=670 data-nosnippet>670</a>                } =&gt; verdict_of(
-<a href=#671 id=671 data-nosnippet>671</a>                    presser,
-<a href=#672 id=672 data-nosnippet>672</a>                    matches,
-<a href=#673 id=673 data-nosnippet>673</a>                    <span class="kw-2">*</span>is_anyone_similar,
-<a href=#674 id=674 data-nosnippet>674</a>                    min_confidence,
-<a href=#675 id=675 data-nosnippet>675</a>                    mark_not_enrolled,
-<a href=#676 id=676 data-nosnippet>676</a>                    claims,
-<a href=#677 id=677 data-nosnippet>677</a>                ),
-<a href=#678 id=678 data-nosnippet>678</a>            };
-<a href=#679 id=679 data-nosnippet>679</a>            Assessed { presser, verdict }
-<a href=#680 id=680 data-nosnippet>680</a>        })
-<a href=#681 id=681 data-nosnippet>681</a>        .collect()
-<a href=#682 id=682 data-nosnippet>682</a>}
-<a href=#683 id=683 data-nosnippet>683</a>
-<a href=#684 id=684 data-nosnippet>684</a><span class="doccomment">/// A row is matched only when exactly one unlinked person reaches `min_confidence` and no other
-<a href=#685 id=685 data-nosnippet>685</a>/// account claims that person at it.
-<a href=#686 id=686 data-nosnippet>686</a></span><span class="kw">fn </span>verdict_of&lt;<span class="lifetime">'a</span>&gt;(
-<a href=#687 id=687 data-nosnippet>687</a>    presser: <span class="kw-2">&amp;</span>WaitingPresser,
-<a href=#688 id=688 data-nosnippet>688</a>    matches: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>[LeveledMatch&lt;<span class="lifetime">'a</span>&gt;],
-<a href=#689 id=689 data-nosnippet>689</a>    is_anyone_similar: bool,
-<a href=#690 id=690 data-nosnippet>690</a>    min_confidence: MatchConfidence,
-<a href=#691 id=691 data-nosnippet>691</a>    mark_not_enrolled: bool,
-<a href=#692 id=692 data-nosnippet>692</a>    claims: <span class="kw-2">&amp;</span>Claims&lt;<span class="lifetime">'_</span>&gt;,
-<a href=#693 id=693 data-nosnippet>693</a>) -&gt; Verdict&lt;<span class="lifetime">'a</span>&gt; {
-<a href=#694 id=694 data-nosnippet>694</a>    <span class="kw">use </span>AdminLikelyIgnoringHandCheckReason <span class="kw">as </span>Reason;
-<a href=#695 id=695 data-nosnippet>695</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(strongest) = matches.iter().min_by_key(|found| found.confidence) <span class="kw">else </span>{
-<a href=#696 id=696 data-nosnippet>696</a>        <span class="kw">return if </span>is_anyone_similar {
-<a href=#697 id=697 data-nosnippet>697</a>            Verdict::hand_check(Reason::NoConfidentMatch, <span class="prelude-val">None</span>)
-<a href=#698 id=698 data-nosnippet>698</a>        } <span class="kw">else if </span>mark_not_enrolled {
-<a href=#699 id=699 data-nosnippet>699</a>            Verdict::not_enrolled()
-<a href=#700 id=700 data-nosnippet>700</a>        } <span class="kw">else </span>{
-<a href=#701 id=701 data-nosnippet>701</a>            Verdict::hand_check(Reason::NobodySimilar, <span class="prelude-val">None</span>)
-<a href=#702 id=702 data-nosnippet>702</a>        };
-<a href=#703 id=703 data-nosnippet>703</a>    };
-<a href=#704 id=704 data-nosnippet>704</a>    <span class="kw">let </span>best_level = strongest.confidence;
-<a href=#705 id=705 data-nosnippet>705</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(linked) = matches
-<a href=#706 id=706 data-nosnippet>706</a>        .iter()
-<a href=#707 id=707 data-nosnippet>707</a>        .find(|found| found.confidence == best_level &amp;&amp; found.enrolee.linked_user_id.is_some())
-<a href=#708 id=708 data-nosnippet>708</a>    {
-<a href=#709 id=709 data-nosnippet>709</a>        <span class="kw">return </span>Verdict::hand_check(Reason::LinkedToAnotherAccount, <span class="prelude-val">Some</span>(linked));
-<a href=#710 id=710 data-nosnippet>710</a>    }
-<a href=#711 id=711 data-nosnippet>711</a>    <span class="kw">let </span><span class="kw-2">mut </span>qualifying = matches.iter().filter(|found| {
-<a href=#712 id=712 data-nosnippet>712</a>        found.confidence.meets(min_confidence) &amp;&amp; found.enrolee.linked_user_id.is_none()
-<a href=#713 id=713 data-nosnippet>713</a>    });
-<a href=#714 id=714 data-nosnippet>714</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(best) = qualifying.next() <span class="kw">else </span>{
-<a href=#715 id=715 data-nosnippet>715</a>        <span class="kw">return </span>Verdict::hand_check(Reason::BelowChosenLevel, <span class="prelude-val">Some</span>(strongest));
-<a href=#716 id=716 data-nosnippet>716</a>    };
-<a href=#717 id=717 data-nosnippet>717</a>    <span class="kw">if </span>qualifying.next().is_some() {
-<a href=#718 id=718 data-nosnippet>718</a>        <span class="kw">return </span>Verdict::several_possible_people(best_level);
-<a href=#719 id=719 data-nosnippet>719</a>    }
-<a href=#720 id=720 data-nosnippet>720</a>    <span class="kw">let </span>is_claimed_by_another_account = claims
-<a href=#721 id=721 data-nosnippet>721</a>        .get(best.enrolee.person.person_id.expose_secret())
-<a href=#722 id=722 data-nosnippet>722</a>        .is_some_and(|claims| {
-<a href=#723 id=723 data-nosnippet>723</a>            claims
-<a href=#724 id=724 data-nosnippet>724</a>                .iter()
-<a href=#725 id=725 data-nosnippet>725</a>                .any(|(user_id, other)| <span class="kw-2">*</span>user_id != presser.user_id &amp;&amp; other.meets(min_confidence))
-<a href=#726 id=726 data-nosnippet>726</a>        });
-<a href=#727 id=727 data-nosnippet>727</a>    <span class="kw">let </span>group = <span class="kw">if </span>is_claimed_by_another_account {
-<a href=#728 id=728 data-nosnippet>728</a>        AdminLikelyIgnoringBatchGroup::SeveralPossible
-<a href=#729 id=729 data-nosnippet>729</a>    } <span class="kw">else </span>{
-<a href=#730 id=730 data-nosnippet>730</a>        AdminLikelyIgnoringBatchGroup::Matched
-<a href=#731 id=731 data-nosnippet>731</a>    };
-<a href=#732 id=732 data-nosnippet>732</a>    Verdict::resting_on(group, best)
-<a href=#733 id=733 data-nosnippet>733</a>}
-<a href=#734 id=734 data-nosnippet>734</a>
-<a href=#735 id=735 data-nosnippet>735</a><span class="kw">pub fn </span>_add_routes(cfg: <span class="kw-2">&amp;mut </span>ServiceConfig) {
-<a href=#736 id=736 data-nosnippet>736</a>    cfg.route(
-<a href=#737 id=737 data-nosnippet>737</a>        <span class="string">"/likely-ignoring-batch/preview"</span>,
-<a href=#738 id=738 data-nosnippet>738</a>        web::post().to(admin_preview_likely_ignoring_batch),
-<a href=#739 id=739 data-nosnippet>739</a>    )
-<a href=#740 id=740 data-nosnippet>740</a>    .route(
-<a href=#741 id=741 data-nosnippet>741</a>        <span class="string">"/likely-ignoring-batch/run"</span>,
-<a href=#742 id=742 data-nosnippet>742</a>        web::post().to(admin_run_likely_ignoring_batch),
-<a href=#743 id=743 data-nosnippet>743</a>    );
-<a href=#744 id=744 data-nosnippet>744</a>}
+<a href=#545 id=545 data-nosnippet>545</a><span class="kw">type </span>Rosters = BTreeMap&lt;String, <span class="prelude-ty">Option</span>&lt;Vec&lt;ListedEnrolee&gt;&gt;&gt;;
+<a href=#546 id=546 data-nosnippet>546</a>
+<a href=#547 id=547 data-nosnippet>547</a><span class="doccomment">/// Lists the enrollment list of every course code the pressers wait on, each code once.
+<a href=#548 id=548 data-nosnippet>548</a></span><span class="kw">async fn </span>list_rosters(
+<a href=#549 id=549 data-nosnippet>549</a>    ctx: <span class="kw-2">&amp;</span>ManualActionContext&lt;<span class="lifetime">'_</span>&gt;,
+<a href=#550 id=550 data-nosnippet>550</a>    pressers: <span class="kw-2">&amp;</span>[WaitingPresser],
+<a href=#551 id=551 data-nosnippet>551</a>) -&gt; <span class="prelude-ty">Result</span>&lt;Rosters, ControllerError&gt; {
+<a href=#552 id=552 data-nosnippet>552</a>    <span class="kw">let </span>codes: BTreeSet&lt;<span class="kw-2">&amp;</span>str&gt; = pressers
+<a href=#553 id=553 data-nosnippet>553</a>        .iter()
+<a href=#554 id=554 data-nosnippet>554</a>        .filter_map(|presser| presser.uh_course_code.as_deref())
+<a href=#555 id=555 data-nosnippet>555</a>        .collect();
+<a href=#556 id=556 data-nosnippet>556</a>    <span class="kw">let </span><span class="kw-2">mut </span>rosters = Rosters::new();
+<a href=#557 id=557 data-nosnippet>557</a>    <span class="kw">for </span>code <span class="kw">in </span>codes {
+<a href=#558 id=558 data-nosnippet>558</a>        rosters.insert(code.to_owned(), list_code_enrolees(ctx, code).<span class="kw">await</span><span class="question-mark">?</span>);
+<a href=#559 id=559 data-nosnippet>559</a>    }
+<a href=#560 id=560 data-nosnippet>560</a>    <span class="prelude-val">Ok</span>(rosters)
+<a href=#561 id=561 data-nosnippet>561</a>}
+<a href=#562 id=562 data-nosnippet>562</a>
+<a href=#563 id=563 data-nosnippet>563</a><span class="doccomment">/// One presser's matches on their code's enrollment list. Worked out once per request: only which
+<a href=#564 id=564 data-nosnippet>564</a>/// of them meet the chosen level depends on it.
+<a href=#565 id=565 data-nosnippet>565</a></span><span class="kw">struct </span>PresserMatches&lt;<span class="lifetime">'a</span>&gt; {
+<a href=#566 id=566 data-nosnippet>566</a>    presser: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>WaitingPresser,
+<a href=#567 id=567 data-nosnippet>567</a>    listing: Listing&lt;<span class="lifetime">'a</span>&gt;,
+<a href=#568 id=568 data-nosnippet>568</a>}
+<a href=#569 id=569 data-nosnippet>569</a>
+<a href=#570 id=570 data-nosnippet>570</a><span class="kw">enum </span>Listing&lt;<span class="lifetime">'a</span>&gt; {
+<a href=#571 id=571 data-nosnippet>571</a>    NoCourseCode,
+<a href=#572 id=572 data-nosnippet>572</a>    StudyRegistryUnavailable,
+<a href=#573 id=573 data-nosnippet>573</a>    Listed {
+<a href=#574 id=574 data-nosnippet>574</a>        <span class="doccomment">/// Everyone on the list who reaches a confidence level.
+<a href=#575 id=575 data-nosnippet>575</a>        </span>matches: Vec&lt;LeveledMatch&lt;<span class="lifetime">'a</span>&gt;&gt;,
+<a href=#576 id=576 data-nosnippet>576</a>        <span class="doccomment">/// Whether anyone on the list shares a name or an email username with the student.
+<a href=#577 id=577 data-nosnippet>577</a>        </span>is_anyone_similar: bool,
+<a href=#578 id=578 data-nosnippet>578</a>    },
+<a href=#579 id=579 data-nosnippet>579</a>}
+<a href=#580 id=580 data-nosnippet>580</a>
+<a href=#581 id=581 data-nosnippet>581</a><span class="kw">fn </span>match_pressers&lt;<span class="lifetime">'a</span>&gt;(
+<a href=#582 id=582 data-nosnippet>582</a>    pressers: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>[WaitingPresser],
+<a href=#583 id=583 data-nosnippet>583</a>    rosters: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>Rosters,
+<a href=#584 id=584 data-nosnippet>584</a>) -&gt; Vec&lt;PresserMatches&lt;<span class="lifetime">'a</span>&gt;&gt; {
+<a href=#585 id=585 data-nosnippet>585</a>    pressers
+<a href=#586 id=586 data-nosnippet>586</a>        .iter()
+<a href=#587 id=587 data-nosnippet>587</a>        .map(|presser| {
+<a href=#588 id=588 data-nosnippet>588</a>            <span class="kw">let </span>listing = <span class="kw">match </span>presser.uh_course_code.as_deref() {
+<a href=#589 id=589 data-nosnippet>589</a>                <span class="prelude-val">None </span>=&gt; Listing::NoCourseCode,
+<a href=#590 id=590 data-nosnippet>590</a>                <span class="prelude-val">Some</span>(code) =&gt; <span class="kw">match </span>rosters.get(code).and_then(Option::as_deref) {
+<a href=#591 id=591 data-nosnippet>591</a>                    <span class="prelude-val">None </span>=&gt; Listing::StudyRegistryUnavailable,
+<a href=#592 id=592 data-nosnippet>592</a>                    <span class="prelude-val">Some</span>(roster) =&gt; listing_of(presser, roster),
+<a href=#593 id=593 data-nosnippet>593</a>                },
+<a href=#594 id=594 data-nosnippet>594</a>            };
+<a href=#595 id=595 data-nosnippet>595</a>            PresserMatches { presser, listing }
+<a href=#596 id=596 data-nosnippet>596</a>        })
+<a href=#597 id=597 data-nosnippet>597</a>        .collect()
+<a href=#598 id=598 data-nosnippet>598</a>}
+<a href=#599 id=599 data-nosnippet>599</a>
+<a href=#600 id=600 data-nosnippet>600</a><span class="kw">fn </span>listing_of&lt;<span class="lifetime">'a</span>&gt;(presser: <span class="kw-2">&amp;</span>WaitingPresser, roster: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>[ListedEnrolee]) -&gt; Listing&lt;<span class="lifetime">'a</span>&gt; {
+<a href=#601 id=601 data-nosnippet>601</a>    <span class="kw">let </span>account = AccountIdentity::from(presser);
+<a href=#602 id=602 data-nosnippet>602</a>    <span class="kw">let </span><span class="kw-2">mut </span>is_anyone_similar = <span class="bool-val">false</span>;
+<a href=#603 id=603 data-nosnippet>603</a>    <span class="kw">let </span>matches = roster
+<a href=#604 id=604 data-nosnippet>604</a>        .iter()
+<a href=#605 id=605 data-nosnippet>605</a>        .filter_map(|enrolee| {
+<a href=#606 id=606 data-nosnippet>606</a>            <span class="kw">let </span>found = similarities(<span class="kw-2">&amp;</span>account, <span class="kw-2">&amp;</span>enrolee.person);
+<a href=#607 id=607 data-nosnippet>607</a>            is_anyone_similar |= !found.is_empty();
+<a href=#608 id=608 data-nosnippet>608</a>            MatchConfidence::of(<span class="kw-2">&amp;</span>found).map(|confidence| LeveledMatch {
+<a href=#609 id=609 data-nosnippet>609</a>                enrolee,
+<a href=#610 id=610 data-nosnippet>610</a>                confidence,
+<a href=#611 id=611 data-nosnippet>611</a>                similarities: found,
+<a href=#612 id=612 data-nosnippet>612</a>            })
+<a href=#613 id=613 data-nosnippet>613</a>        })
+<a href=#614 id=614 data-nosnippet>614</a>        .collect();
+<a href=#615 id=615 data-nosnippet>615</a>    Listing::Listed {
+<a href=#616 id=616 data-nosnippet>616</a>        matches,
+<a href=#617 id=617 data-nosnippet>617</a>        is_anyone_similar,
+<a href=#618 id=618 data-nosnippet>618</a>    }
+<a href=#619 id=619 data-nosnippet>619</a>}
+<a href=#620 id=620 data-nosnippet>620</a>
+<a href=#621 id=621 data-nosnippet>621</a><span class="doccomment">/// The accounts that match each person no account is linked to, at their level. A person already
+<a href=#622 id=622 data-nosnippet>622</a>/// judged likely ignoring for an account stays that account's at every level.
+<a href=#623 id=623 data-nosnippet>623</a></span><span class="kw">type </span>Claims&lt;<span class="lifetime">'a</span>&gt; = HashMap&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>str, Vec&lt;(Uuid, MatchConfidence)&gt;&gt;;
+<a href=#624 id=624 data-nosnippet>624</a>
+<a href=#625 id=625 data-nosnippet>625</a><span class="kw">fn </span>claims_by_person&lt;<span class="lifetime">'a</span>&gt;(
+<a href=#626 id=626 data-nosnippet>626</a>    matched: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>[PresserMatches&lt;<span class="lifetime">'a</span>&gt;],
+<a href=#627 id=627 data-nosnippet>627</a>    judged: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>[LikelyIgnoringPerson],
+<a href=#628 id=628 data-nosnippet>628</a>) -&gt; Claims&lt;<span class="lifetime">'a</span>&gt; {
+<a href=#629 id=629 data-nosnippet>629</a>    <span class="kw">let </span><span class="kw-2">mut </span>claims = Claims::new();
+<a href=#630 id=630 data-nosnippet>630</a>    <span class="kw">for </span>presser_matches <span class="kw">in </span>matched {
+<a href=#631 id=631 data-nosnippet>631</a>        <span class="kw">let </span>Listing::Listed { matches, .. } = <span class="kw-2">&amp;</span>presser_matches.listing <span class="kw">else </span>{
+<a href=#632 id=632 data-nosnippet>632</a>            <span class="kw">continue</span>;
+<a href=#633 id=633 data-nosnippet>633</a>        };
+<a href=#634 id=634 data-nosnippet>634</a>        <span class="kw">for </span>found <span class="kw">in </span>matches {
+<a href=#635 id=635 data-nosnippet>635</a>            <span class="kw">if </span>found.enrolee.linked_user_id.is_none() {
+<a href=#636 id=636 data-nosnippet>636</a>                claims
+<a href=#637 id=637 data-nosnippet>637</a>                    .entry(found.enrolee.person.person_id.expose_secret())
+<a href=#638 id=638 data-nosnippet>638</a>                    .or_default()
+<a href=#639 id=639 data-nosnippet>639</a>                    .push((presser_matches.presser.user_id, found.confidence));
+<a href=#640 id=640 data-nosnippet>640</a>            }
+<a href=#641 id=641 data-nosnippet>641</a>        }
+<a href=#642 id=642 data-nosnippet>642</a>    }
+<a href=#643 id=643 data-nosnippet>643</a>    <span class="kw">for </span>person <span class="kw">in </span>judged {
+<a href=#644 id=644 data-nosnippet>644</a>        claims
+<a href=#645 id=645 data-nosnippet>645</a>            .entry(person.sisu_person_id.expose_secret())
+<a href=#646 id=646 data-nosnippet>646</a>            .or_default()
+<a href=#647 id=647 data-nosnippet>647</a>            .push((person.user_id, MatchConfidence::ALL[<span class="number">0</span>]));
+<a href=#648 id=648 data-nosnippet>648</a>    }
+<a href=#649 id=649 data-nosnippet>649</a>    claims
+<a href=#650 id=650 data-nosnippet>650</a>}
+<a href=#651 id=651 data-nosnippet>651</a>
+<a href=#652 id=652 data-nosnippet>652</a><span class="doccomment">/// Every presser's verdict at `min_confidence`.
+<a href=#653 id=653 data-nosnippet>653</a></span><span class="kw">fn </span>assess&lt;<span class="lifetime">'a</span>&gt;(
+<a href=#654 id=654 data-nosnippet>654</a>    matched: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>[PresserMatches&lt;<span class="lifetime">'a</span>&gt;],
+<a href=#655 id=655 data-nosnippet>655</a>    claims: <span class="kw-2">&amp;</span>Claims&lt;<span class="lifetime">'_</span>&gt;,
+<a href=#656 id=656 data-nosnippet>656</a>    min_confidence: MatchConfidence,
+<a href=#657 id=657 data-nosnippet>657</a>    mark_not_enrolled: bool,
+<a href=#658 id=658 data-nosnippet>658</a>) -&gt; Vec&lt;Assessed&lt;<span class="lifetime">'a</span>&gt;&gt; {
+<a href=#659 id=659 data-nosnippet>659</a>    <span class="kw">use </span>AdminLikelyIgnoringHandCheckReason <span class="kw">as </span>Reason;
+<a href=#660 id=660 data-nosnippet>660</a>    matched
+<a href=#661 id=661 data-nosnippet>661</a>        .iter()
+<a href=#662 id=662 data-nosnippet>662</a>        .map(|presser_matches| {
+<a href=#663 id=663 data-nosnippet>663</a>            <span class="kw">let </span>presser = presser_matches.presser;
+<a href=#664 id=664 data-nosnippet>664</a>            <span class="kw">let </span>verdict = <span class="kw">match </span><span class="kw-2">&amp;</span>presser_matches.listing {
+<a href=#665 id=665 data-nosnippet>665</a>                Listing::NoCourseCode =&gt; Verdict::hand_check(Reason::NoCourseCode, <span class="prelude-val">None</span>),
+<a href=#666 id=666 data-nosnippet>666</a>                Listing::StudyRegistryUnavailable =&gt; {
+<a href=#667 id=667 data-nosnippet>667</a>                    Verdict::hand_check(Reason::StudyRegistryUnavailable, <span class="prelude-val">None</span>)
+<a href=#668 id=668 data-nosnippet>668</a>                }
+<a href=#669 id=669 data-nosnippet>669</a>                Listing::Listed {
+<a href=#670 id=670 data-nosnippet>670</a>                    matches,
+<a href=#671 id=671 data-nosnippet>671</a>                    is_anyone_similar,
+<a href=#672 id=672 data-nosnippet>672</a>                } =&gt; verdict_of(
+<a href=#673 id=673 data-nosnippet>673</a>                    presser,
+<a href=#674 id=674 data-nosnippet>674</a>                    matches,
+<a href=#675 id=675 data-nosnippet>675</a>                    <span class="kw-2">*</span>is_anyone_similar,
+<a href=#676 id=676 data-nosnippet>676</a>                    min_confidence,
+<a href=#677 id=677 data-nosnippet>677</a>                    mark_not_enrolled,
+<a href=#678 id=678 data-nosnippet>678</a>                    claims,
+<a href=#679 id=679 data-nosnippet>679</a>                ),
+<a href=#680 id=680 data-nosnippet>680</a>            };
+<a href=#681 id=681 data-nosnippet>681</a>            Assessed { presser, verdict }
+<a href=#682 id=682 data-nosnippet>682</a>        })
+<a href=#683 id=683 data-nosnippet>683</a>        .collect()
+<a href=#684 id=684 data-nosnippet>684</a>}
+<a href=#685 id=685 data-nosnippet>685</a>
+<a href=#686 id=686 data-nosnippet>686</a><span class="doccomment">/// A row is matched only when exactly one unlinked person reaches `min_confidence` and no other
+<a href=#687 id=687 data-nosnippet>687</a>/// account claims that person at it.
+<a href=#688 id=688 data-nosnippet>688</a></span><span class="kw">fn </span>verdict_of&lt;<span class="lifetime">'a</span>&gt;(
+<a href=#689 id=689 data-nosnippet>689</a>    presser: <span class="kw-2">&amp;</span>WaitingPresser,
+<a href=#690 id=690 data-nosnippet>690</a>    matches: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>[LeveledMatch&lt;<span class="lifetime">'a</span>&gt;],
+<a href=#691 id=691 data-nosnippet>691</a>    is_anyone_similar: bool,
+<a href=#692 id=692 data-nosnippet>692</a>    min_confidence: MatchConfidence,
+<a href=#693 id=693 data-nosnippet>693</a>    mark_not_enrolled: bool,
+<a href=#694 id=694 data-nosnippet>694</a>    claims: <span class="kw-2">&amp;</span>Claims&lt;<span class="lifetime">'_</span>&gt;,
+<a href=#695 id=695 data-nosnippet>695</a>) -&gt; Verdict&lt;<span class="lifetime">'a</span>&gt; {
+<a href=#696 id=696 data-nosnippet>696</a>    <span class="kw">use </span>AdminLikelyIgnoringHandCheckReason <span class="kw">as </span>Reason;
+<a href=#697 id=697 data-nosnippet>697</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(strongest) = matches.iter().min_by_key(|found| found.confidence) <span class="kw">else </span>{
+<a href=#698 id=698 data-nosnippet>698</a>        <span class="kw">return if </span>is_anyone_similar {
+<a href=#699 id=699 data-nosnippet>699</a>            Verdict::hand_check(Reason::NoConfidentMatch, <span class="prelude-val">None</span>)
+<a href=#700 id=700 data-nosnippet>700</a>        } <span class="kw">else if </span>mark_not_enrolled {
+<a href=#701 id=701 data-nosnippet>701</a>            Verdict::not_enrolled()
+<a href=#702 id=702 data-nosnippet>702</a>        } <span class="kw">else </span>{
+<a href=#703 id=703 data-nosnippet>703</a>            Verdict::hand_check(Reason::NobodySimilar, <span class="prelude-val">None</span>)
+<a href=#704 id=704 data-nosnippet>704</a>        };
+<a href=#705 id=705 data-nosnippet>705</a>    };
+<a href=#706 id=706 data-nosnippet>706</a>    <span class="kw">let </span>best_level = strongest.confidence;
+<a href=#707 id=707 data-nosnippet>707</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(linked) = matches
+<a href=#708 id=708 data-nosnippet>708</a>        .iter()
+<a href=#709 id=709 data-nosnippet>709</a>        .find(|found| found.confidence == best_level &amp;&amp; found.enrolee.linked_user_id.is_some())
+<a href=#710 id=710 data-nosnippet>710</a>    {
+<a href=#711 id=711 data-nosnippet>711</a>        <span class="kw">return </span>Verdict::hand_check(Reason::LinkedToAnotherAccount, <span class="prelude-val">Some</span>(linked));
+<a href=#712 id=712 data-nosnippet>712</a>    }
+<a href=#713 id=713 data-nosnippet>713</a>    <span class="kw">let </span><span class="kw-2">mut </span>qualifying = matches.iter().filter(|found| {
+<a href=#714 id=714 data-nosnippet>714</a>        found.confidence.meets(min_confidence) &amp;&amp; found.enrolee.linked_user_id.is_none()
+<a href=#715 id=715 data-nosnippet>715</a>    });
+<a href=#716 id=716 data-nosnippet>716</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(best) = qualifying.next() <span class="kw">else </span>{
+<a href=#717 id=717 data-nosnippet>717</a>        <span class="kw">return </span>Verdict::hand_check(Reason::BelowChosenLevel, <span class="prelude-val">Some</span>(strongest));
+<a href=#718 id=718 data-nosnippet>718</a>    };
+<a href=#719 id=719 data-nosnippet>719</a>    <span class="kw">if </span>qualifying.next().is_some() {
+<a href=#720 id=720 data-nosnippet>720</a>        <span class="kw">return </span>Verdict::several_possible_people(best_level);
+<a href=#721 id=721 data-nosnippet>721</a>    }
+<a href=#722 id=722 data-nosnippet>722</a>    <span class="kw">let </span>is_claimed_by_another_account = claims
+<a href=#723 id=723 data-nosnippet>723</a>        .get(best.enrolee.person.person_id.expose_secret())
+<a href=#724 id=724 data-nosnippet>724</a>        .is_some_and(|claims| {
+<a href=#725 id=725 data-nosnippet>725</a>            claims
+<a href=#726 id=726 data-nosnippet>726</a>                .iter()
+<a href=#727 id=727 data-nosnippet>727</a>                .any(|(user_id, other)| <span class="kw-2">*</span>user_id != presser.user_id &amp;&amp; other.meets(min_confidence))
+<a href=#728 id=728 data-nosnippet>728</a>        });
+<a href=#729 id=729 data-nosnippet>729</a>    <span class="kw">let </span>group = <span class="kw">if </span>is_claimed_by_another_account {
+<a href=#730 id=730 data-nosnippet>730</a>        AdminLikelyIgnoringBatchGroup::SeveralPossible
+<a href=#731 id=731 data-nosnippet>731</a>    } <span class="kw">else </span>{
+<a href=#732 id=732 data-nosnippet>732</a>        AdminLikelyIgnoringBatchGroup::Matched
+<a href=#733 id=733 data-nosnippet>733</a>    };
+<a href=#734 id=734 data-nosnippet>734</a>    Verdict::resting_on(group, best)
+<a href=#735 id=735 data-nosnippet>735</a>}
+<a href=#736 id=736 data-nosnippet>736</a>
+<a href=#737 id=737 data-nosnippet>737</a><span class="kw">pub fn </span>_add_routes(cfg: <span class="kw-2">&amp;mut </span>ServiceConfig) {
+<a href=#738 id=738 data-nosnippet>738</a>    cfg.route(
+<a href=#739 id=739 data-nosnippet>739</a>        <span class="string">"/likely-ignoring-batch/preview"</span>,
+<a href=#740 id=740 data-nosnippet>740</a>        web::post().to(admin_preview_likely_ignoring_batch),
+<a href=#741 id=741 data-nosnippet>741</a>    )
+<a href=#742 id=742 data-nosnippet>742</a>    .route(
+<a href=#743 id=743 data-nosnippet>743</a>        <span class="string">"/likely-ignoring-batch/run"</span>,
+<a href=#744 id=744 data-nosnippet>744</a>        web::post().to(admin_run_likely_ignoring_batch),
+<a href=#745 id=745 data-nosnippet>745</a>    );
+<a href=#746 id=746 data-nosnippet>746</a>}
 </code></pre></div></section></main></body></html>

@@ -33,8 +33,8 @@
 <a href=#33 id=33 data-nosnippet>33</a>    <span class="doccomment">/// Unsent, of a taken-over completion whose `takeover_starts_at` is ahead again, as when
 <a href=#34 id=34 data-nosnippet>34</a>    /// mooc.fi's `taken_over_at` moved later after the row was made. Held where it stands until then.
 <a href=#35 id=35 data-nosnippet>35</a>    </span>waits_for_takeover: bool,
-<a href=#36 id=36 data-nosnippet>36</a>    <span class="doccomment">/// Withdrawn because an earlier completion with the same grade and tier is registered, which
-<a href=#37 id=37 data-nosnippet>37</a>    /// the cancel names for admins.
+<a href=#36 id=36 data-nosnippet>36</a>    <span class="doccomment">/// Withdrawn because an earlier completion with the same grade is registered under the same
+<a href=#37 id=37 data-nosnippet>37</a>    /// course code, which the cancel names for admins.
 <a href=#38 id=38 data-nosnippet>38</a>    </span>has_registered_equivalent: bool,
 <a href=#39 id=39 data-nosnippet>39</a>    <span class="doccomment">/// In `likely_ignoring_linking_emails`, the judged person's student number is linked to another
 <a href=#40 id=40 data-nosnippet>40</a>    /// account: the old-account case, which the ordinary `pending` flow handles.
@@ -279,8 +279,8 @@
 <a href=#279 id=279 data-nosnippet>279</a>        ),
 <a href=#280 id=280 data-nosnippet>280</a>        State::Cancelled <span class="kw">if </span>pending.has_registered_equivalent =&gt; UnaskedMove::new(
 <a href=#281 id=281 data-nosnippet>281</a>            to,
-<a href=#282 id=282 data-nosnippet>282</a>            <span class="string">"An earlier completion with the same grade and tier is already registered, and nothing \
-<a href=#283 id=283 data-nosnippet>283</a>             had been submitted."</span>,
+<a href=#282 id=282 data-nosnippet>282</a>            <span class="string">"An earlier completion with the same grade is already registered under the same course \
+<a href=#283 id=283 data-nosnippet>283</a>             code, and nothing had been submitted."</span>,
 <a href=#284 id=284 data-nosnippet>284</a>        ),
 <a href=#285 id=285 data-nosnippet>285</a>        State::Cancelled =&gt; UnaskedMove::new(
 <a href=#286 id=286 data-nosnippet>286</a>            to,
